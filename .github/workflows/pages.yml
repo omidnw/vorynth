@@ -3,7 +3,7 @@ name: Pages
 # Builds the Vorynth landing page (apps/landing) and deploys it to GitHub Pages.
 #
 # The site serves as the project homepage at:
-#   https://omidnw.github.io/vorynth/
+#   https://vorynth.omidrezakeshtkar.dev
 #
 # Content: the Vite-built landing page (hero, real app mockup, features,
 # architecture, platforms) + the README as a quick-reference page. The built
@@ -73,7 +73,7 @@ jobs:
         run: pnpm --filter @vorynth/landing build
         env:
           # Use the Pages base path so asset URLs are correct
-          VITE_BASE_URL: /vorynth/
+          VITE_BASE_URL: /
 
       - name: Prepare Pages artifact
         shell: bash
