@@ -1,5 +1,7 @@
 /* Meridian Studio — list, editor, preview, render job, Ask-the-AI. */
 
+import { readField, writeField } from "./studio-fields.js";
+
 const state = {
 	id: null,
 	content: null,
@@ -312,23 +314,9 @@ function groupHtml(obj, key, path) {
 
 function fillForm(content) {
 	for (const input of document.querySelectorAll("input[name]")) {
-		const v = get(content, input.name);
+		const v = readField(content, input.name);
 		input.value = Array.isArray(v) ? v.join(", ") : (v ?? "");
 	}
-}
-
-function get(obj, path) {
-	return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
-}
-
-function set(obj, path, value) {
-	const keys = path.split(".");
-	let o = obj;
-	for (let i = 0; i < keys.length - 1; i++) {
-		if (o[keys[i]] == null) o[keys[i]] = {};
-		o = o[keys[i]];
-	}
-	o[keys[keys.length - 1]] = value;
 }
 
 function readForm() {
@@ -336,7 +324,7 @@ function readForm() {
 	for (const input of document.querySelectorAll("input[name]")) {
 		const raw = input.value.trim();
 		if (input.dataset.array) {
-			set(
+			writeField(
 				content,
 				input.name,
 				raw
@@ -345,7 +333,7 @@ function readForm() {
 					.filter(Boolean),
 			);
 		} else {
-			set(content, input.name, raw);
+			writeField(content, input.name, raw);
 		}
 	}
 	return content;
