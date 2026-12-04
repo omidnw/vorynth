@@ -13,6 +13,20 @@
 export type SourceType =
 	"rss" | "api" | "html" | "sitemap" | "github" | "arxiv";
 
+/**
+ * Source lifecycle state (v1.8.3). A source moves from discovery through a
+ * verified, working state and can be marked deprecated when it stops producing
+ * content. Only `deprecated` sources are skipped by the crawler — every other
+ * state stays crawlable, so the lifecycle informs without blocking collection.
+ */
+export type SourceStatus =
+	| "discovered"
+	| "fetch_test"
+	| "structure_analysis"
+	| "verified"
+	| "active"
+	| "deprecated";
+
 export type SourceCategory =
 	| "ai"
 	| "software-engineering"
@@ -102,7 +116,80 @@ export type SourceConfiguration = Record<string, unknown> & {
 	api?: ApiSourceConfig;
 	/** Legacy selector shape (pre-v1.8.0). Kept for backward compatibility. */
 	selectors?: HtmlSelectorConfig;
+	/**
+	 * Content-extraction preferences (v1.8.3) — the engine-side half of the
+	 * Story Renderer system. Controls how the collected body is assembled into
+	 * `articles.content`. Rendering/display is a separate, frontend concern
+	 * (`sources.storyRenderer`); this config decides *what text reaches the DB*.
+	 */
+	extraction?: SourceExtractionConfig;
 };
+
+/**
+ * How the engine assembles the stored body for a source (v1.8.3).
+ *
+ * - `"auto"`: prefer the feed's full body; fetch the original page when the
+ *   feed body is short (today's behavior, floor = 800 chars).
+ * - `"feed"`: never fetch the page — use exactly what the feed provided.
+ * - `"page"`: always fetch the original page and extract full text.
+ * - `"snippet"`: keep only the feed's short snippet/summary.
+ */
+export type SourceExtractionMode = "auto" | "feed" | "page" | "snippet";
+
+export interface SourceExtractionConfig {
+	/** Body-assembly mode (v1.8.3). Default `"auto"`. */
+	mode?: SourceExtractionMode;
+	/**
+	 * Ordered preference of feed body sources (RSS adapters), e.g.
+	 * `["content:encoded", "content", "snippet"]`. Defaults to the adapter's
+	 * own order when absent.
+	 */
+	feedPriority?: string[];
+	/** Length floor (chars) under which `"auto"` triggers a page fetch. Overrides the default 800. */
+	minChars?: number;
+}
+
+/**
+ * Result of a source's structure analysis (v1.8.3) — what a test fetch found
+ * about a feed's shape, stored on `sources.structure`. Used to suggest a Story
+ * Renderer and extraction mode honestly instead of guessing.
+ */
+export interface SourceStructureAnalysis {
+	/** When the analysis ran (ISO timestamp). */
+	analyzedAt: string;
+	/** Detected feed flavor: "rss-2.0" | "atom" | "github-atom" | "arxiv-atom" | "html" | "sitemap" | "api" | "unknown". */
+	feedType: string;
+	/** Fields present in the sampled items. */
+	fieldsFound: {
+		title: boolean;
+		description: boolean;
+		contentEncoded: boolean;
+		images: boolean;
+		author: boolean;
+		publishedAt: boolean;
+		categories: boolean;
+	};
+	/** Representative body length of the sampled items (chars). */
+	contentSampleLength: number;
+	/** Story Renderer id the analysis recommends (e.g. "github-release"). */
+	suggestedRenderer: string;
+	/** Extraction mode the analysis recommends. */
+	suggestedExtraction: SourceExtractionMode;
+}
+
+/**
+ * Renderer metadata a plugin can declare (v1.8.3) — shown in the source form's
+ * Story Renderer picker. A plugin contributes rendering via
+ * `PluginBundleExports.StoryRenderer`; this manifest entry only describes it.
+ */
+export interface StoryRendererManifest {
+	/** Display name, e.g. "GitHub Release Renderer". */
+	name?: string;
+	/** One-line description for the picker. */
+	description?: string;
+	/** When set, the renderer only applies to these source types (picker filter). */
+	sourceTypes?: SourceType[];
+}
 
 // ──────────────────────────────────────────────────────────────────────────
 // Source semantic metadata (v1.8.0 — the "source intelligence layer" data)
@@ -192,6 +279,22 @@ export interface Source {
 	configuration: SourceConfiguration;
 	enabled: boolean;
 	/**
+	 * Assigned Story Renderer (v1.8.3) — the reader-side component that renders
+	 * this source's collected stories. Core ids: "auto" (default; pick by
+	 * source type), "generic", "github-release", "arxiv". A plugin id means the
+	 * installed plugin's `StoryRenderer` export renders the body.
+	 */
+	storyRenderer: string;
+	/** Lifecycle state (v1.8.3) — see {@link SourceStatus}. */
+	status: SourceStatus;
+	/** Structure analysis from the last successful test fetch (v1.8.3), NULL before any. */
+	structure: SourceStructureAnalysis | null;
+	/**
+	 * Consecutive collect failures (v1.8.3) — the deprecation counter. Reset on
+	 * any successful collect; absent for sources created before v1.8.3.
+	 */
+	consecutiveFailures?: number;
+	/**
 	 * The source list this source belongs to (v1.8.0). NULL = a user-created
 	 * source ("My sources"). List sources are hidden from the page and the
 	 * crawler when their list is turned off; the rows themselves are never
@@ -246,6 +349,8 @@ export interface CreateSourceInput {
 	adapter?: string;
 	configuration?: SourceConfiguration;
 	enabled?: boolean;
+	/** Assigned Story Renderer id (v1.8.3) — default "auto". */
+	storyRenderer?: string;
 	fetchWindowDays?: number;
 	/** Optional geography/language tags (v1.8.0). */
 	country?: string | null;
@@ -280,6 +385,8 @@ export interface UpdateSourceInput {
 	impactAreas?: string[] | null;
 	/** Free-form tags (v1.9.0) — lowercase slugs; see `Source.tags`. */
 	tags?: string[] | null;
+	/** Assigned Story Renderer id (v1.8.3) — "auto" picks by source type. */
+	storyRenderer?: string;
 }
 
 /** The group-by dimensions on the Sources page (v1.8.0). */
@@ -507,11 +614,17 @@ export interface PluginInfo {
 	/** Persisted per-plugin configuration (v1.8.0 — UI plugin settings). */
 	configuration?: Record<string, unknown>;
 	/**
-	 * Contribution tags declared by the manifest ("theme", "icons", "fonts") —
-	 * what a plugin ships, surfaced as badges on the Plugins page. Declared
-	 * statically so the badge shows whether the plugin is on or off.
+	 * Contribution tags declared by the manifest ("theme", "icons", "fonts",
+	 * "renderer") — what a plugin ships, surfaced as badges on the Plugins page.
+	 * Declared statically so the badge shows whether the plugin is on or off.
 	 */
 	contributions?: string[];
+	/**
+	 * Story Renderer metadata (v1.8.3) — what this plugin's `StoryRenderer`
+	 * export is called and which source types it serves, shown in the source
+	 * form's Story Renderer picker.
+	 */
+	renderer?: StoryRendererManifest;
 	/**
 	 * True for user-installed plugins (dropped into the engine's data/plugins/
 	 * folder + scanned). Built-in plugins omit this. Installed plugins are the
@@ -547,6 +660,13 @@ export interface InstalledPluginManifest {
 	iconSrc?: string;
 	/** Trust tier (v1.8.0): "official" = Vorynth-built + tested. */
 	tier?: PluginTier;
+	/**
+	 * Story Renderer metadata (v1.8.3) — what this plugin's `StoryRenderer`
+	 * export is called and which source types it serves, shown in the source
+	 * form's Story Renderer picker. Optional; the renderer still works without
+	 * it (assigned per source by the user).
+	 */
+	renderer?: StoryRendererManifest;
 }
 
 /** Result of `POST /plugins/scan` — the currently installed plugins. */
@@ -611,6 +731,16 @@ export interface UpdatePluginInput {
 	configuration?: Record<string, unknown>;
 }
 
+/** One collected item returned by `POST /sources/verify` (v1.8.3) — enough for
+ *  the Add/Edit Source form's live Story Renderer preview. */
+export interface VerifySampleItem {
+	title: string;
+	content: string;
+	/** The source's own HTML body (content:encoded etc.), when present. */
+	rawContent: string | null;
+	url: string;
+}
+
 /** Result of `POST /sources/verify` — a dry run of a source config. */
 export interface VerifySourceResult {
 	ok: boolean;
@@ -620,6 +750,25 @@ export interface VerifySourceResult {
 	itemCount: number;
 	/** Titles of the first few items, so the user can sanity-check. */
 	samples: string[];
+	/**
+	 * Structure analysis (v1.8.3) — present when the test fetch succeeded. What
+	 * the engine found about the feed's shape (fields, body length) plus the
+	 * Story Renderer + extraction mode it suggests. The saved-source verify
+	 * (`POST /sources/:id/verify`) also stores it on `sources.structure`.
+	 */
+	structure?: SourceStructureAnalysis;
+	/** First few items with body + raw HTML (v1.8.3) — live renderer preview. */
+	sampleItems?: VerifySampleItem[];
+}
+
+/** Body of `POST /sources/:id/confirm` (v1.8.3) — finalize the structure
+ *  analysis: assign the Story Renderer + extraction mode the source will use,
+ *  then the source becomes `verified` (active on the next good collect). */
+export interface ConfirmSourceStructureInput {
+	/** Story Renderer id to assign. Default: the analysis suggestion. */
+	storyRenderer?: string;
+	/** Extraction config to persist. Default: the analysis suggestion. */
+	extraction?: SourceExtractionConfig;
 }
 
 /** Body of `POST /sources/verify` — what to test before saving. */
@@ -774,6 +923,17 @@ export interface PluginBundleExports {
 	 * The Story Renderer core plugin is the reference implementation.
 	 */
 	StoryExports?: unknown;
+	/**
+	 * Per-source Story Renderer (v1.8.3) — a React component that renders the
+	 * body of an article whose source has this plugin assigned as its Story
+	 * Renderer (`sources.storyRenderer = <pluginId>`). Receives
+	 * `{ body, rawBody, dir, detail, onClose? }` where `body` is the resolved
+	 * display text (translation/original/clean), `rawBody` the source's raw
+	 * HTML (sanitize before rendering — R-A06), `dir` the text direction, and
+	 * `detail` the full `ArticleDetail`. Distinct from `StoryExports` (export
+	 * panels) — a plugin may contribute either, both, or neither.
+	 */
+	StoryRenderer?: unknown;
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -831,6 +991,15 @@ export interface Article {
 	originalTitle?: string | null;
 	content: string;
 	/**
+	 * The source's own HTML body as collected (v1.8.3), when the feed/page
+	 * provided one — e.g. RSS 2.0 `<content:encoded>` or an extracted article
+	 * page. NULL/absent = no markup was stored (plain-text sources like
+	 * GitHub/arXiv). Story Renderers may use this to render the source's real
+	 * structure (links, lists, tables) via sanitized HTML; `content` remains the
+	 * canonical text (R-A05) and what search/translation operate on.
+	 */
+	rawContent?: string | null;
+	/**
 	 * Translated body (Translate Stories) — AI translation of `content` into the
 	 * user's intelligence language. `content` remains the canonical original;
 	 * this is what the reader shows by default (with an Original toggle) when set.
@@ -880,6 +1049,11 @@ export interface ArticleDetail {
 	/** Resolved from `sources.name` via `article.sourceId`. */
 	sourceName: string | null;
 	sourceCategory: SourceCategory | null;
+	/**
+	 * The full source row (v1.8.3). Story Renderers need it to read
+	 * source-specific config (e.g. the GitHub repo behind a release feed).
+	 */
+	source: Source | null;
 }
 
 /**
@@ -1169,7 +1343,7 @@ export interface TodaysBrief {
  * `/status` endpoint, the Settings page, the Changelog) reads this same
  * constant so they never drift.
  */
-export const VORYNTH_VERSION = "1.8.2";
+export const VORYNTH_VERSION = "1.8.3";
 
 /** Engine status surfaced to the UI (e.g. onboarding, settings). */
 export interface EngineStatus {

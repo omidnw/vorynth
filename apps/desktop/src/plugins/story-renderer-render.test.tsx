@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { strFromU8, unzipSync } from "fflate";
 import type { ExportableContent } from "@vorynth/types";
 import {
+	buildExcel,
 	buildMarkdown,
 	buildStoryHtml,
+	buildWord,
 } from "../../plugins/story-renderer/src/index.js";
 
 /**
@@ -94,5 +97,40 @@ describe("Story Renderer — clean prose, no tag/link leakage (v1.8.0)", () => {
 		);
 		expect(md).toContain("Translated");
 		expect(md).not.toContain("Original");
+	});
+});
+
+describe("Story Renderer — Excel/Word table export (v1.8.4)", () => {
+	const TABLE_BODY = `Schedule
+
+| Date | Topic |
+| --- | --- |
+| August 18 | Extending agents |
+| August 25 | Grounding agents |
+
+Get Ready`;
+
+	it("builds a real .xlsx workbook from the story's tables", () => {
+		const bytes = buildExcel(article({ body: TABLE_BODY }), OPTS);
+		expect(bytes).not.toBeNull();
+		const files = unzipSync(bytes!);
+		const sheet = strFromU8(files["xl/worksheets/sheet1.xml"]!);
+		expect(sheet).toContain('<t xml:space="preserve">Date</t>');
+		expect(sheet).toContain('<t xml:space="preserve">Extending agents</t>');
+	});
+
+	it("builds a real .docx with the story title and tables", () => {
+		const bytes = buildWord(article({ body: TABLE_BODY }), OPTS);
+		expect(bytes).not.toBeNull();
+		const files = unzipSync(bytes!);
+		const doc = strFromU8(files["word/document.xml"]!);
+		expect(doc).toContain("<w:tbl>");
+		expect(doc).toContain('<w:t xml:space="preserve">Test Story</w:t>');
+		expect(doc).toContain('<w:t xml:space="preserve">Grounding agents</w:t>');
+	});
+
+	it("returns null when the story has no tables (row disabled, not dead)", () => {
+		expect(buildExcel(article({}), OPTS)).toBeNull();
+		expect(buildWord(article({}), OPTS)).toBeNull();
 	});
 });

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — Set it up once, calm after that</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- headline -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u" viewBox="0 0 420 24" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 12 Q 24 6, 44 11 T 84 11 T 124 12 T 164 11 T 204 12 T 244 11 T 284 12 T 324 11 T 364 12"/></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<!-- the list -->
+		<div class="row r1" data-anim>
+			<div class="box"><span class="fill f1" data-anim></span><svg viewBox="0 0 54 54"><path class="c1" data-anim d="M 15 29 L 24 38 L 40 18"/></svg></div>
+			<div class="txt"><div class="t">{{ITEMS.0.T}}</div><div class="s">{{ITEMS.0.S}}</div></div>
+		</div>
+		<div class="row r2" data-anim>
+			<div class="box"><span class="fill f2" data-anim></span><svg viewBox="0 0 54 54"><path class="c2" data-anim d="M 15 29 L 24 38 L 40 18"/></svg></div>
+			<div class="txt"><div class="t">{{ITEMS.1.T}}</div><div class="s">{{ITEMS.1.S}}</div></div>
+		</div>
+		<div class="row r3" data-anim>
+			<div class="box"><span class="fill f3" data-anim></span><svg viewBox="0 0 54 54"><path class="c3" data-anim d="M 15 29 L 24 38 L 40 18"/></svg></div>
+			<div class="txt"><div class="t">{{ITEMS.2.T}}</div><div class="s">{{ITEMS.2.S}}</div></div>
+		</div>
+		<div class="row r4" data-anim>
+			<div class="box"><span class="fill f4" data-anim></span><svg viewBox="0 0 54 54"><path class="c4" data-anim d="M 15 29 L 24 38 L 40 18"/></svg></div>
+			<div class="txt"><div class="t">{{ITEMS.3.T}}</div><div class="s">{{ITEMS.3.S}}</div></div>
+		</div>
+		<div class="row r5" data-anim>
+			<div class="box"><span class="fill f5" data-anim></span><svg viewBox="0 0 54 54"><path class="c5" data-anim d="M 15 29 L 24 38 L 40 18"/></svg></div>
+			<div class="txt"><div class="t">{{ITEMS.4.T}}</div><div class="s">{{ITEMS.4.S}}</div></div>
+		</div>
+
+		<!-- the done stamp -->
+		<svg class="stamp-svg" viewBox="0 0 130 130">
+			<circle class="stamp-ring" data-anim cx="65" cy="65" r="60" />
+			<path class="stamp-check" data-anim d="M 45 70 L 60 85 L 88 48"/>
+			<text class="stamp-txt" data-anim x="65" y="111" text-anchor="middle">{{SCENE1.DONE}}</text>
+		</svg>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

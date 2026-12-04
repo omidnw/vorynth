@@ -66,6 +66,18 @@ export function generateArticleInsight(id: string): Promise<Insight> {
 	});
 }
 
+/**
+ * v1.8.3 — READ-ONLY insight lookup for one article: the stored AI insight when
+ * the story has been analyzed, or `null`. Never generates (that's
+ * `generateArticleInsight`). Powers the dev sources-sample page's "Insight
+ * view" links.
+ */
+export function fetchArticleInsight(id: string): Promise<Insight | null> {
+	return apiFetch<Insight | null>(
+		`/articles/${encodeURIComponent(id)}/insight`,
+	);
+}
+
 export function fetchArticleMedia(id: string): Promise<ArticleMedia[]> {
 	return apiFetch<ArticleMedia[]>(`/articles/${encodeURIComponent(id)}/media`);
 }

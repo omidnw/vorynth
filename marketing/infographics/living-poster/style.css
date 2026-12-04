@@ -1,0 +1,362 @@
+/* ============================================================
+	   LIVING POSTER — "a calmer way to start the day" — 15s loop.
+	   One fixed poster composition: headline left, three cards
+	   right, a coffee doodle and a floating note below. After the
+	   entrance nothing structural changes — the scene just *lives*:
+	   coffee steam rises twice, the note bobs, sparkles twinkle,
+	   the gold underline shimmers. Calm by design; the motion is
+	   the punctuation, not the point.
+	   Pacing (1% = 0.15s):
+	     0–6s   headline + cards + doodles enter
+	     6–11s  the poster holds, ambient loops play twice
+	     11.5–11.9 fade → 12.2–14.5 brand sting
+	   ============================================================ */
+
+	:root {
+		--paper: #f8fafa;
+		--card: #ffffff;
+		--ink: #191c1d;
+		--ink-soft: #424846;
+		--ink-faint: #6b7370;
+		--forest: #051916;
+		--sage: #4e635e;
+		--mint: #a9c0ba;
+		--gold: #c5a267;
+		--line: #c2c8c5;
+		--cream: #fdf6e3;
+		--sage-bg: #e9f2ef;
+		--blush: #fbeff0;
+		--sky: #edf4fa;
+		--font-head: Georgia, "Times New Roman", serif;
+		--font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+		--font-note: Chalkboard, "Comic Sans MS", "Marker Felt", cursive;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 100%; height: 100%; background: var(--paper); overflow: hidden; }
+
+	[data-anim] {
+		animation-duration: 15s;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		will-change: transform, opacity;
+	}
+
+	.stage {
+		position: fixed; inset: 0;
+		width: 1920px; height: 1080px;
+		background: var(--paper);
+		font-family: var(--font-body);
+		color: var(--ink);
+		animation-name: kf-stage;
+	}
+
+	/* ---------- backdrop ---------- */
+
+	.grid {
+		position: absolute; inset: 0;
+		background-image: radial-gradient(rgba(5, 25, 22, 0.11) 1.6px, transparent 1.6px);
+		background-size: 48px 48px;
+		-webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+		mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+	}
+
+	.glow { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+	.glow-a { width: 900px; height: 900px; right: -200px; top: -260px; background: radial-gradient(circle, rgba(197, 162, 103, 0.22) 0%, rgba(197, 162, 103, 0) 62%); }
+	.glow-b { width: 1000px; height: 1000px; left: -260px; bottom: -340px; background: radial-gradient(circle, rgba(78, 99, 94, 0.16) 0%, rgba(78, 99, 94, 0) 62%); }
+
+	/* ---------- headline (left) ---------- */
+
+	.kicker {
+		position: absolute; left: 110px; top: 150px;
+		font-size: 13px; font-weight: 700;
+		letter-spacing: 0.3em; color: var(--ink-faint);
+		text-transform: uppercase;
+		animation-name: kf-kicker;
+	}
+	.kicker .sq { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--gold); margin-right: 14px; vertical-align: 1px; }
+
+	.h1 {
+		position: absolute; left: 110px; top: 182px;
+		font-family: var(--font-head);
+		font-size: 64px; font-weight: 700;
+		line-height: 1.08; letter-spacing: -0.01em;
+		color: var(--forest);
+		animation-name: kf-h1;
+	}
+
+	.sketch-u { position: absolute; left: 114px; top: 340px; width: 480px; height: 26px; overflow: visible; }
+	.u-path {
+		stroke: var(--gold); stroke-width: 6; fill: none; stroke-linecap: round;
+		stroke-dasharray: 600; stroke-dashoffset: 600;
+		animation-name: kf-u;
+	}
+
+	.sub {
+		position: absolute; left: 112px; top: 388px;
+		font-size: 21px; color: var(--ink-soft);
+		max-width: 700px; line-height: 1.55;
+		animation-name: kf-sub;
+	}
+
+	/* ---------- the three feature cards (right, fixed) ---------- */
+
+	.card {
+		position: absolute; left: 1260px;
+		width: 480px; height: 196px;
+		background: var(--card);
+		border: 1.5px solid var(--line); border-radius: 26px;
+		box-shadow: 0 14px 34px rgba(5, 25, 22, 0.08);
+		display: flex; align-items: center; gap: 26px;
+		padding: 0 34px;
+	}
+	.card .num {
+		flex: none;
+		width: 64px; height: 64px; border-radius: 50%;
+		background: var(--sage-bg);
+		font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--forest);
+		display: flex; align-items: center; justify-content: center;
+	}
+	.card .txt { display: flex; flex-direction: column; gap: 6px; }
+	.card .t { font-size: 26px; font-weight: 700; color: var(--forest); }
+	.card .s { font-size: 16px; color: var(--ink-soft); }
+	.c1 { top: 270px; } .c1 .num { background: var(--sage-bg); } .c1 { animation-name: kf-card-1; }
+	.c2 { top: 520px; } .c2 .num { background: var(--sky); }     .c2 { animation-name: kf-card-2; }
+	.c3 { top: 770px; } .c3 .num { background: var(--cream); }   .c3 { animation-name: kf-card-3; }
+
+	/* ---------- doodles: coffee, floating note, sparkles ---------- */
+
+	.coffee { position: absolute; left: 250px; top: 700px; width: 88px; height: 106px; animation-name: kf-coffee; }
+	.coffee-steam { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; animation-name: kf-steam; }
+
+	.note-wrap { position: absolute; left: 780px; top: 480px; animation-name: kf-note-wrap; }
+	.note {
+		width: 150px; height: 92px;
+		border-radius: 11px;
+		border: 1px solid rgba(5, 25, 22, 0.10);
+		background: var(--cream);
+		box-shadow: 0 8px 18px rgba(5, 25, 22, 0.08);
+		font-family: var(--font-note); font-size: 19px; color: var(--forest);
+		display: flex; align-items: center; justify-content: center;
+		padding: 0 10px; text-align: center;
+	}
+
+	.sparkle { position: absolute; transform: translate(-50%, -50%); }
+	.sparkle svg { width: 100%; height: 100%; }
+	.sparkle path { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+	.sp1 { left: 900px; top: 300px; width: 44px; height: 44px; } .sp1 { animation-name: kf-sparkle-1; }
+	.sp2 { left: 1740px; top: 230px; width: 34px; height: 34px; } .sp2 { animation-name: kf-sparkle-2; }
+
+	/* ---------- footer caption + brand sting ---------- */
+
+	.caption {
+		position: absolute; left: 0; top: 1055px; width: 100%;
+		text-align: center;
+		font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em;
+		text-transform: uppercase; color: var(--ink-faint);
+		animation-name: kf-caption;
+	}
+
+	.sting {
+		opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+		animation-name: kf-sting;
+	}
+	.sting .slogo { width: 150px; height: 150px; filter: drop-shadow(0 0 30px rgba(139, 102, 238, 0.35)); }
+	.sting .sword {
+		font-family: var(--font-head);
+		font-size: 92px; font-weight: 700; letter-spacing: 0.1em; color: var(--forest);
+		display: flex; align-items: center;
+	}
+	.sting .sword .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--gold); margin-left: 20px; }
+	.sting .stag { font-size: 23px; color: var(--ink-soft); }
+
+	/* ============================================================
+	   KEYFRAMES — one global 15s timeline (1% = 0.15s)
+	   ============================================================ */
+
+
+	/* scene wrapper — hides all scene content during intro/outro stings */
+	.scene { position: absolute; inset: 0; animation-name: kf-scene; }
+	@keyframes kf-scene { 0% { opacity: 0; } 2% { opacity: 1; }
+		92%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+@keyframes kf-stage {
+		0%   { opacity: 0; }
+		2%   { opacity: 1; }
+		95.5%{ opacity: 1; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-kicker {
+		0%   { opacity: 0; transform: translateY(10px); }
+		2.5% { opacity: 1; transform: translateY(0); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-h1 {
+		0%   { opacity: 0; transform: translateY(16px); }
+		3.5% { opacity: 1; transform: translateY(0); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-u {
+		0%   { opacity: 0; stroke-dashoffset: 600; }
+		5%   { opacity: 0; stroke-dashoffset: 600; }
+		6%   { opacity: 1; stroke-dashoffset: 600; }
+		11%  { opacity: 1; stroke-dashoffset: 0; }
+		30%  { opacity: 1; stroke-dashoffset: 0; }
+		32%  { opacity: 0.92; stroke-dashoffset: 4; }
+		34%  { opacity: 1; stroke-dashoffset: 0; }
+		74%  { opacity: 1; stroke-dashoffset: 0; }
+		76%  { opacity: 0.92; stroke-dashoffset: 4; }
+		89%  { opacity: 1; stroke-dashoffset: 0; }
+		92%  { opacity: 0;  stroke-dashoffset: 0; }
+		100% { opacity: 0;  stroke-dashoffset: 0; }
+	}
+	@keyframes kf-sub {
+		0%   { opacity: 0; transform: translateY(10px); }
+		5%   { opacity: 1; transform: translateY(0); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-card-1 {
+		0%   { opacity: 0; transform: translateX(30px); }
+		8%   { opacity: 0; transform: translateX(30px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		11%  { opacity: 1; transform: translateX(0); }
+		40%  { transform: scale(1); }
+		44%  { transform: scale(1.012); }
+		48%  { transform: scale(1); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-card-2 {
+		0%   { opacity: 0; transform: translateX(30px); }
+		12%  { opacity: 0; transform: translateX(30px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		15%  { opacity: 1; transform: translateX(0); }
+		50%  { transform: scale(1); }
+		54%  { transform: scale(1.012); }
+		58%  { transform: scale(1); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-card-3 {
+		0%   { opacity: 0; transform: translateX(30px); }
+		16%  { opacity: 0; transform: translateX(30px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		19%  { opacity: 1; transform: translateX(0); }
+		60%  { transform: scale(1); }
+		64%  { transform: scale(1.012); }
+		68%  { transform: scale(1); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-coffee {
+		0%   { opacity: 0; transform: translateY(16px); }
+		14%  { opacity: 0; transform: translateY(16px); }
+		17%  { opacity: 1; transform: translateY(0); }
+		40%  { transform: translateY(0); }
+		46%  { transform: translateY(-5px); }
+		52%  { transform: translateY(0); }
+		58%  { transform: translateY(-5px); }
+		64%  { transform: translateY(0); }
+		89%  { opacity: 1; }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	/* steam rises three times during the hold (40–48%, 50–58%, 60–68%) */
+	@keyframes kf-steam {
+		0%   { opacity: 0; transform: translateY(6px); }
+		39%  { opacity: 0; transform: translateY(6px); }
+		40.5%{ opacity: 0.8; transform: translateY(0); }
+		44%  { opacity: 0.45; transform: translateY(-16px); }
+		46%  { opacity: 0; }
+		49%  { opacity: 0; transform: translateY(6px); }
+		50.5%{ opacity: 0.8; transform: translateY(0); }
+		54%  { opacity: 0.45; transform: translateY(-16px); }
+		56%  { opacity: 0; }
+		59%  { opacity: 0; transform: translateY(6px); }
+		60.5%{ opacity: 0.8; transform: translateY(0); }
+		64%  { opacity: 0.45; transform: translateY(-16px); }
+		66%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-note-wrap {
+		0%   { opacity: 0; transform: translateY(14px); }
+		15%  { opacity: 0; transform: translateY(14px); }
+		18%  { opacity: 1; transform: translateY(0); }
+		26%  { transform: translate(-8px, -6px) rotate(-3deg); }
+		34%  { transform: translate(8px, 7px) rotate(2.5deg); }
+		42%  { transform: translate(-7px, -5px) rotate(-2deg); }
+		50%  { transform: translate(8px, 6px) rotate(2deg); }
+		58%  { transform: translate(-8px, -6px) rotate(-3deg); }
+		66%  { transform: translate(8px, 7px) rotate(2.5deg); }
+		74%  { transform: translate(-7px, -5px) rotate(-2deg); }
+		89%  { opacity: 1; transform: translate(0, 0) rotate(0); }
+		92%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sparkle-1 {
+		0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+		9.5% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+		12%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(20deg); }
+		30%  { opacity: 0.75; transform: translate(-50%, -50%) scale(0.85) rotate(8deg); }
+		34%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(16deg); }
+		42%  { opacity: 0.7; transform: translate(-50%, -50%) scale(0.82) rotate(4deg); }
+		46%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(24deg); }
+		54%  { opacity: 0.75; transform: translate(-50%, -50%) scale(0.85) rotate(10deg); }
+		58%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(16deg); }
+		66%  { opacity: 0.7; transform: translate(-50%, -50%) scale(0.82) rotate(6deg); }
+		70%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(22deg); }
+		74%  { opacity: 0.8; transform: translate(-50%, -50%) scale(0.9) rotate(10deg); }
+		89%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(20deg); }
+		92%  { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-sparkle-2 {
+		0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+		11%  { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+		14%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-24deg); }
+		32%  { opacity: 0.7; transform: translate(-50%, -50%) scale(0.82) rotate(-10deg); }
+		37%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-18deg); }
+		44%  { opacity: 0.75; transform: translate(-50%, -50%) scale(0.85) rotate(-8deg); }
+		48%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-28deg); }
+		56%  { opacity: 0.7; transform: translate(-50%, -50%) scale(0.82) rotate(-12deg); }
+		60%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-22deg); }
+		68%  { opacity: 0.75; transform: translate(-50%, -50%) scale(0.85) rotate(-8deg); }
+		72%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-26deg); }
+		75%  { opacity: 0.82; transform: translate(-50%, -50%) scale(0.9) rotate(-12deg); }
+		78%  { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-24deg); }
+		80%  { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-caption {
+		0%   { opacity: 0; }
+		4%   { opacity: 1; }
+		93%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sting {
+		0%   { opacity: 0; transform: scale(0.96); }
+		89.5%{ opacity: 0; transform: scale(0.96); }
+		92.5%{ opacity: 1; transform: scale(1); }
+		96.5%{ opacity: 1; transform: scale(1); }
+		98.5%{ opacity: 0; transform: scale(1); }
+		100% { opacity: 0; transform: scale(1); }
+	}

@@ -686,6 +686,8 @@ export const ar: TranslationCatalog = {
 			"هذه رؤية الذكاء الاصطناعي — التحليل وما يجب فعله حياله. للقصة كاملة، افتح قارئ المقال.",
 		openArticleReader: "فتح قارئ المقال",
 		noContent: "لم يُخزَّن أي نص لهذا المقال.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "الملخّص",
 		translated: "مترجم",
 		showOriginalTitle: "إظهار العنوان الأصلي",
 		showTranslatedTitle: "إظهار العنوان المترجم",
@@ -746,6 +748,13 @@ export const ar: TranslationCatalog = {
 	export: {
 		exportTitle: "تصدير",
 		closeAria: "إغلاق مربع التصدير",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "تنزيل الجدول",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "ادعم المؤلف",
@@ -997,6 +1006,56 @@ export const ar: TranslationCatalog = {
 			"الفحص الأمني وضع علامة على كود هذه الإضافة. تفعيلها يعني تشغيل ذلك الكود داخل Vorynth — تابع فقط إذا كنت تثق بهذه الإضافة.",
 		enableAnyway: "فعّل على أي حال",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "عارض القصة",
+		rendererHint:
+			"كيف تُعرض قصص هذا المصدر في القارئ. «تلقائي» يختار حسب نوع المصدر؛ يمكن للإضافات إضافة عارض خاص بها.",
+		rendererAria: "عارض القصة",
+		rendererAuto: "تلقائي (حسب نوع المصدر)",
+		rendererDocsLink: "كيف يعمل عارض القصة؟",
+		rendererName: {
+			generic: "عام",
+			"github-release": "إصدار غيت‌هاب",
+			arxiv: "ورقة arXiv",
+		},
+		extractionLabel: "استخراج المحتوى",
+		extractionHint:
+			"كيف يجمع المحرك نص القصة من الخلاصة. «تلقائي» يفضّل نص الخلاصة الكامل ويجلب الصفحة فقط عندما يكون النص قصيرًا.",
+		extractionAria: "استخراج المحتوى",
+		extractionMode: {
+			auto: "تلقائي",
+			feed: "نص الخلاصة فقط",
+			page: "جلب الصفحة الأصلية دائمًا",
+			snippet: "الملخّص فقط",
+		},
+		status: {
+			discovered: "جديد",
+			fetch_test: "قيد الاختبار",
+			structure_analysis: "بانتظار التأكيد",
+			verified: "موثَّق",
+			deprecated: "متقادم",
+		},
+		confirm: "تأكيد وتفعيل",
+		confirmAria: "تأكيد تحليل البنية لـ{{name}}",
+		reactivate: "إعادة تفعيل",
+		reactivateAria: "إعادة تفعيل {{name}}",
+		structureTitle:
+			"تحليل الخلاصة: وُجد {{count}} من {{total}} حقلاً — عارض القصة مقترح أدناه.",
+		structureField: {
+			title: "العنوان",
+			description: "الوصف",
+			contentEncoded: "نص HTML كامل",
+			images: "الصور",
+			author: "المؤلف",
+			publishedAt: "التاريخ",
+			categories: "التصنيفات",
+		},
+		structureBodyLength: "طول النص التمثيلي: {{length}} حرفًا.",
+		structureSuggestion: "مقترح",
+		structureApply: "تطبيق الاقتراح",
+		structurePreview: "معاينة — كيف ستُعرض القصص",
+	},
 	sources: {
 		back: "رجوع",
 		test: "اختبار",
@@ -1215,6 +1274,11 @@ export const ar: TranslationCatalog = {
 			"ملف .html مستقل واحد بسمة تحريرية نظيفة — يعمل دون اتصال ويُفتح في أي مكان.",
 		png: "لقطة شاشة (PNG)",
 		pngHint: "الخبر بسمته يُعرض كصورة PNG جاهزة للمشاركة.",
+		excel: "Excel (.xlsx)",
+		excelHint: "ملف Excel حقيقي — جداول القصة، ورقة لكل جدول.",
+		word: "Word (.docx)",
+		wordHint: "مستند Word حقيقي يحتوي جداول القصة.",
+		noTables: "لا توجد جداول في هذه القصة.",
 		busy: "جارٍ التحضير…",
 		close: "إغلاق",
 		exportFailed: "فشل التصدير — حاول مرة أخرى.",

@@ -26,6 +26,11 @@ import {
 	useState,
 	type PluginViewComponent,
 } from "@vorynth/plugin-host";
+import {
+	parseMarkdownTables,
+	tablesToDocx,
+	tablesToXlsx,
+} from "@vorynth/tables";
 import { VORYNTH_VERSION } from "@vorynth/types";
 import type { ExportableContent, DocsSection } from "@vorynth/types";
 import { toPng } from "html-to-image";
@@ -412,6 +417,43 @@ ${buildStoryHtml(content, opts)}
 `;
 }
 
+// ── Table export (Excel / Word, v1.8.4) ─────────────────────────────────────
+
+/**
+ * The story's markdown pipe-table blocks (the engine stores HTML tables as
+ * `| a | b |` text in `content`). Parsed from the same resolved body the
+ * Markdown/HTML exports use, so "prefer translated" applies to tables too.
+ */
+function storyTables(content: ExportableContent, opts: RenderOpts) {
+	return parseMarkdownTables(bodyText(content, opts));
+}
+
+/**
+ * Excel export — a real .xlsx workbook with the story's tables, one sheet per
+ * table. Returns null when the story has no tables (the row shows a hint).
+ */
+function buildExcel(
+	content: ExportableContent,
+	opts: RenderOpts,
+): Uint8Array | null {
+	const tables = storyTables(content, opts);
+	if (tables.length === 0) return null;
+	return tablesToXlsx(tables);
+}
+
+/**
+ * Word export — a real .docx document with the story's tables (bold title
+ * above them). Returns null when the story has no tables.
+ */
+function buildWord(
+	content: ExportableContent,
+	opts: RenderOpts,
+): Uint8Array | null {
+	const tables = storyTables(content, opts);
+	if (tables.length === 0) return null;
+	return tablesToDocx(tables, content.title);
+}
+
 // ── Screenshot renderer ──────────────────────────────────────────────────────
 
 /** Render the themed story offscreen and rasterize it to a PNG data URL. */
@@ -477,7 +519,7 @@ function StoryExports({
 	const [busy, setBusy] = useState<string | null>(null);
 	const [failed, setFailed] = useState(false);
 
-	async function run(kind: "markdown" | "html" | "png") {
+	async function run(kind: "markdown" | "html" | "png" | "xlsx" | "docx") {
 		if (busy) return;
 		setBusy(kind);
 		setFailed(false);
@@ -495,6 +537,26 @@ function StoryExports({
 					`${base}.html`,
 					"text/html;charset=utf-8",
 				);
+			} else if (kind === "xlsx") {
+				const bytes = buildExcel(content, opts);
+				if (bytes) {
+					downloadBlob(
+						new Blob([new Uint8Array(bytes)], {
+							type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+						}),
+						`${base}.xlsx`,
+					);
+				}
+			} else if (kind === "docx") {
+				const bytes = buildWord(content, opts);
+				if (bytes) {
+					downloadBlob(
+						new Blob([new Uint8Array(bytes)], {
+							type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+						}),
+						`${base}.docx`,
+					);
+				}
 			} else {
 				const dataUrl = await capturePng(content, opts);
 				downloadBlob(dataUrlToBlob(dataUrl), `${base}.png`);
@@ -506,6 +568,10 @@ function StoryExports({
 			setBusy(null);
 		}
 	}
+
+	// v1.8.4 — Excel/Word export the story's tables; the rows are disabled (with
+	// a hint) when the story has none, so there are no dead controls (R-D07).
+	const hasTables = parseMarkdownTables(bodyText(content, opts)).length > 0;
 
 	return (
 		<div className="space-y-3">
@@ -533,6 +599,26 @@ function StoryExports({
 				busy={busy === "png"}
 				onClick={() => void run("png")}
 			/>
+			<ExportRow
+				icon="grid_on"
+				label={t("storyRenderer.excel")}
+				hint={
+					hasTables ? t("storyRenderer.excelHint") : t("storyRenderer.noTables")
+				}
+				busy={busy === "xlsx"}
+				disabled={!hasTables}
+				onClick={() => void run("xlsx")}
+			/>
+			<ExportRow
+				icon="description"
+				label={t("storyRenderer.word")}
+				hint={
+					hasTables ? t("storyRenderer.wordHint") : t("storyRenderer.noTables")
+				}
+				busy={busy === "docx"}
+				disabled={!hasTables}
+				onClick={() => void run("docx")}
+			/>
 			{failed ? (
 				<p className="font-body text-body-sm text-error">
 					{t("storyRenderer.exportFailed")}
@@ -556,12 +642,14 @@ function ExportRow({
 	label,
 	hint,
 	busy,
+	disabled = false,
 	onClick,
 }: {
 	icon: string;
 	label: string;
 	hint: string;
 	busy: boolean;
+	disabled?: boolean;
 	onClick: () => void;
 }) {
 	const { t } = useTranslation();
@@ -569,8 +657,8 @@ function ExportRow({
 		<button
 			type="button"
 			onClick={onClick}
-			disabled={busy}
-			className="flex w-full items-center gap-4 rounded-lg border border-outline-variant bg-surface-container-low p-4 text-left transition-colors hover:border-secondary hover:bg-surface-container-high disabled:opacity-60"
+			disabled={busy || disabled}
+			className="flex w-full items-center gap-4 rounded-lg border border-outline-variant bg-surface-container-low p-4 text-left transition-colors hover:border-secondary hover:bg-surface-container-high disabled:opacity-60 disabled:hover:border-outline-variant disabled:hover:bg-surface-container-low"
 		>
 			<span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary-container text-on-primary-container">
 				<span
@@ -664,13 +752,13 @@ const DOCS: DocsSection = {
 	id: "story-renderer",
 	title: "Story Renderer",
 	summary:
-		"Turn any Vorynth content — a story, insight, answer, or briefing — into Markdown, a themed HTML page, or a ready-to-share screenshot.",
+		"Turn any Vorynth content — a story, insight, answer, or briefing — into Markdown, a themed HTML page, a screenshot, or an Excel/Word document of its tables.",
 	icon: "description",
 	pageRoute: "/plugin/story-renderer",
 	blocks: [
 		{
 			type: "paragraph",
-			text: "The Story Renderer is a core plugin that's always on. Wherever Vorynth offers an Export button — the article reader, an AI insight, an Ask-AI answer, a saved history entry, or a period briefing — it opens this panel with three ways to keep the content: Markdown, a single self-contained HTML page with a clean editorial theme, or a screenshot rendered from that same themed page. Everything is generated locally — no network, no external services.",
+			text: "The Story Renderer is a core plugin that's always on. Wherever Vorynth offers an Export button — the article reader, an AI insight, an Ask-AI answer, a saved history entry, or a period briefing — it opens this panel with ways to keep the content: Markdown, a single self-contained HTML page with a clean editorial theme, a screenshot rendered from that same themed page, or — when the story contains tables — those tables as a real Excel workbook or Word document. Everything is generated locally — no network, no external services.",
 		},
 		{
 			type: "features",
@@ -689,6 +777,16 @@ const DOCS: DocsSection = {
 					icon: "image",
 					label: "Screenshot (PNG)",
 					text: "The themed story rendered to a ready-to-share PNG image, at double resolution.",
+				},
+				{
+					icon: "grid_on",
+					label: "Excel (.xlsx)",
+					text: "The story's tables as a real Excel workbook — one sheet per table. Available when the story contains a table.",
+				},
+				{
+					icon: "description",
+					label: "Word (.docx)",
+					text: "The story's tables as a real Word document with a bold title above them. Available when the story contains a table.",
 				},
 				{
 					icon: "tune",
@@ -710,6 +808,7 @@ const DOCS: DocsSection = {
 			type: "bullets",
 			items: [
 				"Exports are clean prose — any raw HTML body is normalized to readable text first, so no source tags ever show up, and the only link is the story's own URL.",
+				"Tables in a story body (rendered as real tables in the reader) export as one sheet per table in Excel, or bordered tables in Word — real .xlsx/.docx files that open cleanly in Excel, Word, and Sheets.",
 				"The HTML page uses system fonts and a light/dark theme that follows your device.",
 				"The plugin is locked on, like the Icon Pack — there is no switch, and its settings live in Settings.",
 			],
@@ -739,6 +838,8 @@ const View: PluginViewComponent = function StoryRendererView() {
 					<li>• {t("storyRenderer.markdown")}</li>
 					<li>• {t("storyRenderer.html")}</li>
 					<li>• {t("storyRenderer.png")}</li>
+					<li>• {t("storyRenderer.excel")}</li>
+					<li>• {t("storyRenderer.word")}</li>
 				</ul>
 			</div>
 		</div>
@@ -751,4 +852,4 @@ export default View;
 export { DOCS as docsSection, StoryExports };
 // The pure render builders are exported for unit testing (they are DOM-free
 // except htmlToReadableText, which needs a document — provided by jsdom).
-export { buildMarkdown, buildStoryHtml, buildFullHtml };
+export { buildMarkdown, buildStoryHtml, buildFullHtml, buildExcel, buildWord };

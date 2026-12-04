@@ -8,3 +8,7 @@ apps/desktop/src-tauri/target/**
 apps/desktop/src-tauri/gen/**
 examples/**
 .cursor/**
+
+# Local tool state and untracked Marketing Studio tasks
+.mimosa/
+marketing/tasks/

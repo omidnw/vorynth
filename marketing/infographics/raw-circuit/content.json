@@ -1,0 +1,31 @@
+{
+	"id": "raw-circuit",
+	"name": "Raw — Systems Map",
+	"template": true,
+	"poster_at": 0.78,
+	"caption": "One honest line about the system.",
+	"scene1": {
+		"kicker": "System map",
+		"h1_1": "Your system.",
+		"h1_2": "Clear roles.",
+		"sub": "Replace this with the one distinction your audience needs to understand."
+	},
+	"items": [
+		{
+			"t": "Layer one",
+			"s": "What it receives",
+			"a": "What it makes possible"
+		},
+		{
+			"t": "Layer two",
+			"s": "What it organizes",
+			"a": "What it makes possible"
+		},
+		{
+			"t": "Layer three",
+			"s": "What it changes",
+			"a": "What it makes possible"
+		}
+	],
+	"brand": { "wordmark": "YOUR BRAND", "tagline": "Your tagline here" }
+}

@@ -1,0 +1,35 @@
+{
+	"id": "roadmap",
+	"name": "Roadmap",
+	"caption": "Idea · prototype · beta · launch — one small road",
+	"scene1": {
+		"kicker": "02 · The journey",
+		"h1_1": "Four small steps",
+		"h1_2": "to something real.",
+		"sub": "A winding little road — each milestone lights up as you pass it."
+	},
+	"milestones": [
+		{
+			"t": "Idea",
+			"s": "a napkin and a hunch"
+		},
+		{
+			"t": "Prototype",
+			"s": "ugly, but it runs"
+		},
+		{
+			"t": "Beta",
+			"s": "real people, real use"
+		},
+		{
+			"t": "Launch",
+			"s": "out into the world"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

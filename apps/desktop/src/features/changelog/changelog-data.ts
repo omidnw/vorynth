@@ -38,6 +38,53 @@ export interface Release {
 
 export const RELEASES: Release[] = [
 	{
+		version: "1.8.3",
+		codename: "Surface The Signal",
+		date: "2026-08-13",
+		summary:
+			"Stories now render the way each source actually publishes them. RSS is 'standard' but every site fills it differently — a feed that publishes its full body in content:encoded with a short description used to store an empty story; now that body is read, kept in its original HTML, and rendered by a per-source Story Renderer. Add or edit a source and Test it: Vorynth analyzes the feed, suggests a renderer and an extraction mode, and previews the first story live before you save. Plugins can contribute their own renderers. Sources also get a lifecycle — they're confirmed, and a source that keeps failing collection is marked deprecated instead of silently staying broken.",
+		changes: [
+			{
+				type: "fixed",
+				text: "Empty stories fixed — feeds that publish their full article in content:encoded (with a short or missing description) used to store an empty body; Vorynth now reads content:encoded first, so the story opens with its real text.",
+			},
+			{
+				type: "fixed",
+				text: "The empty-brief message now italicizes 'Collect' properly — the emphasis used to render as raw <em> tags in some languages.",
+			},
+			{
+				type: "new",
+				text: "Story Renderer — every source has one: how its collected stories render in the reader. GitHub release feeds get a release view (repo + version chips), arXiv feeds an abstract view, everything else the standard reading view. Install a plugin that contributes a renderer and assign it per source.",
+			},
+			{
+				type: "new",
+				text: "Source feed analysis — running Test on a source now analyzes what the feed actually carries (title, description, full HTML body, images, author, date, categories), suggests a Story Renderer + content-extraction mode, and previews the first sampled story rendered live in the form.",
+			},
+			{
+				type: "new",
+				text: "Content extraction modes — per source: Auto (prefer the feed's full body, fetch the page only when short), Feed body only, Always fetch the original page, or Snippet only.",
+			},
+			{
+				type: "new",
+				text: "Source lifecycle — sources are confirmed after their feed analysis, and one that fails collection five runs in a row is marked Deprecated (paused, nothing deleted) with a one-click Reactivate.",
+			},
+			{
+				type: "new",
+				text: "Story tables — supported tables display as readable rows and columns. Download an individual table from the reader or export the story’s tables together as Excel (.xlsx) or Word (.docx).",
+			},
+		],
+		technical: [
+			{
+				type: "new",
+				text: "Story Renderer system: per-source renderer registry (core: generic / github-release / arxiv), plugin contribution via PluginBundleExports.StoryRenderer, and article raw HTML preserved in a new articles.raw_content column so renderers can render real markup (sanitized, R-A06).",
+			},
+			{
+				type: "new",
+				text: "Source lifecycle: additive sources.status / structure / consecutive_failures columns, structure-analysis module, verify→confirm→activate transitions, and crawler-side auto-deprecation at the failure threshold.",
+			},
+		],
+	},
+	{
 		version: "1.8.2",
 		codename: "Privacy First",
 		date: "2026-08-12",

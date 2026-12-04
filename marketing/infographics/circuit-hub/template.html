@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — Every tool, one workspace</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- headline -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u" viewBox="0 0 420 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 14 Q 24 6, 44 13 T 84 13 T 124 14 T 164 13 T 204 14 T 244 13 T 284 14 T 324 13 T 364 14 T 404 13 T 434 14"/></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<!-- the hub -->
+		<div class="hub-wrap">
+			<div class="hub-badge" data-anim><img src="{{BRAND.LOGO}}" alt="logo" /></div>
+			<svg class="ring-svg" viewBox="0 0 320 320"><circle class="ring-path" data-anim cx="160" cy="160" r="150" /></svg>
+			<div class="hub-note" data-anim>{{SCENE1.HUB}}</div>
+		</div>
+
+		<!-- circuit traces + travel pulses + bend nodes -->
+		<svg class="traces" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+			<path class="trace t1" data-anim d="M960 450 L960 250 L1530 250 L1530 360" />
+			<path class="t-pulse p1" data-anim d="M960 450 L960 250 L1530 250 L1530 360" />
+			<path class="trace t2" data-anim d="M1100 590 L1520 590 L1520 540" />
+			<path class="t-pulse p2" data-anim d="M1100 590 L1520 590 L1520 540" />
+			<path class="trace t3" data-anim d="M1100 590 L1400 590 L1400 780" />
+			<path class="t-pulse p3" data-anim d="M1100 590 L1400 590 L1400 780" />
+			<path class="trace t4" data-anim d="M960 730 L960 880 L870 880" />
+			<path class="t-pulse p4" data-anim d="M960 730 L960 880 L870 880" />
+			<path class="trace t5" data-anim d="M823 617 L460 690" />
+			<path class="t-pulse p5" data-anim d="M823 617 L460 690" />
+			<path class="trace t6" data-anim d="M899 716 L800 920 L680 920" />
+			<path class="t-pulse p6" data-anim d="M899 716 L800 920 L680 920" />
+		</svg>
+		<div class="node nd1" data-anim></div>
+		<div class="node nd2" data-anim></div>
+		<div class="node nd3" data-anim></div>
+		<div class="node nd4" data-anim></div>
+
+		<!-- source cards -->
+		<div class="card c1" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.0.LABEL}}</span></div>
+			<div class="s">{{CARDS.0.SUB}}</div>
+		</div>
+		<div class="card c2" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.1.LABEL}}</span></div>
+			<div class="s">{{CARDS.1.SUB}}</div>
+		</div>
+		<div class="card c3" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.2.LABEL}}</span></div>
+			<div class="s">{{CARDS.2.SUB}}</div>
+		</div>
+		<div class="card c4" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.3.LABEL}}</span></div>
+			<div class="s">{{CARDS.3.SUB}}</div>
+		</div>
+		<div class="card c5" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.4.LABEL}}</span></div>
+			<div class="s">{{CARDS.4.SUB}}</div>
+		</div>
+		<div class="card c6" data-anim>
+			<div class="row"><span class="dot"></span><span class="t">{{CARDS.5.LABEL}}</span></div>
+			<div class="s">{{CARDS.5.SUB}}</div>
+		</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

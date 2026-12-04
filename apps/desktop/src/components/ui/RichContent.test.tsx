@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import "@/i18n"; // initializes i18next so t() resolves the bundled catalog
 import { isHtml, RichContent, stripHtml } from "./RichContent.js";
 
 /**
@@ -73,5 +74,50 @@ describe("isHtml / stripHtml", () => {
 
 	it("does not treat a math expression as HTML", () => {
 		expect(isHtml("The result is a < b and c > d")).toBe(false);
+	});
+});
+
+describe("RichContent — markdown pipe-block tables (v1.8.4)", () => {
+	const tableBody = `Schedule
+
+| Date | Topic |
+| --- | --- |
+| August 18 | Extending agents |
+| August 25 | Grounding agents |
+
+Get Ready`;
+
+	it("renders a pipe-block table as a real <table> with header and rows", () => {
+		render(<RichContent text={tableBody} />);
+		const table = document.querySelector("table");
+		expect(table).not.toBeNull();
+		// Header row in <th>, data in <td>.
+		const headers = Array.from(document.querySelectorAll("th")).map(
+			(th) => th.textContent,
+		);
+		expect(headers).toEqual(["Date", "Topic"]);
+		const cells = Array.from(document.querySelectorAll("td")).map(
+			(td) => td.textContent,
+		);
+		expect(cells).toContain("August 18");
+		expect(cells).toContain("Extending agents");
+	});
+
+	it("keeps the surrounding prose and does not leak the raw pipes", () => {
+		render(<RichContent text={tableBody} />);
+		expect(screen.getByText(/Schedule/)).toBeInTheDocument();
+		expect(screen.getByText(/Get Ready/)).toBeInTheDocument();
+		expect(screen.queryByText("| Date | Topic |")).toBeNull();
+		expect(document.body.textContent).not.toContain("| --- |");
+	});
+
+	it("does not render a table for prose without the separator row", () => {
+		render(<RichContent text="Just | pipes | here" />);
+		expect(document.querySelector("table")).toBeNull();
+	});
+
+	it("still renders plain text with no .rich-content for table-free bodies", () => {
+		render(<RichContent text="Just a plain body." />);
+		expect(document.querySelector(".rich-content")).toBeNull();
 	});
 });

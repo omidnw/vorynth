@@ -4,6 +4,7 @@ import {
 	type PluginKind,
 	type PluginTier,
 	type SourceType,
+	type StoryRendererManifest,
 } from "@vorynth/types";
 
 /**
@@ -74,6 +75,13 @@ export interface AdapterManifest {
 	 * "icons", "fonts"). Declared statically so the badge shows either way.
 	 */
 	contributions?: string[];
+	/**
+	 * Story Renderer metadata (v1.8.3) — what this plugin's `StoryRenderer`
+	 * export is called and which source types it serves, shown in the source
+	 * form's Story Renderer picker. Optional; the renderer still works without
+	 * it (assigned per source by the user).
+	 */
+	renderer?: StoryRendererManifest;
 	/** Add Source form fields for this method (adapter plugins). */
 	configFields: ConfigField[];
 }

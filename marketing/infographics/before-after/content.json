@@ -1,0 +1,26 @@
+{
+	"id": "before-after",
+	"name": "Before & After",
+	"caption": "The same project — before the storm, after the plan",
+	"scene1": {
+		"kicker": "03 · Before & after",
+		"h1_1": "From scattered",
+		"h1_2": "to sorted.",
+		"sub": "The same project — with a plan, the week starts calm."
+	},
+	"before": {
+		"label": "before",
+		"notes": ["tabs", "pings", "post-its", "threads"]
+	},
+	"after": {
+		"label": "after",
+		"brief_t": "The Plan",
+		"brief_s": "clear · sequenced · done"
+	},
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

@@ -1,0 +1,384 @@
+/* ============================================================
+	   BEFORE & AFTER — "same day, different start" — 15s loop.
+	   Two scenes side by side. On the left, a person with notes
+	   swirling around their head (the flood); a hand-drawn gold
+	   arrow draws across the middle; on the right, the same person
+	   calm with one brief card, a stamp, and coffee (the calm).
+	   Pacing (1% = 0.15s):
+	     0–6s   headline enters
+	     1.2–4s before scene builds (person + swirling notes)
+	     4–4.8s the arrow draws across
+	     4.8–5s before fades, after pops in (person, brief, stamp, coffee)
+	     6–9.9s each side reads
+	     9.9–10.2 fade → 10.9–14.5 brand sting
+	   ============================================================ */
+
+	:root {
+		--paper: #f8fafa;
+		--card: #ffffff;
+		--ink: #191c1d;
+		--ink-soft: #424846;
+		--ink-faint: #6b7370;
+		--forest: #051916;
+		--sage: #4e635e;
+		--mint: #a9c0ba;
+		--gold: #c5a267;
+		--line: #c2c8c5;
+		--cream: #fdf6e3;
+		--sage-bg: #e9f2ef;
+		--blush: #fbeff0;
+		--sky: #edf4fa;
+		--font-head: Georgia, "Times New Roman", serif;
+		--font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+		--font-note: Chalkboard, "Comic Sans MS", "Marker Felt", cursive;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 100%; height: 100%; background: var(--paper); overflow: hidden; }
+
+	[data-anim] {
+		animation-duration: 15s;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		will-change: transform, opacity;
+	}
+
+	.stage {
+		position: fixed; inset: 0;
+		width: 1920px; height: 1080px;
+		background: var(--paper);
+		font-family: var(--font-body);
+		color: var(--ink);
+		animation-name: kf-stage;
+	}
+
+	/* ---------- backdrop ---------- */
+
+	.grid {
+		position: absolute; inset: 0;
+		background-image: radial-gradient(rgba(5, 25, 22, 0.11) 1.6px, transparent 1.6px);
+		background-size: 48px 48px;
+		-webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+		mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+	}
+
+	.glow { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+	.glow-a { width: 900px; height: 900px; right: -200px; top: -260px; background: radial-gradient(circle, rgba(197, 162, 103, 0.22) 0%, rgba(197, 162, 103, 0) 62%); }
+	.glow-b { width: 1000px; height: 1000px; left: -260px; bottom: -340px; background: radial-gradient(circle, rgba(78, 99, 94, 0.16) 0%, rgba(78, 99, 94, 0) 62%); }
+
+	/* ---------- headline (centered) ---------- */
+
+	.kicker {
+		position: absolute; left: 0; top: 86px; width: 100%;
+		text-align: center;
+		font-size: 13px; font-weight: 700;
+		letter-spacing: 0.3em; color: var(--ink-faint);
+		text-transform: uppercase;
+		animation-name: kf-kicker;
+	}
+	.kicker .sq { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--gold); margin-right: 14px; vertical-align: 1px; }
+
+	.h1 {
+		position: absolute; left: 0; top: 116px; width: 100%;
+		text-align: center;
+		font-family: var(--font-head);
+		font-size: 58px; font-weight: 700;
+		line-height: 1.08; letter-spacing: -0.01em;
+		color: var(--forest);
+		animation-name: kf-h1;
+	}
+
+	.sketch-u { position: absolute; left: 50%; margin-left: -280px; top: 274px; width: 560px; height: 26px; overflow: visible; }
+	.u-path {
+		stroke: var(--gold); stroke-width: 6; fill: none; stroke-linecap: round;
+		stroke-dasharray: 600; stroke-dashoffset: 600;
+		animation-name: kf-u;
+	}
+
+	.sub {
+		position: absolute; left: 50%; transform: translateX(-50%); top: 322px;
+		font-size: 19px; color: var(--ink-soft);
+		max-width: 760px; line-height: 1.5; text-align: center;
+		animation-name: kf-sub;
+	}
+
+	/* ---------- the before scene (left) ---------- */
+
+	.flag {
+		position: absolute; left: 50%; transform: translateX(-50%) rotate(-3deg);
+		font-family: var(--font-note); font-size: 24px; color: var(--ink-soft);
+		border: 2.5px dashed var(--line); border-radius: 14px;
+		padding: 8px 26px; background: var(--card);
+	}
+	.flag-b { top: 380px; left: 340px; animation-name: kf-flag-b; }
+	.flag-a { top: 380px; left: 1380px; transform: translateX(-50%) rotate(2deg); animation-name: kf-flag-a; }
+
+	.person { position: absolute; width: 260px; }
+	.pers-b { left: 250px; top: 500px; animation-name: kf-pers-b; }
+	.pers-a { left: 1300px; top: 500px; animation-name: kf-pers-a; }
+
+	.note { position: absolute; width: 104px; height: 62px; border-radius: 11px; border: 1px solid rgba(5, 25, 22, 0.10); font-family: var(--font-note); font-size: 16px; color: var(--forest); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px rgba(5, 25, 22, 0.07); }
+	.note.cream { background: var(--cream); }
+	.note.sage { background: var(--sage-bg); }
+	.note.blush { background: var(--blush); }
+	.note.sky { background: var(--sky); }
+	.nb1 { left: 520px;  top: 440px; } .nb1 { animation-name: kf-note-1; }
+	.nb2 { left: 600px;  top: 540px; } .nb2 { animation-name: kf-note-2; }
+	.nb3 { left: 520px;  top: 650px; } .nb3 { animation-name: kf-note-3; }
+	.nb4 { left: 600px;  top: 730px; } .nb4 { animation-name: kf-note-4; }
+
+	.thought-dot { position: absolute; border-radius: 999px; background: var(--card); border: 2.5px solid var(--forest); }
+	.td1 { left: 480px; top: 560px; width: 16px; height: 16px; } .td1 { animation-name: kf-tdot-1; }
+	.td2 { left: 510px; top: 600px; width: 22px; height: 22px; } .td2 { animation-name: kf-tdot-2; }
+
+	/* the arrow across the middle — line and head are separate paths,
+	   each with stroke-dasharray ≈ its own length, drawn in sequence */
+	.arrow-svg { position: absolute; left: 860px; top: 620px; width: 200px; height: 70px; overflow: visible; }
+	.arrow-line {
+		fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round;
+		stroke-dasharray: 180; stroke-dashoffset: 180;
+		animation-name: kf-arrow-line;
+	}
+	.arrow-headp {
+		fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round;
+		stroke-dasharray: 45; stroke-dashoffset: 45;
+		animation-name: kf-arrow-headp;
+	}
+
+	/* ---------- the after scene (right) ---------- */
+
+	.brief {
+		position: absolute; left: 1510px; top: 460px;
+		width: 330px; height: 190px;
+		background: var(--card);
+		border: 1.5px solid rgba(197, 162, 103, 0.65); border-radius: 30px;
+		box-shadow: 0 18px 44px rgba(5, 25, 22, 0.12);
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+		animation-name: kf-brief;
+	}
+	.brief .t { font-size: 30px; font-weight: 700; color: var(--forest); font-family: var(--font-head); }
+	.brief .s { font-size: 15px; color: var(--ink-soft); }
+
+	.coffee { position: absolute; left: 1570px; top: 760px; width: 74px; height: 88px; animation-name: kf-coffee; }
+	.coffee-steam { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; animation-name: kf-coffee-steam; }
+
+	.stamp-svg { position: absolute; left: 1640px; top: 690px; width: 110px; height: 110px; overflow: visible; }
+	.stamp-ring { fill: none; stroke: var(--gold); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; animation-name: kf-stamp-ring; }
+	.stamp-check { fill: none; stroke: var(--forest); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 120; stroke-dashoffset: 120; animation-name: kf-stamp-check; }
+
+	/* ---------- footer caption + brand sting ---------- */
+
+	.caption {
+		position: absolute; left: 0; top: 1055px; width: 100%;
+		text-align: center;
+		font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em;
+		text-transform: uppercase; color: var(--ink-faint);
+		animation-name: kf-caption;
+	}
+
+	.sting {
+		opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+		animation-name: kf-sting;
+	}
+	.sting .slogo { width: 150px; height: 150px; filter: drop-shadow(0 0 30px rgba(139, 102, 238, 0.35)); }
+	.sting .sword {
+		font-family: var(--font-head);
+		font-size: 92px; font-weight: 700; letter-spacing: 0.1em; color: var(--forest);
+		display: flex; align-items: center;
+	}
+	.sting .sword .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--gold); margin-left: 20px; }
+	.sting .stag { font-size: 23px; color: var(--ink-soft); }
+
+	/* ============================================================
+	   KEYFRAMES — one global 15s timeline (1% = 0.15s)
+	   ============================================================ */
+
+
+	/* scene wrapper — hides all scene content during intro/outro stings */
+	.scene { position: absolute; inset: 0; animation-name: kf-scene; }
+	@keyframes kf-scene { 0% { opacity: 0; } 2% { opacity: 1; }
+		92%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+@keyframes kf-stage {
+		0%   { opacity: 0; }
+		2%   { opacity: 1; }
+		95.5%{ opacity: 1; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-kicker {
+		0%   { opacity: 0; transform: translateY(10px); }
+		2.5% { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-h1 {
+		0%   { opacity: 0; transform: translateY(16px); }
+		3.5% { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-u {
+		0%   { opacity: 0; stroke-dashoffset: 600; }
+		5%   { opacity: 0; stroke-dashoffset: 600; }
+		6%   { opacity: 1; stroke-dashoffset: 600; }
+		11%  { opacity: 1; stroke-dashoffset: 0; }
+		66.5%{ opacity: 1; stroke-dashoffset: 0; }
+		69.5%{ opacity: 0;  stroke-dashoffset: 0; }
+		100% { opacity: 0;  stroke-dashoffset: 0; }
+	}
+	@keyframes kf-sub {
+		0%   { opacity: 0; transform: translateY(10px); }
+		5.5% { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	/* ---- before scene ---- */
+
+	@keyframes kf-flag-b {
+		0%   { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.9); }
+		12%  { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.9); }
+		15%  { opacity: 1; transform: translateX(-50%) rotate(-3deg) scale(1); }
+		32%  { opacity: 1; }
+		33.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-pers-b {
+		0%   { opacity: 0; transform: translateY(20px); }
+		9%   { opacity: 0; transform: translateY(20px); }
+		12%  { opacity: 1; transform: translateY(0); }
+		24%  { transform: rotate(-1.6deg); }
+		29%  { transform: rotate(1.4deg); }
+		32%  { opacity: 1; transform: rotate(0); }
+		33.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-note-1 { 0% { opacity: 0; transform: translate(0, 18px) rotate(-7deg) scale(0.85); } 9.5% { opacity: 0; transform: translate(0, 18px) rotate(-7deg) scale(0.85); } 11% { opacity: 1; transform: translate(0, 0) rotate(-4deg) scale(1); } 16% { transform: translate(-8px, -6px) rotate(4deg); } 21% { transform: translate(8px, 6px) rotate(-4deg); } 27% { transform: translate(0, 0) rotate(-2deg); } 32% { opacity: 1; } 33.5% { opacity: 0; transform: scale(0.7); } 100% { opacity: 0; } }
+	@keyframes kf-note-2 { 0% { opacity: 0; transform: translate(0, 18px) rotate(8deg) scale(0.85); } 11% { opacity: 0; transform: translate(0, 18px) rotate(8deg) scale(0.85); } 12.5% { opacity: 1; transform: translate(0, 0) rotate(5deg) scale(1); } 17.5% { transform: translate(8px, -7px) rotate(-5deg); } 22.5% { transform: translate(-7px, 5px) rotate(3deg); } 28% { transform: translate(0, 0) rotate(4deg); } 32% { opacity: 1; } 33.5% { opacity: 0; } 100% { opacity: 0; } }
+	@keyframes kf-note-3 { 0% { opacity: 0; transform: translate(0, 18px) rotate(-6deg) scale(0.85); } 12.5% { opacity: 0; transform: translate(0, 18px) rotate(-6deg) scale(0.85); } 14% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1); } 19% { transform: translate(-8px, 7px) rotate(4deg); } 24% { transform: translate(6px, -6px) rotate(-3deg); } 29% { transform: translate(0, 0) rotate(-2deg); } 32.5% { opacity: 1; } 33.5% { opacity: 0; } 100% { opacity: 0; } }
+	@keyframes kf-note-4 { 0% { opacity: 0; transform: translate(0, 18px) rotate(9deg) scale(0.85); } 14% { opacity: 0; transform: translate(0, 18px) rotate(9deg) scale(0.85); } 15.5% { opacity: 1; transform: translate(0, 0) rotate(6deg) scale(1); } 20.5% { transform: translate(7px, 7px) rotate(-5deg); } 25.5% { transform: translate(-6px, -5px) rotate(3deg); } 30% { transform: translate(0, 0) rotate(4deg); } 32.5% { opacity: 1; } 33.5% { opacity: 0; } 100% { opacity: 0; } }
+
+	@keyframes kf-tdot-1 {
+		0%   { opacity: 0; transform: scale(0.6); }
+		10%  { opacity: 0; transform: scale(0.6); }
+		12%  { opacity: 1; transform: scale(1); }
+		32%  { opacity: 1; }
+		33.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-tdot-2 {
+		0%   { opacity: 0; transform: scale(0.6); }
+		12%  { opacity: 0; transform: scale(0.6); }
+		14%  { opacity: 1; transform: scale(1); }
+		32%  { opacity: 1; }
+		33.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	/* ---- the arrow ---- */
+
+	@keyframes kf-arrow-line {
+		0%   { opacity: 0; stroke-dashoffset: 180; }
+		33%  { opacity: 0; stroke-dashoffset: 180; }
+		34.5%{ opacity: 1; stroke-dashoffset: 180; }
+		39.5%{ opacity: 1; stroke-dashoffset: 0; }
+		46%  { opacity: 1; stroke-dashoffset: 0; }
+		48%  { opacity: 0; stroke-dashoffset: 0; }
+		100% { opacity: 0; stroke-dashoffset: 0; }
+	}
+	@keyframes kf-arrow-headp {
+		0%   { opacity: 0; stroke-dashoffset: 45; }
+		39%  { opacity: 0; stroke-dashoffset: 45; }
+		40%  { opacity: 1; stroke-dashoffset: 45; }
+		42.5%{ opacity: 1; stroke-dashoffset: 0; }
+		46%  { opacity: 1; stroke-dashoffset: 0; }
+		48%  { opacity: 0; stroke-dashoffset: 0; }
+		100% { opacity: 0; stroke-dashoffset: 0; }
+	}
+
+	/* ---- after scene ---- */
+
+	@keyframes kf-flag-a {
+		0%   { opacity: 0; transform: translateX(-50%) rotate(2deg) scale(0.9); }
+		40%  { opacity: 0; transform: translateX(-50%) rotate(2deg) scale(0.9); }
+		43%  { opacity: 1; transform: translateX(-50%) rotate(2deg) scale(1); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-pers-a {
+		0%   { opacity: 0; transform: translateY(20px); }
+		42%  { opacity: 0; transform: translateY(20px); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		46%  { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-brief {
+		0%   { opacity: 0; transform: translateY(18px) scale(0.92); }
+		44%  { opacity: 0; transform: translateY(18px) scale(0.92); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		48%  { opacity: 1; transform: translateY(0) scale(1); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-stamp-ring {
+		0%   { opacity: 0; stroke-dashoffset: 340; }
+		47%  { opacity: 0; stroke-dashoffset: 340; }
+		48.5%{ opacity: 1; stroke-dashoffset: 340; }
+		53%  { opacity: 1; stroke-dashoffset: 0; }
+		66%  { opacity: 1;  stroke-dashoffset: 0; }
+		69%  { opacity: 0;  stroke-dashoffset: 0; }
+		100% { opacity: 0;  stroke-dashoffset: 0; }
+	}
+	@keyframes kf-stamp-check {
+		0%   { opacity: 0; stroke-dashoffset: 120; }
+		51.5%{ opacity: 0; stroke-dashoffset: 120; }
+		53%  { opacity: 1; stroke-dashoffset: 120; }
+		56%  { opacity: 1; stroke-dashoffset: 0; }
+		66%  { opacity: 1;  stroke-dashoffset: 0; }
+		69%  { opacity: 0;  stroke-dashoffset: 0; }
+		100% { opacity: 0;  stroke-dashoffset: 0; }
+	}
+	@keyframes kf-coffee {
+		0%   { opacity: 0; transform: translateY(14px); }
+		50%  { opacity: 0; transform: translateY(14px); }
+		53.5%{ opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-coffee-steam {
+		0%   { opacity: 0; transform: translateY(6px); }
+		52.5%{ opacity: 0; transform: translateY(6px); }
+		54.5%{ opacity: 0.8; transform: translateY(0); }
+		57.5%{ opacity: 0.5; transform: translateY(-12px); }
+		60%  { opacity: 0; transform: translateY(-20px); }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-caption {
+		0%   { opacity: 0; }
+		4%   { opacity: 1; }
+		93%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sting {
+		0%   { opacity: 0; transform: scale(0.96); }
+		89.5%{ opacity: 0; transform: scale(0.96); }
+		92.5%{ opacity: 1; transform: scale(1); }
+		96.5%{ opacity: 1; transform: scale(1); }
+		98.5%{ opacity: 0; transform: scale(1); }
+		100% { opacity: 0; transform: scale(1); }
+	}

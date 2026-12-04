@@ -54,6 +54,7 @@ Update this list when you add a codename to `RELEASES`. One codename per release
 
 | Version | Codename                        | Principle       |
 | ------- | ------------------------------- | --------------- |
+| 1.8.3   | Surface The Signal              | verb form       |
 | 1.8.2   | Privacy First                   | §9 principle #4 |
 | 1.8.0   | Extend The Signal               | verb form       |
 | 1.8.1   | Open The Engine                 | verb form       |

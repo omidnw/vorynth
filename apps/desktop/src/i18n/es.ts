@@ -637,6 +637,8 @@ export const es: TranslationCatalog = {
 			"Esta es la perspectiva de IA — el análisis y qué hacer al respecto. Para la historia completa, abre el lector de artículos.",
 		openArticleReader: "Abrir lector de artículos",
 		noContent: "No se almacenó texto del cuerpo para este artículo.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "Resumen",
 		translated: "Traducido",
 		showOriginalTitle: "Mostrar título original",
 		showTranslatedTitle: "Mostrar título traducido",
@@ -702,6 +704,13 @@ export const es: TranslationCatalog = {
 	export: {
 		exportTitle: "Exportar",
 		closeAria: "Cerrar diálogo de exportación",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "Descargar tabla",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "Apoya al autor",
@@ -969,6 +978,57 @@ export const es: TranslationCatalog = {
 			"El análisis de seguridad marcó el código de este plugin. Habilitarlo ejecuta ese código dentro de Vorynth — continúa solo si confías en este plugin.",
 		enableAnyway: "Habilitar de todos modos",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "Renderizador de historias",
+		rendererHint:
+			"Cómo se muestran las historias de esta fuente en el lector. Auto = elige según el tipo de fuente; los complementos pueden añadir su propio renderizador.",
+		rendererAria: "Renderizador de historias",
+		rendererAuto: "Automático (según el tipo de fuente)",
+		rendererDocsLink: "¿Cómo funciona el renderizador de historias?",
+		rendererName: {
+			generic: "Genérico",
+			"github-release": "Lanzamiento de GitHub",
+			arxiv: "Artículo de arXiv",
+		},
+		extractionLabel: "Extracción de contenido",
+		extractionHint:
+			"Cómo arma el motor el cuerpo guardado a partir de la fuente. Auto = prefiere el cuerpo completo de la fuente y obtiene la página solo cuando el cuerpo es corto.",
+		extractionAria: "Extracción de contenido",
+		extractionMode: {
+			auto: "Automático",
+			feed: "Solo el cuerpo de la fuente",
+			page: "Obtener siempre la página original",
+			snippet: "Solo resumen",
+		},
+		status: {
+			discovered: "Nuevo",
+			fetch_test: "Probando",
+			structure_analysis: "Esperando confirmación",
+			verified: "Verificado",
+			deprecated: "Obsoleto",
+		},
+		confirm: "Confirmar y activar",
+		confirmAria: "Confirmar el análisis de estructura de {{name}}",
+		reactivate: "Reactivar",
+		reactivateAria: "Reactivar {{name}}",
+		structureTitle:
+			"Análisis de la fuente: {{count}} de {{total}} campos encontrados — se sugiere un renderizador abajo.",
+		structureField: {
+			title: "Título",
+			description: "Descripción",
+			contentEncoded: "Cuerpo HTML completo",
+			images: "Imágenes",
+			author: "Autor",
+			publishedAt: "Fecha",
+			categories: "Categorías",
+		},
+		structureBodyLength:
+			"Longitud representativa del cuerpo: {{length}} caracteres.",
+		structureSuggestion: "Sugerido",
+		structureApply: "Aplicar sugerencia",
+		structurePreview: "Vista previa — cómo se mostrarán las historias",
+	},
 	sources: {
 		back: "Atrás",
 		test: "Probar",
@@ -1198,6 +1258,12 @@ export const es: TranslationCatalog = {
 		png: "Captura de pantalla (PNG)",
 		pngHint:
 			"La historia con tema renderizada como una imagen PNG lista para compartir.",
+		excel: "Excel (.xlsx)",
+		excelHint:
+			"Un libro .xlsx real — las tablas de la historia, una hoja por tabla.",
+		word: "Word (.docx)",
+		wordHint: "Un documento .docx real con las tablas de la historia.",
+		noTables: "No hay tablas en esta historia.",
 		busy: "Preparando…",
 		close: "Cerrar",
 		exportFailed: "La exportación falló — inténtalo de nuevo.",

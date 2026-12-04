@@ -13,10 +13,12 @@ import { ftsRebuildIndex } from "../../db/fts-sync.js";
 import { sweepOrphanSpines } from "../../db/spine.js";
 import { PluginsService } from "../plugins/plugins.service.js";
 import { CrawlerService } from "../crawler/crawler.service.js";
+import type { RawFetchedItem } from "../crawler/source-adapter.js";
 import { ConnectorRegistryService } from "../connector-registry/connector-registry.service.js";
 import type {
 	Article,
 	BulkSourceEnableInput,
+	ConfirmSourceStructureInput,
 	CreateSourceInput,
 	Source,
 	SourceArticlesResult,
@@ -24,12 +26,15 @@ import type {
 	SourceGroupDimension,
 	SourceRange,
 	SourceScope,
+	SourceStatus,
 	SourceType,
 	UpdateSourceInput,
+	VerifySampleItem,
 	VerifySourceInput,
 	VerifySourceResult,
 } from "@vorynth/types";
 import { SOURCE_AUTHORITIES, SOURCE_SCOPES } from "@vorynth/types";
+import { analyzeStructure } from "./structure-analysis.js";
 
 @Injectable()
 export class SourcesService {
@@ -43,7 +48,7 @@ export class SourcesService {
 
 	async list(): Promise<Source[]> {
 		const rows = await this.db.db.select().from(sources);
-		return rows.map(toDto);
+		return rows.map(sourceToDto);
 	}
 
 	async get(id: string): Promise<Source> {
@@ -53,7 +58,7 @@ export class SourcesService {
 			.where(eq(sources.id, id))
 			.limit(1);
 		if (!row) throw new NotFoundException(`source ${id} not found`);
-		return toDto(row);
+		return sourceToDto(row);
 	}
 
 	async create(input: CreateSourceInput): Promise<Source> {
@@ -83,6 +88,10 @@ export class SourcesService {
 			adapter,
 			configuration: config,
 			enabled: input.enabled ?? true,
+			// v1.8.3 — a fresh source starts `discovered` (first good collect
+			// self-heals it to `active`); the Story Renderer defaults to "auto".
+			storyRenderer: input.storyRenderer ?? "auto",
+			status: "discovered" as SourceStatus,
 			fetchWindowDays: input.fetchWindowDays ?? 7,
 			country: normalizeTag(input.country, "country"),
 			city: input.city ?? null,
@@ -98,7 +107,7 @@ export class SourcesService {
 			.from(sources)
 			.where(eq(sources.id, id))
 			.limit(1);
-		return toDto(created!);
+		return sourceToDto(created!);
 	}
 
 	async update(id: string, input: UpdateSourceInput): Promise<Source> {
@@ -142,6 +151,12 @@ export class SourcesService {
 		}
 		// Free-form tags (v1.9.0) — lowercase slugs; null clears them.
 		if (input.tags !== undefined) patch.tags = normalizeTags(input.tags);
+		// Story Renderer (v1.8.3) — the reader-side body renderer. "auto" picks
+		// by source type; the empty string clears back to auto.
+		if (input.storyRenderer !== undefined) {
+			const renderer = input.storyRenderer.trim();
+			patch.storyRenderer = renderer === "" ? "auto" : renderer;
+		}
 		if (Object.keys(patch).length > 0) {
 			await this.db.db.update(sources).set(patch).where(eq(sources.id, id));
 		}
@@ -297,6 +312,9 @@ export class SourcesService {
 	/**
 	 * Dry-run a source configuration (v1.8.0) — validates and fetches via the
 	 * adapter WITHOUT persisting. Powers the Add Source form's "Test" button.
+	 * v1.8.3 — also runs the structure analysis over the fetched items and
+	 * returns a Story Renderer + extraction-mode suggestion, plus the sample
+	 * items (body + raw HTML) for a live render preview.
 	 */
 	async verify(input: VerifySourceInput): Promise<VerifySourceResult> {
 		let adapter: string;
@@ -310,14 +328,122 @@ export class SourcesService {
 				samples: [],
 			};
 		}
-		return this.crawler.verifySource(
+		const result = await this.crawler.verifySource(
 			adapter,
 			(input.configuration ?? {}) as Record<string, unknown>,
 		);
+		if (!result.ok) return result;
+		return {
+			...result,
+			structure: analyzeStructure(result.items, input.type),
+			sampleItems: toSampleItems(result.items),
+		};
+	}
+
+	/**
+	 * Verify an EXISTING source (v1.8.3 — the lifecycle's Test step). Advances
+	 * the lifecycle: fetch_test → structure_analysis, storing the structure
+	 * analysis on the source so the Sources page can suggest a renderer.
+	 */
+	async verifySourceById(id: string): Promise<VerifySourceResult> {
+		const [row] = await this.db.db
+			.select()
+			.from(sources)
+			.where(eq(sources.id, id))
+			.limit(1);
+		if (!row) throw new NotFoundException(`source ${id} not found`);
+
+		await this.db.db
+			.update(sources)
+			.set({ status: "fetch_test" })
+			.where(eq(sources.id, id));
+
+		const result = await this.crawler.verifySource(
+			row.adapter,
+			(row.configuration ?? {}) as Record<string, unknown>,
+		);
+		if (!result.ok) return result;
+
+		const structure = analyzeStructure(result.items, row.type);
+		await this.db.db
+			.update(sources)
+			.set({ structure, status: "structure_analysis" })
+			.where(eq(sources.id, id));
+
+		return {
+			...result,
+			structure,
+			sampleItems: toSampleItems(result.items),
+		};
+	}
+
+	/**
+	 * Confirm a source's structure analysis (v1.8.3) — the user accepts (or
+	 * overrides) the suggested Story Renderer + extraction mode. The source
+	 * becomes `verified`, and `active` on the next good collect.
+	 */
+	async confirmStructure(
+		id: string,
+		input: ConfirmSourceStructureInput,
+	): Promise<Source> {
+		const [row] = await this.db.db
+			.select()
+			.from(sources)
+			.where(eq(sources.id, id))
+			.limit(1);
+		if (!row) throw new NotFoundException(`source ${id} not found`);
+
+		const suggestion = row.structure;
+		const storyRenderer =
+			input.storyRenderer !== undefined
+				? input.storyRenderer.trim() || "auto"
+				: (suggestion?.suggestedRenderer ?? "auto");
+		// The suggested extraction applies unless the user passed their own.
+		const extraction =
+			input.extraction !== undefined
+				? input.extraction
+				: suggestion
+					? { mode: suggestion.suggestedExtraction }
+					: undefined;
+		const configuration =
+			extraction !== undefined
+				? { ...(row.configuration ?? {}), extraction }
+				: row.configuration;
+
+		await this.db.db
+			.update(sources)
+			.set({
+				storyRenderer,
+				configuration,
+				status: "verified",
+				consecutiveFailures: 0,
+			})
+			.where(eq(sources.id, id));
+		return this.get(id);
+	}
+
+	/**
+	 * Reactivate a deprecated source (v1.8.3): back to `fetch_test`, failure
+	 * counter reset. Collection resumes immediately (only `deprecated` is
+	 * skipped by the crawler); the user can re-run Test → confirm to re-verify.
+	 */
+	async reactivate(id: string): Promise<Source> {
+		const [row] = await this.db.db
+			.select()
+			.from(sources)
+			.where(eq(sources.id, id))
+			.limit(1);
+		if (!row) throw new NotFoundException(`source ${id} not found`);
+
+		await this.db.db
+			.update(sources)
+			.set({ status: "fetch_test", consecutiveFailures: 0 })
+			.where(eq(sources.id, id));
+		return this.get(id);
 	}
 }
 
-function toDto(row: {
+export function sourceToDto(row: {
 	id: string;
 	name: string;
 	url: string;
@@ -339,6 +465,10 @@ function toDto(row: {
 	authority: string | null;
 	impactAreas: unknown;
 	tags: unknown;
+	storyRenderer: string;
+	status: string;
+	structure: unknown;
+	consecutiveFailures: number;
 }): Source {
 	return {
 		id: row.id,
@@ -349,6 +479,10 @@ function toDto(row: {
 		adapter: row.adapter,
 		configuration: (row.configuration ?? {}) as Source["configuration"],
 		enabled: row.enabled,
+		storyRenderer: row.storyRenderer ?? "auto",
+		status: (row.status ?? "active") as Source["status"],
+		structure: (row.structure ?? null) as Source["structure"],
+		consecutiveFailures: row.consecutiveFailures ?? 0,
 		fetchWindowDays: row.fetchWindowDays ?? 7,
 		fetchFrom: row.fetchFrom,
 		fetchTo: row.fetchTo,
@@ -365,6 +499,19 @@ function toDto(row: {
 			: null,
 		tags: Array.isArray(row.tags) ? (row.tags as string[]) : null,
 	};
+}
+
+/**
+ * v1.8.3 — map fetched raw items to the verify-preview shape (title, body, raw
+ * HTML, url) for the Add/Edit Source form's live Story Renderer preview.
+ */
+function toSampleItems(items: RawFetchedItem[]): VerifySampleItem[] {
+	return items.slice(0, 3).map((i) => ({
+		title: i.title,
+		content: i.content,
+		rawContent: i.rawContent ?? null,
+		url: i.url,
+	}));
 }
 
 /** ISO country/language code validation: 2 letters, uppercased country. */

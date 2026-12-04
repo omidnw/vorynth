@@ -1,0 +1,35 @@
+{
+	"id": "living-poster",
+	"name": "Living Poster",
+	"caption": "One board · async updates · Fridays back — calm by design",
+	"scene1": {
+		"kicker": "01 · Now shipping",
+		"h1_1": "A quieter way",
+		"h1_2": "to run projects.",
+		"sub": "One board, async updates, and your Fridays back — calm by design.",
+		"note": "your week, visible"
+	},
+	"cards": [
+		{
+			"n": "01",
+			"t": "One board",
+			"s": "everything in view"
+		},
+		{
+			"n": "02",
+			"t": "Async first",
+			"s": "updates, not meetings"
+		},
+		{
+			"n": "03",
+			"t": "Fridays back",
+			"s": "ship, then stop"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

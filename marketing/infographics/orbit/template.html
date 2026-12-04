@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — So much moving, one steady center</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- headline -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u" viewBox="0 0 460 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 14 Q 24 6, 44 13 T 84 13 T 124 14 T 164 13 T 204 14 T 244 13 T 284 14 T 324 13 T 364 14 T 404 13 T 434 14"/></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<!-- orbit rings -->
+		<div class="ring ringA">
+			<svg viewBox="0 0 1280 460" preserveAspectRatio="none"><path data-anim d="M640 230 m -640 0 a 640 230 0 1 0 1280 0 a 640 230 0 1 0 -1280 0" /></svg>
+			<div class="dot dotA dA1" data-anim></div>
+			<div class="dot dotA dA2" data-anim></div>
+		</div>
+		<div class="ring ringB">
+			<svg viewBox="0 0 920 280" preserveAspectRatio="none"><path data-anim d="M460 140 m -460 0 a 460 140 0 1 0 920 0 a 460 140 0 1 0 -920 0" /></svg>
+			<div class="dot dotB dB1" data-anim></div>
+		</div>
+
+		<!-- center -->
+		<div class="center" data-anim>
+			<img src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="t">{{SCENE1.CENTER_TITLE}}</div>
+			<div class="s">{{SCENE1.CENTER_SUB}}</div>
+		</div>
+
+		<!-- static chips -->
+		<div class="chip ch1" data-anim>
+			<div class="t">{{CHIPS.0.T}}</div>
+			<div class="s">{{CHIPS.0.S}}</div>
+		</div>
+		<div class="chip ch2" data-anim>
+			<div class="t">{{CHIPS.1.T}}</div>
+			<div class="s">{{CHIPS.1.S}}</div>
+		</div>
+		<div class="chip ch3" data-anim>
+			<div class="t">{{CHIPS.2.T}}</div>
+			<div class="s">{{CHIPS.2.S}}</div>
+		</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

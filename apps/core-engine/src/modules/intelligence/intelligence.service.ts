@@ -23,6 +23,7 @@ import { NewsService } from "../news/news.service.js";
 import { HistoryService } from "../history/history.service.js";
 import { CrawlerService } from "../crawler/crawler.service.js";
 import { translationIsIncomplete } from "../crawler/content-quality.js";
+import { toInsightDto } from "./insight-dto.js";
 import { buildIntelligenceGraph } from "./workflows/intelligence.workflow.js";
 import { titleNeedsTranslation } from "./title-script.js";
 import {
@@ -1558,44 +1559,6 @@ export class IntelligenceService {
 				),
 			);
 	}
-}
-
-function toInsightDto(row: {
-	id: string;
-	clusterId: string | null;
-	articleId: string | null;
-	summary: string;
-	significance: string;
-	impact: string;
-	importanceScore: number;
-	importanceTier: string;
-	category: string;
-	recommendedAction: string;
-	generatedLanguage: string;
-	originalSummary: string | null;
-	originalSignificance: string | null;
-	originalImpact: string | null;
-	originalRecommendedAction: string | null;
-	createdAt: Date;
-}): Insight {
-	return {
-		id: row.id,
-		clusterId: row.clusterId,
-		articleId: row.articleId,
-		summary: row.summary,
-		significance: row.significance,
-		impact: row.impact,
-		importanceScore: row.importanceScore,
-		importanceTier: row.importanceTier as Insight["importanceTier"],
-		category: row.category as Insight["category"],
-		recommendedAction: row.recommendedAction,
-		generatedLanguage: row.generatedLanguage,
-		originalSummary: row.originalSummary,
-		originalSignificance: row.originalSignificance,
-		originalImpact: row.originalImpact,
-		originalRecommendedAction: row.originalRecommendedAction,
-		createdAt: row.createdAt,
-	};
 }
 
 /** Keep BriefEntry happy when re-imported for typing in attach step. */

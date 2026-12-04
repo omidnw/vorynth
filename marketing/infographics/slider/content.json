@@ -1,0 +1,32 @@
+{
+	"id": "slider",
+	"name": "Slider",
+	"caption": "Plan · build · launch — one swipe at a time",
+	"scene1": {
+		"kicker": "02 · The swipe",
+		"h1_1": "One swipe,",
+		"h1_2": "idea to launch.",
+		"sub": "Swipe through: the plan, the build, and the day it ships.",
+		"progress": "your path to launch"
+	},
+	"slides": [
+		{
+			"t": "Plan",
+			"s": "shape the idea"
+		},
+		{
+			"t": "Build",
+			"s": "small, steady steps"
+		},
+		{
+			"t": "Launch",
+			"s": "ship, learn, repeat"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

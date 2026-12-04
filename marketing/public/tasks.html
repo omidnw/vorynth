@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meridian — AI Tasks</title>
+<link rel="stylesheet" href="/static/studio.css" />
+<link rel="stylesheet" href="/static/tasks.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<span class="mark">MERIDIAN<span class="dot"></span></span>
+			<span class="sub">AI Tasks</span>
+		</div>
+		<div class="top-actions">
+			<a class="btn" href="/">Home</a>
+			<a class="btn" href="/templates.html">▦ Templates</a>
+			<a class="btn" href="/studio.html">✎ Studio</a>
+		</div>
+	</header>
+
+	<main class="tasks">
+		<div class="tasks-head">
+			<h1>AI tasks</h1>
+			<p>Every prompt you've prepared for an AI assistant (ChatGPT, Claude, ZCode…) — each shows what it
+			was <strong>asked for</strong> and which infographic or template it <strong>targets</strong>. Copy one,
+			paste it into your AI, and mark it done when the work lands.</p>
+		</div>
+
+		<div class="toolbar">
+			<input id="task-search" type="search" placeholder="Search — a word from the request, or a target id…" aria-label="Search tasks" />
+			<div class="chips" id="task-filter">
+				<button class="chip active" data-filter="all" type="button">All</button>
+				<button class="chip" data-filter="open" type="button">Open</button>
+				<button class="chip" data-filter="done" type="button">Done</button>
+			</div>
+		</div>
+
+		<div id="task-list" class="task-list" aria-live="polite"></div>
+	</main>
+
+	<script src="/static/tasks.js"></script>
+</body>
+</html>

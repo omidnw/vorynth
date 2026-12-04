@@ -705,6 +705,8 @@ export const ru: TranslationCatalog = {
 			"Это инсайт ИИ — анализ и что с этим делать. Чтобы увидеть всю историю, откройте ридер материалов.",
 		openArticleReader: "Открыть ридер материалов",
 		noContent: "Для этого материала не сохранено текста.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "Аннотация",
 		translated: "Переведено",
 		showOriginalTitle: "Показать оригинальный заголовок",
 		showTranslatedTitle: "Показать переведённый заголовок",
@@ -767,6 +769,13 @@ export const ru: TranslationCatalog = {
 	export: {
 		exportTitle: "Экспорт",
 		closeAria: "Закрыть диалог экспорта",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "Скачать таблицу",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "Поддержите автора",
@@ -1031,6 +1040,56 @@ export const ru: TranslationCatalog = {
 			"Сканер безопасности отметил код этого плагина. Включение запускает этот код внутри Vorynth — продолжайте, только если доверяете этому плагину.",
 		enableAnyway: "Включить в любом случае",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "Рендерер историй",
+		rendererHint:
+			"Как истории из этого источника отображаются в читалке. Авто = выбор по типу источника; плагины могут добавить собственный рендерер.",
+		rendererAria: "Рендерер историй",
+		rendererAuto: "Автоматически (по типу источника)",
+		rendererDocsLink: "Как работает рендерер историй?",
+		rendererName: {
+			generic: "Обычный",
+			"github-release": "Релиз GitHub",
+			arxiv: "Статья arXiv",
+		},
+		extractionLabel: "Извлечение контента",
+		extractionHint:
+			"Как движок собирает сохранённый текст из ленты. Авто = предпочитать полный текст ленты и загружать страницу только при коротком тексте.",
+		extractionAria: "Извлечение контента",
+		extractionMode: {
+			auto: "Авто",
+			feed: "Только текст ленты",
+			page: "Всегда загружать исходную страницу",
+			snippet: "Только аннотация",
+		},
+		status: {
+			discovered: "Новый",
+			fetch_test: "Проверка",
+			structure_analysis: "Ожидает подтверждения",
+			verified: "Проверен",
+			deprecated: "Устаревший",
+		},
+		confirm: "Подтвердить и активировать",
+		confirmAria: "Подтвердить анализ структуры для {{name}}",
+		reactivate: "Реактивировать",
+		reactivateAria: "Реактивировать {{name}}",
+		structureTitle:
+			"Анализ ленты: найдено {{count}} из {{total}} полей — ниже предложен рендерер историй.",
+		structureField: {
+			title: "Заголовок",
+			description: "Описание",
+			contentEncoded: "Полный HTML-текст",
+			images: "Изображения",
+			author: "Автор",
+			publishedAt: "Дата",
+			categories: "Категории",
+		},
+		structureBodyLength: "Типичная длина текста: {{length}} символов.",
+		structureSuggestion: "Предложено",
+		structureApply: "Применить предложение",
+		structurePreview: "Предпросмотр — как будут отображаться истории",
+	},
 	sources: {
 		back: "Назад",
 		test: "Проверить",
@@ -1260,6 +1319,12 @@ export const ru: TranslationCatalog = {
 		png: "Скриншот (PNG)",
 		pngHint:
 			"Оформленный материал, отрендеренный в PNG-изображение, готовое к публикации.",
+		excel: "Excel (.xlsx)",
+		excelHint:
+			"Настоящая рабочая книга .xlsx — таблицы истории, по листу на таблицу.",
+		word: "Word (.docx)",
+		wordHint: "Настоящий документ .docx с таблицами истории.",
+		noTables: "В этой истории нет таблиц.",
 		busy: "Подготовка…",
 		close: "Закрыть",
 		exportFailed: "Экспорт не удался — попробуйте снова.",

@@ -35,22 +35,37 @@ export class RssAdapter implements SourceAdapter {
 		const feedUrl = String(config["feedUrl"] ?? "");
 		if (!feedUrl) throw new Error("rss: missing feedUrl in configuration");
 
+		// v1.8.3 — per-source body preference (sources.configuration.extraction.
+		// feedPriority). Default: prefer the feed's full HTML body, then the
+		// description, then the plain snippet/summary.
+		const extraction = (config["extraction"] ?? {}) as {
+			feedPriority?: unknown;
+		};
+		const priority = Array.isArray(extraction.feedPriority)
+			? extraction.feedPriority.filter(
+					(p): p is string => typeof p === "string" && p.length > 0,
+				)
+			: DEFAULT_FEED_PRIORITY;
+
 		const feed = await this.parser.parseURL(feedUrl);
 		const items: RawFetchedItem[] = [];
 
 		for (const entry of feed.items ?? []) {
 			const title = (entry.title ?? "").trim();
 			if (!title) continue;
+			// v1.8.3 — content:encoded-aware body selection (see selectFeedBody).
+			// rss-parser maps RSS 2.0 <description> → entry.content and
+			// <content:encoded> → entry["content:encoded"]; reading only the
+			// former is what produced empty bodies for feeds that publish their
+			// full body in content:encoded with a short/empty description.
+			const { content, rawContent } = selectFeedBody(
+				entry as unknown as Record<string, unknown>,
+				priority,
+			);
 			items.push({
 				title,
-				// v1.8.0 readability: prefer the feed's HTML body (content:encoded)
-				// and convert it with the same block/table-aware extraction the
-				// page crawlers use — rss-parser's contentSnippet naively strips
-				// tags, flattening tables into a wall of line-separated cells.
-				// Fall back to the plain snippet/summary when no body exists.
-				content: entry.content
-					? htmlToReadableText(entry.content)
-					: (entry.contentSnippet ?? entry.summary ?? ""),
+				content,
+				rawContent,
 				url: entry.link ?? "",
 				author: toCreatorName(entry.creator),
 				publishedAt: entry.isoDate
@@ -73,6 +88,7 @@ export class RssAdapter implements SourceAdapter {
 			sourceId: ctx.sourceId,
 			title: item.title,
 			content: item.content,
+			...(item.rawContent ? { rawContent: item.rawContent } : {}),
 			url: item.url,
 			author: item.author ?? null,
 			publishedAt,
@@ -84,6 +100,61 @@ export class RssAdapter implements SourceAdapter {
 			}),
 		};
 	}
+}
+
+/** Default feed-body preference order (v1.8.3). */
+export const DEFAULT_FEED_PRIORITY = [
+	"content:encoded",
+	"content",
+	"snippet",
+] as const;
+
+/**
+ * Pick the best body from a feed entry (v1.8.3).
+ *
+ * rss-parser maps RSS 2.0 `<description>` → `entry.content` and
+ * `<content:encoded>` → `entry["content:encoded"]`. Iterating the configured
+ * priority (default: content:encoded → description → snippet/summary) fixes
+ * the empty-body bug: a feed that publishes its full body in `content:encoded`
+ * but keeps `<description>` short/empty previously stored "".
+ *
+ * A candidate that yields no readable text is skipped — this covers feeds
+ * whose `<description>` is only an image or markup (htmlToReadableText →
+ * ""), where the plain snippet/summary still carries real prose.
+ *
+ * `rawContent` is the chosen candidate's markup when it looks like HTML
+ * (rendered by Story Renderers); `content` is always the canonical readable
+ * text (R-A05).
+ */
+export function selectFeedBody(
+	entry: Record<string, unknown>,
+	priority: readonly string[] = DEFAULT_FEED_PRIORITY,
+): { content: string; rawContent: string | null } {
+	const candidates: Record<string, string | null> = {
+		"content:encoded": stringOrNull(entry["content:encoded"]),
+		content: stringOrNull(entry.content),
+		snippet: stringOrNull(entry.contentSnippet) ?? stringOrNull(entry.summary),
+	};
+	for (const key of priority) {
+		const raw = candidates[key];
+		if (!raw || !raw.trim()) continue;
+		// v1.8.3 — pass the entry title so a leading <h3>title</h3> inside
+		// content:encoded is stripped from the readable body (the title field
+		// already carries it).
+		const readable = htmlToReadableText(raw, stringOrNull(entry.title)).trim();
+		if (!readable) continue;
+		return { content: readable, rawContent: isMarkup(raw) ? raw : null };
+	}
+	return { content: "", rawContent: null };
+}
+
+function stringOrNull(value: unknown): string | null {
+	return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+/** True when a body carries markup rather than plain text. */
+function isMarkup(value: string): boolean {
+	return /<\/?[a-zA-Z][^>]*>/.test(value);
 }
 
 /**

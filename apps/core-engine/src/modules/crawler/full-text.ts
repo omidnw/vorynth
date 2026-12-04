@@ -1,4 +1,4 @@
-import type { Article } from "@vorynth/types";
+import type { Article, SourceExtractionConfig } from "@vorynth/types";
 import { extractArticle, fetchPage } from "./adapters/html-extract.js";
 import { isContentCorrupted } from "./content-quality.js";
 
@@ -41,18 +41,29 @@ const ENRICH_CONCURRENCY = 4;
  * from the origin. The replacement rule still protects quality: fresh text must
  * clear the floor AND either be longer than the stored body or swap damaged
  * content for clean content.
+ *
+ * `extraction` (v1.8.3 per-source content-extraction config): "feed"/"snippet"
+ * never fetch the page (the feed's body is the story); "page" always re-fetches
+ * (like force); "auto" (default) fetches only when the stored body is short.
  */
 export async function enrichArticle(
 	article: Article,
-	opts?: { force?: boolean },
+	opts?: { force?: boolean; extraction?: SourceExtractionConfig },
 ): Promise<Article> {
 	const url = article.url?.trim();
 	if (!url || !/^https?:\/\//i.test(url)) return article;
 
+	const mode = opts?.extraction?.mode ?? "auto";
+	// v1.8.3 — modes that never fetch the page: "feed" trusts the feed's body,
+	// "snippet" keeps only the short snippet/summary. No upgrade, no downgrade.
+	if (mode === "feed" || mode === "snippet") return article;
+
 	const current = (article.content ?? "").trim();
-	// A feed that already provides the full text shouldn't trigger a page fetch
-	// for every item on every run. Force (re-collect/repair) always re-fetches.
-	if (!opts?.force && current.length >= FULL_TEXT_MIN_CHARS) return article;
+	const floor = opts?.extraction?.minChars ?? FULL_TEXT_MIN_CHARS;
+	// "page" always re-fetches (like force); otherwise skip when the feed body
+	// is already full. Force (re-collect/repair) always re-fetches.
+	const force = opts?.force === true || mode === "page";
+	if (!force && current.length >= floor) return article;
 
 	const html = await fetchPage(url);
 	if (!html) return article;

@@ -13,11 +13,13 @@ import { NewsService, type BriefPeriod } from "./news.service.js";
  *
  *   GET /brief?limit=N&period=today   ranked news feed (no LLM required)
  *   GET /articles/:id                 one article + its source name (reader page)
+ *   GET /articles/:id/insight         the article's AI insight, or null (v1.8.3,
+ *                                     read-only lookup — never generates)
  *
  * Always available. This is Vorynth's zero-configuration mode.
  * `period` ∈ today | week | month | all (default all).
  *
- * Note: the single-article endpoint lives on this controller under `/articles`
+ * Note: the single-article endpoints live on this controller under `/articles`
  * even though the feed is under `/brief` — both are news-layer reads and share
  * `NewsService`. NestJS lets one controller own multiple base paths via
  * per-method `@Get` absolutes.
@@ -47,5 +49,11 @@ export class NewsController {
 			throw new NotFoundException(`Article ${id} not found`);
 		}
 		return detail;
+	}
+
+	/** v1.8.3 — read-only insight lookup by article (null when none exists). */
+	@Get("articles/:id/insight")
+	async articleInsight(@Param("id") id: string) {
+		return this.news.getInsightForArticle(id);
 	}
 }

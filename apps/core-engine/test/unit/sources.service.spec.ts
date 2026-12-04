@@ -1,5 +1,7 @@
 import { BadRequestException } from "@nestjs/common";
+import { eq } from "drizzle-orm";
 import { createTestDb, type TestDb } from "../helpers/db.js";
+import { sources } from "../../src/db/schema.js";
 import { SourcesService } from "../../src/modules/sources/sources.service.js";
 import { ConnectorRegistryService } from "../../src/modules/connector-registry/connector-registry.service.js";
 
@@ -271,5 +273,114 @@ describe("SourcesService — tags + bulk group enable (v1.8.0)", () => {
 				category: "other",
 			}),
 		).rejects.toMatchObject({ response: { code: "CONNECTOR_NOT_AVAILABLE" } });
+	});
+});
+
+/**
+ * Source lifecycle (v1.8.3) — confirm/reactivate. verifySourceById touches the
+ * crawler (stubbed out here as in the rest of this spec), so these pin the
+ * state transitions + persistence that don't need a network fetch.
+ */
+describe("SourcesService — lifecycle confirm/reactivate (v1.8.3)", () => {
+	let db: TestDb;
+	let service: SourcesService;
+
+	beforeEach(() => {
+		db = createTestDb();
+		service = new SourcesService(
+			db.service,
+			{
+				adapterFor: () => "rss",
+				validateConfig: () => null,
+			} as unknown as ConstructorParameters<typeof SourcesService>[1],
+			{} as never,
+			new ConnectorRegistryService(db.service),
+		);
+	});
+
+	afterEach(() => db.close());
+
+	it("creates a source as discovered with the auto renderer", async () => {
+		const created = await service.create({
+			name: "Fresh",
+			url: "https://example.com/feed.xml",
+			type: "rss",
+			category: "ai",
+		});
+		expect(created.status).toBe("discovered");
+		expect(created.storyRenderer).toBe("auto");
+		expect(created.structure).toBeNull();
+	});
+
+	it("confirm applies the suggestion (renderer + extraction) and marks the source verified", async () => {
+		const created = await service.create({
+			name: "Fresh",
+			url: "https://example.com/feed.xml",
+			type: "rss",
+			category: "ai",
+		});
+		// Simulate a stored analysis (as verifySourceById would set it).
+		await db.service.db
+			.update(sources)
+			.set({
+				status: "structure_analysis",
+				structure: {
+					analyzedAt: new Date().toISOString(),
+					feedType: "rss-2.0",
+					fieldsFound: {
+						title: true,
+						description: true,
+						contentEncoded: true,
+						images: false,
+						author: false,
+						publishedAt: true,
+						categories: false,
+					},
+					contentSampleLength: 1200,
+					suggestedRenderer: "generic",
+					suggestedExtraction: "feed",
+				},
+			})
+			.where(eq(sources.id, created.id))
+			.run();
+
+		const confirmed = await service.confirmStructure(created.id, {});
+		expect(confirmed.status).toBe("verified");
+		expect(confirmed.storyRenderer).toBe("generic");
+		expect(confirmed.configuration.extraction).toEqual({ mode: "feed" });
+	});
+
+	it("confirm honors an explicit override over the suggestion", async () => {
+		const created = await service.create({
+			name: "Fresh",
+			url: "https://example.com/feed.xml",
+			type: "rss",
+			category: "ai",
+			storyRenderer: "generic",
+		});
+		const confirmed = await service.confirmStructure(created.id, {
+			storyRenderer: "auto",
+			extraction: { mode: "page" },
+		});
+		expect(confirmed.storyRenderer).toBe("auto");
+		expect(confirmed.configuration.extraction).toEqual({ mode: "page" });
+	});
+
+	it("reactivate resets failures and moves a deprecated source to fetch_test", async () => {
+		const created = await service.create({
+			name: "Fresh",
+			url: "https://example.com/feed.xml",
+			type: "rss",
+			category: "ai",
+		});
+		await db.service.db
+			.update(sources)
+			.set({ status: "deprecated", consecutiveFailures: 5 })
+			.where(eq(sources.id, created.id))
+			.run();
+
+		const reactivated = await service.reactivate(created.id);
+		expect(reactivated.status).toBe("fetch_test");
+		expect(reactivated.consecutiveFailures).toBe(0);
 	});
 });

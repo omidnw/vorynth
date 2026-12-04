@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meridian — Templates</title>
+<link rel="stylesheet" href="/static/studio.css" />
+<link rel="stylesheet" href="/static/templates.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<span class="mark">MERIDIAN<span class="dot"></span></span>
+			<span class="sub">Templates</span>
+		</div>
+		<div class="top-actions">
+			<a class="btn" href="/">Home</a>
+			<a class="btn" href="/studio.html">✎ Studio</a>
+			<a class="btn" href="/tasks.html">☰ Tasks</a>
+		</div>
+	</header>
+
+	<main class="market">
+		<div class="market-head">
+			<p class="eyebrow">Template library</p>
+			<h1>Choose a visual system.</h1>
+			<p>Distinct structures for stories, systems, processes, comparisons, data, and announcements.</p>
+		</div>
+
+		<section class="direction-strip" aria-labelledby="direction-title">
+			<div class="direction-copy">
+				<p class="eyebrow">Creative directions</p>
+				<h2 id="direction-title">A wider visual vocabulary</h2>
+				<p>Eight families with distinct structures and motion languages.</p>
+			</div>
+			<div class="direction-list" aria-label="Creative direction examples">
+				<span>Editorial field guide</span><span>Technical systems map</span><span>Spatial orbit atlas</span>
+				<span>Object metaphor</span><span>Timeline terrain</span><span>High-tech signal dashboard</span>
+				<span>Sci-fi constellation</span><span>Quiet static poster</span>
+			</div>
+		</section>
+
+		<div class="toolbar">
+			<div class="search-wrap">
+				<input id="tpl-search" type="search" placeholder="Search templates" aria-label="Search templates" />
+				<output id="tpl-count" class="result-count" aria-live="polite"></output>
+			</div>
+			<div class="chips" id="tpl-filter">
+				<button class="chip active" data-filter="all" type="button">All</button>
+				<button class="chip" data-filter="story" type="button">Story</button>
+				<button class="chip" data-filter="system" type="button">System</button>
+				<button class="chip" data-filter="process" type="button">Process</button>
+				<button class="chip" data-filter="transformation" type="button">Transformation</button>
+				<button class="chip" data-filter="data" type="button">Data</button>
+				<button class="chip" data-filter="announcement" type="button">Announcement</button>
+				<button class="chip" data-filter="guide" type="button">Guide</button>
+				<button class="chip" data-filter="blank" type="button">Blank shells</button>
+			</div>
+		</div>
+
+		<section class="tsection" aria-label="Templates">
+			<div id="tpl-grid" class="tgrid"></div>
+			<p id="tpl-empty" class="list-empty" hidden>No template matches that search.</p>
+		</section>
+	</main>
+
+	<script src="/static/task-builder.js"></script>
+	<script src="/static/templates.js"></script>
+</body>
+</html>

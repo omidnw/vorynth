@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meridian — Studio</title>
+<link rel="stylesheet" href="/static/studio.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="brand">
+			<span class="mark">MERIDIAN<span class="dot"></span></span>
+			<span class="sub">Studio</span>
+		</div>
+		<div class="top-actions">
+			<a class="btn" href="/">Home</a>
+			<a class="btn" href="/templates.html">▦ Templates</a>
+			<a class="btn" href="/tasks.html">☰ Tasks</a>
+			<button id="ask-btn" class="btn" type="button">✱ Ask the AI</button>
+			<button id="generate-btn" class="btn btn-primary" type="button">Generate GIF &amp; Video</button>
+		</div>
+	</header>
+
+	<main class="layout">
+		<!-- infographic list -->
+		<aside class="panel list-panel" aria-label="Your infographics">
+			<h2>Your infographics</h2>
+			<div id="list" class="list"></div>
+			<p class="hint">Select one to edit it. Duplicate makes a copy — Delete removes it and its renders.</p>
+		</aside>
+
+		<!-- editor -->
+		<section class="panel editor" aria-label="Infographic text editor">
+			<div class="editor-head">
+				<h2 id="editor-title">…</h2>
+				<div class="save-indicator" id="save-indicator">All changes saved ✓</div>
+			</div>
+			<div id="form" class="form"><p class="hint">Select an infographic to edit it.</p></div>
+		</section>
+
+		<!-- preview + generate -->
+		<section class="side" aria-label="Preview and download">
+			<div class="preview-shell">
+				<iframe id="preview" title="Infographic preview"></iframe>
+			</div>
+			<p class="preview-note"><span>The preview plays the exact animation that will be rendered.</span><a id="open-full" href="#" target="_blank" rel="noopener">open full size ↗</a></p>
+
+			<div class="generate-panel" id="generate-panel" hidden>
+				<h3>Rendering…</h3>
+				<div class="progress"><div class="bar" id="progress-bar"></div></div>
+				<pre class="log" id="job-log"></pre>
+			</div>
+
+			<div class="downloads" id="downloads" hidden>
+				<h3>Ready to share</h3>
+				<div id="download-list"></div>
+				<p class="hint">LinkedIn shows the <strong>MP4</strong> (GIFs don't animate there). Use the <strong>GIF</strong> on X, Discord, or any website.</p>
+			</div>
+		</section>
+	</main>
+
+	<!-- Ask the AI -->
+	<div class="modal-backdrop" id="ask-modal" hidden>
+		<div class="modal" role="dialog" aria-modal="true" aria-label="Ask the AI">
+			<h2>Describe what you want</h2>
+			<p class="hint">Write it in plain words — English or Persian. The studio builds a ready-made instruction for an AI (ZCode, ChatGPT, Claude…): it shows the whole <strong>template gallery</strong>, the AI <strong>picks the best layout</strong> for your topic and builds it — and may change anything afterwards: words, logo, structure, placements.</p>
+			<div class="chips" id="presets"></div>
+			<textarea id="ask-input" rows="4" placeholder="e.g. Make a new infographic about our latest feature with 3 steps, or: Change the words on page 2, or: render today's brief"></textarea>
+			<div class="modal-actions">
+				<button id="prepare-btn" class="btn btn-primary" type="button">Prepare the instruction</button>
+				<button id="close-ask" class="btn" type="button">Close</button>
+			</div>
+			<div id="task-out" hidden>
+				<h3>Copy-ready instruction</h3>
+				<p class="hint">Copy it and paste it into your AI (ZCode, Claude, …). It was also saved to file — you can point your AI at that path instead.</p>
+				<pre id="task-text"></pre>
+				<div class="modal-actions">
+					<button id="copy-btn" class="btn btn-primary" type="button">Copy</button>
+					<span id="task-path" class="hint"></span>
+					<button id="copy-path-btn" class="btn" type="button">Copy path</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="/static/task-builder.js"></script>
+	<script src="/static/studio.js"></script>
+</body>
+</html>

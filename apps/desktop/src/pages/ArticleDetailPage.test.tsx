@@ -3,7 +3,12 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import type { Article, ArticleDetail, ExportableContent } from "@vorynth/types";
+import type {
+	Article,
+	ArticleDetail,
+	ExportableContent,
+	Source,
+} from "@vorynth/types";
 import { ArticleDetailPage } from "@/pages/ArticleDetailPage.js";
 import { usePluginContributions } from "@/plugins/plugin-contributions.js";
 
@@ -49,8 +54,45 @@ function makeArticle(overrides: Partial<Article>): Article {
 	};
 }
 
-function renderPage(detail: ArticleDetail) {
-	mocks.fetchArticleDetail.mockResolvedValue(detail);
+/** A default source so renderer resolution runs (auto → generic) in every test. */
+function makeSource(overrides: Partial<Source> = {}): Source {
+	return {
+		id: "src-1",
+		name: "Example Blog",
+		url: "https://example.com",
+		type: "rss",
+		category: "other",
+		adapter: "rss",
+		configuration: {},
+		enabled: true,
+		storyRenderer: "auto",
+		status: "active",
+		structure: null,
+		listId: null,
+		country: null,
+		city: null,
+		language: null,
+		scope: null,
+		authority: null,
+		impactAreas: null,
+		tags: null,
+		fetchWindowDays: 7,
+		fetchFrom: null,
+		fetchTo: null,
+		lastCheckedAt: null,
+		createdAt: new Date("2026-08-01T00:00:00Z"),
+		...overrides,
+	};
+}
+
+function renderPage(
+	detail: Omit<ArticleDetail, "source"> & { source?: Source | null },
+) {
+	const fullDetail: ArticleDetail = {
+		...detail,
+		source: detail.source ?? makeSource(),
+	};
+	mocks.fetchArticleDetail.mockResolvedValue(fullDetail);
 	mocks.fetchArticleMedia.mockResolvedValue([]);
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },

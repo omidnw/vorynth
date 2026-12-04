@@ -310,5 +310,50 @@ export const sourcesSection: DocsSection = {
 				"New sources are collected on the next run (every 30 minutes) or instantly when you press Collect. When a collect run pulls in new stories and an AI provider is configured, Vorynth automatically translates them into your intelligence language; in News mode (no API key) nothing is queued.",
 			],
 		},
+		{
+			// v1.8.3 — Story Renderer + source lifecycle. The Add/Edit Source form
+			// deep-links here from the Story Renderer picker.
+			type: "paragraph",
+			id: "sources-story-renderer",
+			text: "Every source has a Story Renderer — the component that decides how its collected stories render in the reader. RSS looks standard, but every site fills it differently: one publishes its full body in content:encoded, another only a short description, another only a snippet. Vorynth's default ('Auto') picks a sensible renderer for the source type; the Add/Edit Source form lets you assign one explicitly, and plugins can contribute their own renderers.",
+		},
+		{
+			type: "features",
+			id: "sources-story-renderer-features",
+			items: [
+				{
+					icon: "auto_awesome",
+					label: "Story Renderer",
+					text: "How a source's stories render in the reader. Auto picks by source type: GitHub release feeds use the GitHub Release renderer (repo + version chips above the changelog), arXiv feeds use the arXiv renderer (an Abstract label), everything else uses the Generic reading view. Install a plugin that contributes a renderer and it appears in the picker, assignable per source.",
+				},
+				{
+					icon: "content_paste_search",
+					label: "Content extraction",
+					text: "How the engine assembles the stored body from the feed. Auto prefers the feed's full body (content:encoded first — feeds that publish their full article there with a short description used to store an empty body) and fetches the original page only when the body is short. Feed body only trusts the feed and never fetches the page; Always fetch the original page re-extracts full text every time; Snippet only keeps the short summary.",
+				},
+				{
+					icon: "fact_check",
+					label: "Feed analysis after Test",
+					text: "Running Test on a source now analyzes the feed: which fields it actually carries (title, description, full HTML body, images, author, date, categories) and its body length. Vorynth suggests a Story Renderer + extraction mode from that, with a live preview of the first sampled story rendered by the selected renderer — so you see exactly how stories will look before you save.",
+				},
+			],
+		},
+		{
+			type: "paragraph",
+			id: "sources-lifecycle",
+			text: "Sources have a lifecycle. A new source starts as New; the first successful collect makes it Active. Running Test advances it through Testing → Awaiting confirmation — the feed analysis is stored on the source, and the Sources page shows a 'Confirm & activate' action that applies the suggested renderer. A source that fails collection repeatedly (5 runs in a row) is marked Deprecated: it stops being collected and shows a 'Reactivate' action — nothing is deleted, and collection resumes the moment you reactivate it.",
+		},
+		{
+			type: "flow",
+			title: "Source lifecycle",
+			steps: [
+				{ icon: "add", label: "New" },
+				{ icon: "wifi_tethering", label: "Testing" },
+				{ icon: "fact_check", label: "Awaiting confirmation" },
+				{ icon: "verified", label: "Active" },
+				{ icon: "warning", label: "Deprecated" },
+				{ icon: "refresh", label: "Reactivate" },
+			],
+		},
 	],
 };

@@ -1,0 +1,20 @@
+{
+	"name": "meridian-studio",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Meridian — build animated HTML/CSS infographics and render GIF/MP4/poster, from the browser or the CLI. Zero dependencies.",
+	"bin": {
+		"meridian-studio": "./cli.mjs"
+	},
+	"scripts": {
+		"start": "node server.mjs",
+		"studio": "node server.mjs",
+		"list": "node cli.mjs list",
+		"render": "node cli.mjs render",
+		"new": "node cli.mjs new"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}

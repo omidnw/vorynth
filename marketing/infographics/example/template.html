@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — {{SCENE1.H1_1}} {{SCENE1.H1_2}}</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="glow glow-c" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- scene 1 -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<h1 class="h1" data-anim>{{SCENE1.H1_1}} {{SCENE1.H1_2}}</h1>
+		<svg class="sketch-u" viewBox="0 0 420 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 16 C 90 6, 180 24, 300 12 S 400 8, 414 14"></path></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<div class="card c1" data-anim>
+			<div class="dot"></div>
+			<div class="t">{{SCENE1.CARDS.0.LABEL}}</div>
+			<div class="s">{{SCENE1.CARDS.0.SUB}}</div>
+		</div>
+		<div class="card c2" data-anim>
+			<div class="dot"></div>
+			<div class="t">{{SCENE1.CARDS.1.LABEL}}</div>
+			<div class="s">{{SCENE1.CARDS.1.SUB}}</div>
+		</div>
+		<div class="card c3" data-anim>
+			<div class="dot"></div>
+			<div class="t">{{SCENE1.CARDS.2.LABEL}}</div>
+			<div class="s">{{SCENE1.CARDS.2.SUB}}</div>
+		</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="" onerror="this.style.display='none'" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

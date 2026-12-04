@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — So much arriving, so little time</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- act 1 headline -->
+		<div class="kicker k1" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1 h1a" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u u1" viewBox="0 0 460 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 14 Q 24 6, 44 13 T 84 13 T 124 14 T 164 13 T 204 14 T 244 13 T 284 14 T 324 13 T 364 14 T 404 13 T 434 14"/></svg>
+		<p class="sub sub1" data-anim>{{SCENE1.SUB}}</p>
+
+		<!-- act 2 headline -->
+		<div class="kicker k2" data-anim><span class="sq"></span>{{SCENE2.KICKER}}</div>
+		<div class="h1 h1b" data-anim>{{SCENE2.H1_1}}<br />{{SCENE2.H1_2}}</div>
+		<svg class="sketch-u u2" viewBox="0 0 460 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 14 Q 24 6, 44 13 T 84 13 T 124 14 T 164 13 T 204 14 T 244 13 T 284 14 T 324 13 T 364 14 T 404 13 T 434 14"/></svg>
+		<p class="sub sub2" data-anim>{{SCENE2.SUB}}</p>
+
+		<!-- marquee ribbon: two identical sets so the slide loops seamlessly -->
+		<div class="band">
+			<div class="ribbon" data-anim>
+				<div class="chip">{{SCENE1.RIBBON.0}}</div>
+				<div class="chip sage">{{SCENE1.RIBBON.1}}</div>
+				<div class="chip blush">{{SCENE1.RIBBON.2}}</div>
+				<div class="chip sky">{{SCENE1.RIBBON.3}}</div>
+				<div class="chip">{{SCENE1.RIBBON.4}}</div>
+				<div class="chip sage">{{SCENE1.RIBBON.5}}</div>
+				<div class="chip blush">{{SCENE1.RIBBON.0}}</div>
+				<div class="chip sky">{{SCENE1.RIBBON.1}}</div>
+				<div class="chip">{{SCENE1.RIBBON.2}}</div>
+				<div class="chip sage">{{SCENE1.RIBBON.3}}</div>
+				<div class="chip blush">{{SCENE1.RIBBON.4}}</div>
+				<div class="chip sky">{{SCENE1.RIBBON.5}}</div>
+			</div>
+		</div>
+
+		<!-- the calm -->
+		<div class="brief" data-anim>
+			<img src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="t">{{SCENE2.BRIEF_T}}</div>
+			<div class="s">{{SCENE2.BRIEF_S}}</div>
+		</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

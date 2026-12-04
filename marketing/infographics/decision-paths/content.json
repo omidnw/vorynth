@@ -1,0 +1,22 @@
+{
+	"id": "decision-paths",
+	"name": "Decision Paths",
+	"template": true,
+	"caption": "Choose the shape of work before choosing the tools.",
+	"scene1": {
+		"kicker": "Three ways to move",
+		"h1_1": "One question.",
+		"h1_2": "Three paths.",
+		"sub": "A compact comparison for decisions where the trade-offs matter more than the labels."
+	},
+	"paths": [
+		{ "t": "Direct", "s": "One clear request", "o": "Fast answer" },
+		{ "t": "Loop", "s": "Try, check, improve", "o": "Better result" },
+		{
+			"t": "Network",
+			"s": "Specialists share the work",
+			"o": "Complex outcome"
+		}
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

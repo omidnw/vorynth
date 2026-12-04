@@ -1,0 +1,9 @@
+# generated render outputs
+infographics/*/dist/
+infographics/*/preview.html
+
+.DS_Store
+tasks/
+
+# local UI state (task done-marks) — plain JSON, copy it when backing up
+data/

@@ -1,0 +1,26 @@
+{
+	"id": "ticker",
+	"name": "Ticker",
+	"caption": "Email · pings · threads · alerts — one calm digest",
+	"scene1": {
+		"kicker": "01 · The flood",
+		"h1_1": "So much arriving,",
+		"h1_2": "so little time.",
+		"sub": "It lands all day — from everywhere, all at once.",
+		"ribbon": ["email", "pings", "threads", "alerts", "meetings", "feeds"]
+	},
+	"scene2": {
+		"kicker": "02 · The calm",
+		"h1_1": "One quiet digest.",
+		"h1_2": "Five minutes.",
+		"sub": "The day's noise, ranked — with what matters and what to do.",
+		"brief_t": "The Digest",
+		"brief_s": "read it with your coffee"
+	},
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

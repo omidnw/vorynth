@@ -1,0 +1,31 @@
+{
+	"id": "example",
+	"name": "Example — raw structure",
+	"brand": {
+		"wordmark": "YOUR BRAND",
+		"tagline": "Your tagline here",
+		"logo": "assets/your-logo.png"
+	},
+	"caption": "Your caption — one honest line",
+	"scene1": {
+		"kicker": "01 · The Opening",
+		"h1_1": "Your headline",
+		"h1_2": "your story.",
+		"sub": "One or two lines describing the feeling you want to show.",
+		"cards": [
+			{
+				"label": "Card 1",
+				"sub": "Short description"
+			},
+			{
+				"label": "Card 2",
+				"sub": "Short description"
+			},
+			{
+				"label": "Card 3",
+				"sub": "Short description"
+			}
+		]
+	},
+	"template": true
+}

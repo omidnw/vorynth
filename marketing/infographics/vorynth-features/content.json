@@ -1,0 +1,43 @@
+{
+	"id": "vorynth-features",
+	"name": "Vorynth Features",
+	"caption": "From information overload to insight.",
+	"scene1": {
+		"kicker": "01 · VORYNTH",
+		"h1_1": "Stop chasing information.",
+		"h1_2": "Start understanding it.",
+		"sub": "Vorynth brings together your important sources, removes the noise, and helps you focus on what deserves your attention.",
+		"hub": "From information overload to insight."
+	},
+	"cards": [
+		{
+			"label": "Daily Brief",
+			"sub": "A clearer start every day"
+		},
+		{
+			"label": "Everything Connected",
+			"sub": "Your knowledge in one place"
+		},
+		{
+			"label": "Sources You Trust",
+			"sub": "Follow what matters to you"
+		},
+		{
+			"label": "Private Intelligence",
+			"sub": "Your data stays yours"
+		},
+		{
+			"label": "Context That Matters",
+			"sub": "Understand why it matters"
+		},
+		{
+			"label": "AI Your Way",
+			"sub": "Choose your intelligence engine"
+		}
+	],
+	"brand": {
+		"wordmark": "VORYNTH",
+		"tagline": "Personal Intelligence Engine",
+		"logo": "assets/logo.png"
+	}
+}

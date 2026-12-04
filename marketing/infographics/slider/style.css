@@ -1,0 +1,376 @@
+/* ============================================================
+	   SLIDER — "one swipe from flood to calm" — 15s loop.
+	   A carousel: three slides move through a fixed stage panel
+	   (gather → understand → act), a gold progress bar fills under
+	   the headline, three dots track the current slide, and a
+	   hand-drawn arrow nudges right at every slide change.
+	   Pacing (1% = 0.15s):
+	     0–2s   headline enters
+	     1.5–2s stage panel pops
+	     1.8–4.5s slide 1 (gather)
+	     4.5–7.05s slide 2 slides in (understand)
+	     7.05–9.6s slide 3 slides in (act)
+	     9.6–10.2s the result reads → fade → 10.9–14.5 sting
+	   ============================================================ */
+
+	:root {
+		--paper: #f8fafa;
+		--card: #ffffff;
+		--ink: #191c1d;
+		--ink-soft: #424846;
+		--ink-faint: #6b7370;
+		--forest: #051916;
+		--sage: #4e635e;
+		--mint: #a9c0ba;
+		--gold: #c5a267;
+		--line: #c2c8c5;
+		--cream: #fdf6e3;
+		--sage-bg: #e9f2ef;
+		--blush: #fbeff0;
+		--sky: #edf4fa;
+		--font-head: Georgia, "Times New Roman", serif;
+		--font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+		--font-note: Chalkboard, "Comic Sans MS", "Marker Felt", cursive;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+
+	html, body { width: 100%; height: 100%; background: var(--paper); overflow: hidden; }
+
+	[data-anim] {
+		animation-duration: 15s;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		will-change: transform, opacity;
+	}
+
+	.stage {
+		position: fixed; inset: 0;
+		width: 1920px; height: 1080px;
+		background: var(--paper);
+		font-family: var(--font-body);
+		color: var(--ink);
+		animation-name: kf-stage;
+	}
+
+	/* ---------- backdrop ---------- */
+
+	.grid {
+		position: absolute; inset: 0;
+		background-image: radial-gradient(rgba(5, 25, 22, 0.11) 1.6px, transparent 1.6px);
+		background-size: 48px 48px;
+		-webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+		mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+	}
+
+	.glow { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+	.glow-a { width: 900px; height: 900px; right: -200px; top: -260px; background: radial-gradient(circle, rgba(197, 162, 103, 0.22) 0%, rgba(197, 162, 103, 0) 62%); }
+	.glow-b { width: 1000px; height: 1000px; left: -260px; bottom: -340px; background: radial-gradient(circle, rgba(78, 99, 94, 0.16) 0%, rgba(78, 99, 94, 0) 62%); }
+
+	/* ---------- left column: headline + progress ---------- */
+
+	.kicker {
+		position: absolute; left: 90px; top: 100px;
+		font-size: 13px; font-weight: 700;
+		letter-spacing: 0.3em; color: var(--ink-faint);
+		text-transform: uppercase;
+		animation-name: kf-kicker;
+	}
+	.kicker .sq { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--gold); margin-right: 14px; vertical-align: 1px; }
+
+	.h1 {
+		position: absolute; left: 90px; top: 132px;
+		font-family: var(--font-head);
+		font-size: 60px; font-weight: 700;
+		line-height: 1.08; letter-spacing: -0.01em;
+		color: var(--forest);
+		animation-name: kf-h1;
+	}
+
+	.sketch-u { position: absolute; left: 94px; top: 290px; width: 400px; height: 26px; overflow: visible; }
+	.u-path {
+		stroke: var(--gold); stroke-width: 6; fill: none; stroke-linecap: round;
+		stroke-dasharray: 600; stroke-dashoffset: 600;
+		animation-name: kf-u;
+	}
+
+	.sub {
+		position: absolute; left: 92px; top: 334px;
+		font-size: 19px; color: var(--ink-soft);
+		max-width: 620px; line-height: 1.5;
+		animation-name: kf-sub;
+	}
+
+	/* the progress bar under the headline */
+	.track {
+		position: absolute; left: 92px; top: 470px; width: 640px; height: 14px;
+		background: rgba(5, 25, 22, 0.08);
+		border-radius: 999px;
+		animation-name: kf-plabel;
+	}
+	.fill {
+		position: absolute; left: 0; top: 0; height: 100%; width: 100%;
+		background: var(--gold);
+		border-radius: 999px;
+		transform-origin: left center;
+		animation-name: kf-fill;
+	}
+	.tk {
+		position: absolute; top: -4px; width: 3px; height: 22px; background: var(--paper); border-radius: 2px;
+	}
+	.tk.a { left: calc(33.33% - 1px); } .tk.b { left: calc(66.66% - 1px); }
+
+	.plabel {
+		position: absolute; left: 94px; top: 500px;
+		font-size: 13px; font-weight: 700; letter-spacing: 0.22em;
+		text-transform: uppercase; color: var(--ink-faint);
+		animation-name: kf-plabel;
+	}
+
+	/* slide dots */
+	.dots { position: absolute; left: 92px; top: 556px; display: flex; gap: 18px; animation-name: kf-plabel; }
+	.dot { width: 14px; height: 14px; border-radius: 999px; background: var(--line); }
+	.ds1 { animation-name: kf-dot-1; }
+	.ds2 { animation-name: kf-dot-2; }
+	.ds3 { animation-name: kf-dot-3; }
+
+	/* ---------- the stage panel (fixed) + slides (moving) ---------- */
+
+	.panel {
+		position: absolute; left: 950px; top: 330px;
+		width: 780px; height: 520px;
+		background: var(--card);
+		border: 1.5px dashed rgba(197, 162, 103, 0.7); border-radius: 40px;
+		box-shadow: 0 22px 54px rgba(5, 25, 22, 0.10);
+		overflow: hidden;
+		animation-name: kf-panel;
+	}
+	.slide {
+		position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+	}
+	.slide .ic {
+		width: 110px; height: 110px; border-radius: 50%;
+		display: flex; align-items: center; justify-content: center;
+	}
+	.slide .ic svg { width: 52px; height: 52px; stroke: var(--forest); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.slide .t { font-size: 38px; font-weight: 700; color: var(--forest); font-family: var(--font-head); }
+	.slide .s { font-size: 18px; color: var(--ink-soft); }
+	.s1 { animation-name: kf-slide-1; } .s1 .ic { background: var(--sage-bg); }
+	.s2 { animation-name: kf-slide-2; } .s2 .ic { background: var(--sky); }
+	.s3 { animation-name: kf-slide-3; } .s3 .ic { background: var(--cream); }
+
+	/* the swipe arrow under the panel — line and head are separate paths */
+	.swipe-svg { position: absolute; left: 1150px; top: 896px; width: 380px; height: 52px; overflow: visible; }
+	.swipe-line {
+		fill: none; stroke: var(--forest); stroke-width: 4.5; stroke-linecap: round;
+		stroke-dasharray: 355; stroke-dashoffset: 355;
+		animation-name: kf-swipe-line;
+	}
+	.swipe-headp {
+		fill: none; stroke: var(--forest); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
+		stroke-dasharray: 40; stroke-dashoffset: 40;
+		animation-name: kf-swipe-headp;
+	}
+	.swipe-note {
+		position: absolute; left: 1150px; top: 958px;
+		font-family: var(--font-note); font-size: 19px; color: var(--ink-soft);
+		animation-name: kf-plabel;
+	}
+
+	/* ---------- footer caption + brand sting ---------- */
+
+	.caption {
+		position: absolute; left: 0; top: 1055px; width: 100%;
+		text-align: center;
+		font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em;
+		text-transform: uppercase; color: var(--ink-faint);
+		animation-name: kf-caption;
+	}
+
+	.sting {
+		opacity: 0; position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+		animation-name: kf-sting;
+	}
+	.sting .slogo { width: 150px; height: 150px; filter: drop-shadow(0 0 30px rgba(139, 102, 238, 0.35)); }
+	.sting .sword {
+		font-family: var(--font-head);
+		font-size: 92px; font-weight: 700; letter-spacing: 0.1em; color: var(--forest);
+		display: flex; align-items: center;
+	}
+	.sting .sword .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--gold); margin-left: 20px; }
+	.sting .stag { font-size: 23px; color: var(--ink-soft); }
+
+	/* ============================================================
+	   KEYFRAMES — one global 15s timeline (1% = 0.15s)
+	   ============================================================ */
+
+
+	/* scene wrapper — hides all scene content during intro/outro stings */
+	.scene { position: absolute; inset: 0; animation-name: kf-scene; }
+	@keyframes kf-scene { 0% { opacity: 0; } 2% { opacity: 1; }
+		92%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+@keyframes kf-stage {
+		0%   { opacity: 0; }
+		2%   { opacity: 1; }
+		95.5%{ opacity: 1; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-kicker {
+		0%   { opacity: 0; transform: translateY(10px); }
+		2.5% { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-h1 {
+		0%   { opacity: 0; transform: translateY(16px); }
+		3.5% { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-u {
+		0%   { opacity: 0; stroke-dashoffset: 600; }
+		5%   { opacity: 0; stroke-dashoffset: 600; }
+		6%   { opacity: 1; stroke-dashoffset: 600; }
+		11%  { opacity: 1; stroke-dashoffset: 0; }
+		66.5%{ opacity: 1; stroke-dashoffset: 0; }
+		69.5%{ opacity: 0;  stroke-dashoffset: 0; }
+		100% { opacity: 0;  stroke-dashoffset: 0; }
+	}
+	@keyframes kf-sub {
+		0%   { opacity: 0; transform: translateY(10px); }
+		5%   { opacity: 1; transform: translateY(0); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-panel {
+		0%   { opacity: 0; transform: translateY(26px) scale(0.96); }
+		10%  { opacity: 0; transform: translateY(26px) scale(0.96); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		13%  { opacity: 1; transform: translateY(0) scale(1); }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; transform: translateY(-14px) scale(0.98); }
+		100% { opacity: 0; }
+	}
+
+	/* slides: enter from the right, hold, exit left (transitions 4.5s, 7.05s) */
+	@keyframes kf-slide-1 {
+		0%   { opacity: 0; transform: translateX(690px); }
+		10%  { opacity: 0; transform: translateX(690px); }
+		13%  { opacity: 1; transform: translateX(0); }
+		30%  { opacity: 1; transform: translateX(0); }
+		35%  { opacity: 0.5; transform: translateX(-690px); }
+		100% { opacity: 0; transform: translateX(-690px); }
+	}
+	@keyframes kf-slide-2 {
+		0%   { opacity: 0; transform: translateX(690px); }
+		30%  { opacity: 0; transform: translateX(690px); }
+		35%  { opacity: 1; transform: translateX(0); }
+		47%  { opacity: 1; transform: translateX(0); }
+		52%  { opacity: 0.5; transform: translateX(-690px); }
+		100% { opacity: 0; transform: translateX(-690px); }
+	}
+	@keyframes kf-slide-3 {
+		0%   { opacity: 0; transform: translateX(690px); }
+		47%  { opacity: 0; transform: translateX(690px); }
+		52%  { opacity: 1; transform: translateX(0); }
+		89%  { opacity: 1; transform: translateX(0); }
+		92%  { opacity: 0; transform: translateX(-420px); }
+		100% { opacity: 0; transform: translateX(-420px); }
+	}
+
+	@keyframes kf-fill {
+		0%   { opacity: 0; transform: scaleX(0); }
+		2.5% { opacity: 1; transform: scaleX(0); }
+		30%  { transform: scaleX(0.333); }
+		35%  { transform: scaleX(0.333); }
+		47%  { transform: scaleX(0.666); }
+		52%  { transform: scaleX(0.666); }
+		67%  { transform: scaleX(1); }
+		69%  { opacity: 1; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-plabel {
+		0%   { opacity: 0; }
+		2.5% { opacity: 1; }
+		66%  { opacity: 1; }
+		69%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-dot-1 {
+		0%   { transform: scale(1); background: var(--line); }
+		3%   { transform: scale(1); background: var(--line); }
+		30%  { transform: scale(1.3); background: var(--gold); }
+		35%  { transform: scale(1); background: var(--line); }
+		100% { transform: scale(1); background: var(--line); }
+	}
+	@keyframes kf-dot-2 {
+		0%   { transform: scale(1); background: var(--line); }
+		30%  { transform: scale(1); background: var(--line); }
+		35%  { transform: scale(1.3); background: var(--gold); }
+		47%  { transform: scale(1.3); background: var(--gold); }
+		52%  { transform: scale(1); background: var(--line); }
+		100% { transform: scale(1); background: var(--line); }
+	}
+	@keyframes kf-dot-3 {
+		0%   { transform: scale(1); background: var(--line); }
+		47%  { transform: scale(1); background: var(--line); }
+		52%  { transform: scale(1.3); background: var(--gold); }
+		66%  { transform: scale(1.3); background: var(--gold); }
+		69%  { transform: scale(1); background: var(--line); opacity: 1; }
+		100% { transform: scale(1); background: var(--line); opacity: 0; }
+	}
+
+	@keyframes kf-swipe-line {
+		0%   { opacity: 0; stroke-dashoffset: 355; }
+		2.5% { opacity: 0; stroke-dashoffset: 355; }
+		4%   { opacity: 1; stroke-dashoffset: 355; }
+		8%   { opacity: 1; stroke-dashoffset: 0; }
+		30%  { opacity: 1; transform: translateX(-72px); stroke-dashoffset: 0; }
+		35%  { transform: translateX(118px); stroke-dashoffset: 0; }
+		47%  { transform: translateX(118px); stroke-dashoffset: 0; }
+		52%  { transform: translateX(308px); stroke-dashoffset: 0; }
+		67%  { transform: translateX(308px); stroke-dashoffset: 0; }
+		69.5%{ opacity: 0; transform: translateX(308px); stroke-dashoffset: 0; }
+		100% { opacity: 0; transform: translateX(308px); stroke-dashoffset: 0; }
+	}
+	@keyframes kf-swipe-headp {
+		0%   { opacity: 0; stroke-dashoffset: 40; }
+		7%   { opacity: 0; stroke-dashoffset: 40; }
+		8%   { opacity: 1; stroke-dashoffset: 40; }
+		9.5% { opacity: 1; stroke-dashoffset: 0; }
+		30%  { opacity: 1; transform: translateX(-72px); stroke-dashoffset: 0; }
+		35%  { transform: translateX(118px); stroke-dashoffset: 0; }
+		47%  { transform: translateX(118px); stroke-dashoffset: 0; }
+		52%  { transform: translateX(308px); stroke-dashoffset: 0; }
+		67%  { transform: translateX(308px); stroke-dashoffset: 0; }
+		69.5%{ opacity: 0; transform: translateX(308px); stroke-dashoffset: 0; }
+		100% { opacity: 0; transform: translateX(308px); stroke-dashoffset: 0; }
+	}
+
+	@keyframes kf-caption {
+		0%   { opacity: 0; }
+		4%   { opacity: 1; }
+		93%  { opacity: 1; }
+		95%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sting {
+		0%   { opacity: 0; transform: scale(0.96); }
+		89.5%{ opacity: 0; transform: scale(0.96); }
+		92.5%{ opacity: 1; transform: scale(1); }
+		96.5%{ opacity: 1; transform: scale(1); }
+		98.5%{ opacity: 0; transform: scale(1); }
+		100% { opacity: 0; transform: scale(1); }
+	}

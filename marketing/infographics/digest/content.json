@@ -1,0 +1,68 @@
+{
+	"id": "digest",
+	"name": "Digest",
+	"act1": {
+		"kicker": "01 · The feeling",
+		"h1_1": "Everything is loud",
+		"h1_2": "these days.",
+		"sub": "Updates arrive from everywhere, all at once — and what matters hides in the noise.",
+		"notes": [
+			"email",
+			"chats",
+			"calls",
+			"feeds",
+			"alerts",
+			"reports",
+			"meetings",
+			"pings",
+			"news"
+		]
+	},
+	"act2": {
+		"kicker": "02 · How it works",
+		"h1_1": "Mess in.",
+		"h1_2": "Plan out.",
+		"sub": "A short digest turns the day's noise into something you can actually use.",
+		"steps": [
+			{
+				"icon": "collect",
+				"title": "Gather",
+				"sub": "Bring the day's updates into one place."
+			},
+			{
+				"icon": "clean",
+				"title": "Tidy",
+				"sub": "Remove clutter so the story is easy to scan."
+			},
+			{
+				"icon": "context",
+				"title": "Explain",
+				"sub": "Add the why, the impact, and the next step."
+			},
+			{
+				"icon": "rank",
+				"title": "Rank",
+				"sub": "Put the most important items first."
+			}
+		],
+		"outcome": {
+			"title": "5 minutes",
+			"sub": "A calm digest instead of another endless feed."
+		}
+	},
+	"act3": {
+		"kicker": "03 · The result",
+		"h1_1": "Know what matters.",
+		"h1_2": "By nine a.m.",
+		"sub": "A ranked digest with context, impact, and sources kept close.",
+		"screenshot": "assets/screenshot-placeholder.svg",
+		"note": "the digest, ready with coffee",
+		"caption": "Ranked by importance · context for every item · sources stay visible"
+	},
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

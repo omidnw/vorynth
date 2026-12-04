@@ -1,0 +1,80 @@
+:root{--p:#f4f8f7;--i:#12231f;--m:#64736f;--a:#167363;--g:#c69d53;--l:#b9c9c5}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--p);color:var(--i);font-family:Inter,system-ui,sans-serif}
+[data-anim]{animation:15s linear both}
+.stage{position:relative;width:1920px;height:1080px;background:radial-gradient(circle at 72% 55%,#e2f0ec,transparent 40%),var(--p);animation-name:st}
+.stage:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(18,35,31,.13) 1px,transparent 1px);background-size:34px 34px;opacity:.28}
+header{position:absolute;left:100px;top:80px;width:1180px;z-index:2;animation-name:head}
+header p{font:700 14px ui-monospace;letter-spacing:.16em;color:var(--a);text-transform:uppercase}
+header h1{margin:18px 0 14px;font:700 70px Georgia,serif}
+header h1 em{font-style:normal;color:var(--a)}
+header span{font-size:20px;color:var(--m)}
+.radial{position:absolute;left:700px;top:330px;width:1120px;height:620px;z-index:2;animation-name:board}
+.radial svg{position:absolute;inset:0}
+.wire{fill:none;stroke:var(--a);stroke-width:3;stroke-dasharray:700;stroke-dashoffset:700}
+.w1{animation-name:w1}
+.w2{animation-name:w2}
+.w3{animation-name:w3}
+.core{position:absolute;left:440px;top:190px;width:240px;height:240px;display:grid;place-content:center;text-align:center;background:var(--i);color:#fff;clip-path:polygon(25% 7%,75% 7%,100% 50%,75% 93%,25% 93%,0 50%);animation-name:core}
+.core small{font:700 11px ui-monospace;letter-spacing:.13em;color:#a9cec5}
+.core b{font:700 24px Georgia,serif;margin-top:10px}
+.core i{position:absolute;left:50%;top:18px;width:10px;height:10px;border-radius:50%;background:var(--g);animation-name:beat}
+.mod{position:absolute;width:300px;min-height:155px;padding:22px;background:#fff;border:1px solid var(--l);box-shadow:8px 8px 0 #d8e7e3}
+.mod span{font:700 12px ui-monospace;color:var(--a)}
+.mod b,.mod small,.mod strong{display:block}
+.mod b{margin-top:10px;font-size:21px}
+.mod small{margin-top:6px;color:var(--m)}
+.mod strong{margin-top:13px;font:700 12px ui-monospace;color:var(--a)}
+.m1{left:25px;top:25px;animation-name:m1}
+.m2{right:25px;top:25px;animation-name:m2}
+.m3{left:410px;bottom:0;animation-name:m3}
+footer{position:absolute;left:100px;right:100px;bottom:35px;display:flex;justify-content:space-between;font:600 12px ui-monospace;color:var(--m);z-index:3}
+footer b{letter-spacing:.18em;color:var(--i)}
+@keyframes st{0%{opacity:0}
+2%,97%{opacity:1}
+100%{opacity:0}
+}
+@keyframes head{0%,3%{opacity:0;transform:translateY(20px)}
+9%,90%{opacity:1;transform:none}
+94%,100%{opacity:0;transform:none}
+}
+@keyframes board{0%,10%{opacity:0}
+16%,90%{opacity:1}
+94%,100%{opacity:0}
+}
+@keyframes core{0%,14%{opacity:0;transform:scale(.6) rotate(-12deg)}
+24%,90%{opacity:1;transform:none}
+94%,100%{opacity:0;transform:none}
+}
+@keyframes w1{0%,24%{stroke-dashoffset:700}
+40%,100%{stroke-dashoffset:0}
+}
+@keyframes w2{0%,38%{stroke-dashoffset:700}
+54%,100%{stroke-dashoffset:0}
+}
+@keyframes w3{0%,52%{stroke-dashoffset:700}
+68%,100%{stroke-dashoffset:0}
+}
+@keyframes m1{0%,36%{opacity:0;transform:translate(-20px,-10px)}
+43%,90%{opacity:1;transform:none}
+94%,100%{opacity:0;transform:none}
+}
+@keyframes m2{0%,50%{opacity:0;transform:translate(20px,-10px)}
+57%,90%{opacity:1;transform:none}
+94%,100%{opacity:0;transform:none}
+}
+@keyframes m3{0%,64%{opacity:0;transform:translateY(20px)}
+71%,90%{opacity:1;transform:none}
+94%,100%{opacity:0;transform:none}
+}
+@keyframes beat{0%,24%{opacity:.2;transform:scale(.5)}
+30%,88%{opacity:1;transform:scale(1)}
+92%,100%{opacity:.2;transform:scale(.5)}
+}
+.sting{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:16px;text-align:center;background:var(--i);color:#f7fbf9;animation-name:brand}
+.sting::before{content:"";width:180px;height:2px;margin:0 auto 8px;background:linear-gradient(90deg,transparent,var(--g),transparent);box-shadow:0 0 18px var(--g)}
+.sting span{font:800 14px Arial,sans-serif;letter-spacing:4px;color:var(--g)}
+.sting b{font:800 78px Arial,sans-serif;letter-spacing:0}
+.sting small{font:600 20px Arial,sans-serif;color:#a9cec5}
+@keyframes brand{0%,92%{opacity:0}94%,99%{opacity:1}100%{opacity:0}}

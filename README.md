@@ -171,7 +171,7 @@ localization, and report generation.
 
 ## Project status
 
-Version **1.8.2** — active development. See the in-app **Settings → Changelog**
+Version **1.8.3** — active development. See the in-app **Settings → Changelog**
 or the [changelog data](apps/desktop/src/features/changelog/changelog-data.ts).
 
 Policies that govern product decisions live in **[POLICY.md](POLICY.md)** —
@@ -213,18 +213,9 @@ MIT — see [LICENSE](LICENSE). Copyright © 2026 Omid Reza Keshtkar.
 ---
 
 <p align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/omidnw">Omid Reza Keshtkar</a></sub>
+  <sub>Built with ❤️ by Omid Reza Keshtkar</sub>
   <br>
   <sub>
-    <a href="mailto:omidnw@outlook.com">📧 omidnw@outlook.com</a>
-    <span style="color:#666">·</span>
-    <a href="https://www.linkedin.com/in/omid-reza-keshtkar/">LinkedIn</a>
-    <span style="color:#666">·</span>
     <a href="docs/GUIDE.md">📖 Setup Guide</a>
-  </sub>
-  <br>
-  <sub style="font-size:0.75em;color:#666;">
-    For a faster response, reach me at
-    <a href="mailto:omidrezakeshtkar@icloud.com">omidrezakeshtkar@icloud.com</a>
   </sub>
 </p>

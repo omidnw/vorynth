@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type {
+	ArticleDetail,
 	DocsSection,
 	ExportableContent,
 	PluginBundleExports,
@@ -114,6 +115,35 @@ export function pluginStoryExports(): {
 			Component: p.exports.StoryExports as ComponentType<{
 				content: ExportableContent;
 				onClose: () => void;
+			}>,
+		}));
+}
+
+/**
+ * Per-source Story Renderers contributed by loaded UI plugins (v1.8.3). A
+ * source assigned the plugin id as its `storyRenderer` renders its body with
+ * the plugin's `StoryRenderer` export. Distinct from `pluginStoryExports()`
+ * (export panels) — a plugin may contribute either, both, or neither. Renderer
+ * names/descriptions for the picker come from the engine's plugin manifests.
+ */
+export function pluginStoryRenderers(): {
+	pluginId: string;
+	Component: ComponentType<{
+		body: string;
+		rawBody?: string | null;
+		dir: string;
+		detail: ArticleDetail;
+	}>;
+}[] {
+	return Object.values(usePluginContributions.getState().loaded)
+		.filter((p) => typeof p.exports.StoryRenderer === "function")
+		.map((p) => ({
+			pluginId: p.id,
+			Component: p.exports.StoryRenderer as ComponentType<{
+				body: string;
+				rawBody?: string | null;
+				dir: string;
+				detail: ArticleDetail;
 			}>,
 		}));
 }

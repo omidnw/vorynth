@@ -750,6 +750,8 @@ export const en = {
 			"This is the AI insight — the analysis and what to do about it. For the whole story, open the article reader.",
 		openArticleReader: "Open article reader",
 		noContent: "No body text was stored for this article.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "Abstract",
 		/** Translation toggles (title + body) in the reader and Brief. */
 		translated: "Translated",
 		showOriginalTitle: "Show original title",
@@ -823,6 +825,13 @@ export const en = {
 	export: {
 		exportTitle: "Export",
 		closeAria: "Close export dialog",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "Download table",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "Support the author",
@@ -1089,6 +1098,56 @@ export const en = {
 			"The security scan flagged this plugin's code. Enabling it runs that code inside Vorynth — only continue if you trust this plugin.",
 		enableAnyway: "Enable anyway",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "Story renderer",
+		rendererHint:
+			"How this source's collected stories render in the reader. Auto picks by source type; plugins can add their own renderers.",
+		rendererAria: "Story renderer",
+		rendererAuto: "Auto (by source type)",
+		rendererDocsLink: "How does the Story Renderer work?",
+		rendererName: {
+			generic: "Generic",
+			"github-release": "GitHub Release",
+			arxiv: "arXiv Paper",
+		},
+		extractionLabel: "Content extraction",
+		extractionHint:
+			"How the engine assembles the stored body from the feed. Auto prefers the feed's full body and fetches the page only when the body is short.",
+		extractionAria: "Content extraction",
+		extractionMode: {
+			auto: "Auto",
+			feed: "Feed body only",
+			page: "Always fetch the original page",
+			snippet: "Snippet only",
+		},
+		status: {
+			discovered: "New",
+			fetch_test: "Testing",
+			structure_analysis: "Awaiting confirmation",
+			verified: "Verified",
+			deprecated: "Deprecated",
+		},
+		confirm: "Confirm & activate",
+		confirmAria: "Confirm structure analysis for {{name}}",
+		reactivate: "Reactivate",
+		reactivateAria: "Reactivate {{name}}",
+		structureTitle:
+			"Feed analysis: {{count}} of {{total}} fields found — a Story Renderer is suggested below.",
+		structureField: {
+			title: "Title",
+			description: "Description",
+			contentEncoded: "Full HTML body",
+			images: "Images",
+			author: "Author",
+			publishedAt: "Date",
+			categories: "Categories",
+		},
+		structureBodyLength: "Representative body length: {{length}} characters.",
+		structureSuggestion: "Suggested",
+		structureApply: "Apply suggestion",
+		structurePreview: "Preview — how stories will render",
+	},
 	sources: {
 		back: "Back",
 		test: "Test",
@@ -1326,6 +1385,12 @@ export const en = {
 			"A single self-contained .html file with a clean editorial theme — works offline, opens anywhere.",
 		png: "Screenshot (PNG)",
 		pngHint: "The themed story rendered to a ready-to-share PNG image.",
+		excel: "Excel (.xlsx)",
+		excelHint:
+			"A real .xlsx workbook — the story's tables, one sheet per table.",
+		word: "Word (.docx)",
+		wordHint: "A real .docx document with the story's tables.",
+		noTables: "No tables in this story.",
 		busy: "Preparing…",
 		close: "Close",
 		exportFailed: "The export failed — try again.",

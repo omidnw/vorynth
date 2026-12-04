@@ -21,7 +21,7 @@ import { readerActionLayout } from "@/features/reader/reader-actions.js";
 import { usePluginStoryExports } from "@/plugins/plugin-hooks";
 import { fetchSettings } from "@/features/history/history-api.js";
 import { Icon } from "@/components/ui/Icon";
-import { RichContent } from "@/components/ui/RichContent";
+import { StoryRendererHost } from "@/features/reader/StoryRendererHost";
 import { ExportDialog } from "@/components/export/ExportDialog";
 import { Button } from "@/components/ui/Button";
 import { DomainTag } from "@/components/ui/Badge";
@@ -255,6 +255,9 @@ export function ArticleDetailPage() {
 		showTranslation && !showOriginalBody
 			? (article.translatedContent ?? article.content)
 			: (article.contentClean ?? article.content);
+	// v1.8.3 — the Story Renderer receives the resolved body; an empty stored
+	// body shows the localized "no content" message through every renderer.
+	const rendererBody = displayContent || t("article.noContent");
 	const showReminder = !reminderDismissed;
 	const keptCount = media.filter((m) => m.source === "local").length;
 
@@ -428,13 +431,15 @@ export function ArticleDetailPage() {
 						</button>
 					</div>
 				) : null}
-				{/* Body — stored text in a focused reading column. Feed bodies that
-				    carry HTML (bold, links, lists) render sanitized (RichContent);
-				    plain-text bodies render as before. */}
-				<RichContent
-					text={displayContent || t("article.noContent")}
+				{/* v1.8.3 — the Story Renderer renders the body: the source's
+				    assigned renderer (core or plugin), else the per-type default,
+				    else generic — the original RichContent pipeline, preserved
+				    byte-for-byte for every source without a specialized renderer. */}
+				<StoryRendererHost
+					body={rendererBody}
+					rawBody={article.rawContent}
 					dir={textDir(displayContent)}
-					className="mx-auto max-w-prose font-body text-body-lg leading-relaxed text-on-surface"
+					detail={detail}
 				/>
 			</GhostCard>
 

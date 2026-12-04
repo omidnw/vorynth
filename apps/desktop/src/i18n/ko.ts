@@ -691,6 +691,8 @@ export const ko: TranslationCatalog = {
 			"이것은 AI 인사이트입니다 — 분석과 대처 방법. 전체 이야기를 보려면 기사 리더를 여세요.",
 		openArticleReader: "기사 리더 열기",
 		noContent: "이 기사에 대해 저장된 본문이 없습니다.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "초록",
 		translated: "번역됨",
 		showOriginalTitle: "원본 제목 표시",
 		showTranslatedTitle: "번역된 제목 표시",
@@ -750,6 +752,13 @@ export const ko: TranslationCatalog = {
 	export: {
 		exportTitle: "내보내기",
 		closeAria: "내보내기 대화상자 닫기",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "표 다운로드",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "작성자 지원하기",
@@ -1007,6 +1016,56 @@ export const ko: TranslationCatalog = {
 			"보안 검사가 이 플러그인의 코드에 플래그를 표시했습니다. 활성화하면 해당 코드가 Vorynth 안에서 실행됩니다 — 이 플러그인을 신뢰할 때만 계속하세요.",
 		enableAnyway: "어쨌든 활성화",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "스토리 렌더러",
+		rendererHint:
+			"이 소스에서 수집한 스토리가 리더에서 표시되는 방식입니다. 자동 = 소스 유형별 선택; 플러그인이 자체 렌더러를 추가할 수 있습니다.",
+		rendererAria: "스토리 렌더러",
+		rendererAuto: "자동 (소스 유형별)",
+		rendererDocsLink: "스토리 렌더러는 어떻게 작동하나요?",
+		rendererName: {
+			generic: "일반",
+			"github-release": "GitHub 릴리스",
+			arxiv: "arXiv 논문",
+		},
+		extractionLabel: "콘텐츠 추출",
+		extractionHint:
+			"엔진이 피드에서 저장된 본문을 조합하는 방식입니다. 자동 = 피드의 전체 본문을 선호하며 본문이 짧을 때만 페이지를 가져옵니다.",
+		extractionAria: "콘텐츠 추출",
+		extractionMode: {
+			auto: "자동",
+			feed: "피드 본문만",
+			page: "항상 원본 페이지 가져오기",
+			snippet: "요약만",
+		},
+		status: {
+			discovered: "새로움",
+			fetch_test: "테스트 중",
+			structure_analysis: "확인 대기 중",
+			verified: "검증됨",
+			deprecated: "사용 중지됨",
+		},
+		confirm: "확인 및 활성화",
+		confirmAria: "{{name}} 구조 분석 확인",
+		reactivate: "다시 활성화",
+		reactivateAria: "{{name}} 다시 활성화",
+		structureTitle:
+			"피드 분석: {{total}}개 중 {{count}}개 필드 발견 — 아래에 스토리 렌더러가 제안됩니다.",
+		structureField: {
+			title: "제목",
+			description: "설명",
+			contentEncoded: "전체 HTML 본문",
+			images: "이미지",
+			author: "작성자",
+			publishedAt: "날짜",
+			categories: "카테고리",
+		},
+		structureBodyLength: "대표 본문 길이: {{length}}자.",
+		structureSuggestion: "제안",
+		structureApply: "제안 적용",
+		structurePreview: "미리보기 — 스토리 표시 방식",
+	},
 	sources: {
 		back: "뒤로",
 		test: "테스트",
@@ -1228,6 +1287,11 @@ export const ko: TranslationCatalog = {
 			"깔끔한 편집 테마가 적용된 단일 독립 .html 파일 — 오프라인에서 작동하고 어디서나 열립니다.",
 		png: "스크린샷 (PNG)",
 		pngHint: "공유 준비된 PNG 이미지로 렌더링된 테마 기사.",
+		excel: "Excel (.xlsx)",
+		excelHint: "실제 .xlsx 통합 문서 — 이야기의 표를 표마다 시트로 저장합니다.",
+		word: "Word (.docx)",
+		wordHint: "이야기의 표가 포함된 실제 .docx 문서.",
+		noTables: "이 이야기에는 표가 없습니다.",
 		busy: "준비 중…",
 		close: "닫기",
 		exportFailed: "내보내기 실패 — 다시 시도하세요.",

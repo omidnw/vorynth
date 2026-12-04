@@ -51,6 +51,13 @@ void i18next.use(initReactI18next).init({
 	fallbackLng: "en",
 	interpolation: { escapeValue: false },
 	returnNull: false,
+	// v1.8.3 — <em> was missing from react-i18next's default basic-HTML allowlist
+	// (['br','strong','i','p']), so a translation like "Hit <em>Collect</em>"
+	// rendered the literal tags. Trans reads these from i18n.options.react.
+	react: {
+		transSupportBasicHtmlNodes: true,
+		transKeepBasicHtmlNodesFor: ["br", "strong", "i", "p", "em", "code"],
+	},
 });
 
 export default i18next;

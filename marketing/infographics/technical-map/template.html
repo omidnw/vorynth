@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>{{BRAND.WORDMARK}} — Technical Systems Map</title><link rel="stylesheet" href="style.css" /></head>
+<body><main class="stage" data-anim>
+  <header class="mast" data-anim><p class="kicker">{{SCENE1.KICKER}}</p><h1>{{SCENE1.H1_1}} <em>{{SCENE1.H1_2}}</em></h1><p>{{SCENE1.SUB}}</p></header>
+  <section class="map" data-anim>
+    <div class="source source-a" data-anim><span>01</span><b>LIVE INPUT</b><small>verified source</small></div>
+    <div class="source source-b" data-anim><span>02</span><b>HUMAN SIGNAL</b><small>clear intent</small></div>
+    <svg class="routes" viewBox="0 0 1600 650" aria-hidden="true">
+      <path class="route r-in-a" data-anim d="M224 164H410V254H554"/><path class="route r-in-b" data-anim d="M224 488H410V394H554"/>
+      <path class="route r-core-a" data-anim d="M1028 254H1162V162H1370"/><path class="route r-core-b" data-anim d="M1028 394H1162V488H1370"/>
+      <circle class="pulse p-a" data-anim cx="0" cy="0" r="9"/><circle class="pulse p-b" data-anim cx="0" cy="0" r="9"/>
+    </svg>
+    <div class="engine" data-anim><div class="engine-top"><span>SYSTEM / 03</span><i data-anim></i></div>
+      <article class="layer l1" data-anim><b>{{ITEMS.0.T}}</b><p>{{ITEMS.0.S}}</p><strong>{{ITEMS.0.A}}</strong></article>
+      <article class="layer l2" data-anim><b>{{ITEMS.1.T}}</b><p>{{ITEMS.1.S}}</p><strong>{{ITEMS.1.A}}</strong></article>
+      <article class="layer l3" data-anim><b>{{ITEMS.2.T}}</b><p>{{ITEMS.2.S}}</p><strong>{{ITEMS.2.A}}</strong></article>
+    </div>
+    <div class="output out-a" data-anim><span>READY</span><b>DECISION</b><small>the next move is visible</small></div>
+    <div class="output out-b" data-anim><span>READY</span><b>ACTION</b><small>work moves with context</small></div>
+  </section>
+  <footer data-anim><span>{{CAPTION}}</span><b>{{BRAND.WORDMARK}}</b></footer>
+  <aside class="brand" data-anim><span>TECHNICAL SYSTEM / VERIFIED</span><h2>{{BRAND.WORDMARK}}</h2><p>{{BRAND.TAGLINE}}</p></aside>
+</main></body></html>

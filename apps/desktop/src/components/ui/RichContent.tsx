@@ -1,5 +1,7 @@
 import DOMPurify from "dompurify";
 import { useMemo } from "react";
+import { splitTableSegments } from "@vorynth/tables";
+import { RichTable } from "./RichTable";
 
 /**
  * Renders collected story text safely (v1.8.0).
@@ -10,8 +12,13 @@ import { useMemo } from "react";
  * conservative allowlist. Plain-text bodies (the common case after extraction)
  * render exactly as before with `whitespace-pre-wrap`.
  *
- * The stored `content` is never modified — sanitization is presentation-only
- * (R-A05: collected facts stay canonical).
+ * v1.8.3 — markdown pipe-block tables (the engine's `tableToMarkdown` output,
+ * stored as plain text like `| a | b |`) are detected and rendered as real
+ * `<table>` elements with a per-table download menu (Excel/Word). Bodies
+ * without a table render byte-identically to before.
+ *
+ * The stored `content` is never modified — parsing and sanitization are
+ * presentation-only (R-A05: collected facts stay canonical).
  */
 
 /** Content tags worth detecting so rich bodies take the HTML path. */
@@ -85,24 +92,43 @@ function sanitizeHtml(dirty: string): string {
 
 /**
  * Render one body: sanitized HTML when it carries markup, plain pre-wrapped
- * text otherwise. `className` is applied to both variants so the caller keeps
- * its reading-column sizing.
+ * text otherwise (with markdown pipe-table blocks upgraded to real tables).
+ * `className` is applied to both variants so the caller keeps its
+ * reading-column sizing.
  */
 export function RichContent({
 	text,
 	dir,
 	className = "",
+	exportName,
 }: {
 	text: string;
 	dir?: string;
 	className?: string;
+	/** Filename base for per-table downloads (e.g. the article title). */
+	exportName?: string;
 }) {
 	const html = useMemo(() => {
 		const t = text ?? "";
 		return isHtml(t) ? sanitizeHtml(t) : null;
 	}, [text]);
 
-	if (html === null) {
+	if (html !== null) {
+		return (
+			<div
+				className={`rich-content ${className}`}
+				dir={dir}
+				dangerouslySetInnerHTML={{ __html: html }}
+			/>
+		);
+	}
+
+	// Plain-text path: upgrade markdown pipe-table blocks to real tables. The
+	// segmentation is a pure read-time transform — the stored body is untouched.
+	const segments = useMemo(() => splitTableSegments(text ?? ""), [text]);
+	const hasTable = segments.some((s) => s.kind === "table");
+
+	if (!hasTable) {
 		return (
 			<p className={`whitespace-pre-wrap ${className}`} dir={dir}>
 				{text}
@@ -110,10 +136,21 @@ export function RichContent({
 		);
 	}
 	return (
-		<div
-			className={`rich-content ${className}`}
-			dir={dir}
-			dangerouslySetInnerHTML={{ __html: html }}
-		/>
+		<div className={`rich-content ${className}`} dir={dir}>
+			{segments.map((seg, i) =>
+				seg.kind === "table" ? (
+					<RichTable
+						key={i}
+						table={seg.table}
+						dir={dir}
+						exportName={exportName}
+					/>
+				) : (
+					<p key={i} className="whitespace-pre-wrap">
+						{seg.text}
+					</p>
+				),
+			)}
+		</div>
 	);
 }

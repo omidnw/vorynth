@@ -235,6 +235,7 @@ export class PluginsService implements OnModuleInit {
 				description: manifest.description ?? "",
 				version: manifest.version,
 				contributions: manifest.contributions ?? [],
+				...(manifest.renderer ? { renderer: manifest.renderer } : {}),
 				bundlePath: id,
 			})
 			.run();
@@ -686,6 +687,7 @@ export class PluginsService implements OnModuleInit {
 					description: manifest.description ?? existing.description,
 					version: manifest.version,
 					contributions: manifest.contributions ?? [],
+					renderer: manifest.renderer ?? null,
 				})
 				.where(eq(installedPlugins.id, manifest.id))
 				.run();
@@ -733,6 +735,7 @@ export class PluginsService implements OnModuleInit {
 			...(m.contributions && m.contributions.length > 0
 				? { contributions: m.contributions }
 				: {}),
+			...(m.renderer ? { renderer: m.renderer } : {}),
 			...(configuration && Object.keys(configuration).length > 0
 				? { configuration }
 				: {}),
@@ -765,6 +768,7 @@ export class PluginsService implements OnModuleInit {
 			...(row.contributions && row.contributions.length > 0
 				? { contributions: row.contributions }
 				: {}),
+			...(row.renderer ? { renderer: row.renderer } : {}),
 			...(row.configuration && Object.keys(row.configuration).length > 0
 				? { configuration: row.configuration }
 				: {}),

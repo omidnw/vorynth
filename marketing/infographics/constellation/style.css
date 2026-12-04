@@ -1,0 +1,114 @@
+:root{--void:#080d16;--panel:#101927;--ink:#eaf5f2;--muted:#8ea5a0;--cyan:#61e3ca;--gold:#e0b55c}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--void);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+[data-anim]{animation-duration:15s;animation-fill-mode:both;animation-timing-function:linear}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(circle at 72% 42%,#13283a 0,#0b1320 34%,var(--void) 72%);animation-name:cos-stage}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(97,227,202,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(97,227,202,.055) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(circle at 70% 50%,#000,transparent 78%)}
+header{position:absolute;left:96px;top:82px;width:610px;z-index:3;animation-name:cos-head}
+header p{font:700 13px ui-monospace,monospace;letter-spacing:.17em;color:var(--cyan)}
+header p span{color:var(--muted);margin-left:25px}
+header h1{margin:25px 0 20px;font:700 70px/.98 Georgia,serif}
+header h1 em{font-style:normal;color:var(--cyan)}
+header small{display:block;width:530px;color:var(--muted);font-size:19px;line-height:1.5}
+.space{position:absolute;left:700px;top:72px;width:1160px;height:900px;animation-name:space-in}
+.chart{position:absolute;inset:0;z-index:0}
+.link,.scan{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link{stroke:var(--cyan);stroke-width:2;stroke-dasharray:900;stroke-dashoffset:900}
+.lk1{animation-name:link-1}
+.lk2{animation-name:link-2}
+.lk3{animation-name:link-3}
+.scan{stroke:rgba(224,181,92,.45);stroke-width:1;stroke-dasharray:10 14;animation-name:scan-line}
+.star{position:absolute;z-index:1;width:5px;height:5px;border-radius:50%;background:var(--ink);box-shadow:0 0 12px var(--ink)}
+.s1{left:120px;top:150px}
+.s2{left:344px;top:742px}
+.s3{left:880px;top:110px}
+.s4{left:1090px;top:535px}
+.s5{left:740px;top:790px}
+.node{position:absolute;z-index:2;width:210px;padding:19px 20px 18px 48px;border-left:1px solid var(--cyan);background:linear-gradient(90deg,rgba(97,227,202,.11),transparent);opacity:0}
+.node i{position:absolute;left:-8px;top:24px;width:15px;height:15px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 8px rgba(97,227,202,.12),0 0 22px var(--cyan)}
+.node b,.node small,.node span{display:block}
+.node b{font:700 23px Georgia,serif}
+.node small{margin-top:5px;color:var(--muted);font-size:14px}
+.node span{margin-top:14px;font:700 10px ui-monospace,monospace;letter-spacing:.11em;color:var(--cyan)}
+.n1{left:68px;top:520px;animation-name:node-1}
+.n2{left:880px;top:122px;animation-name:node-2}
+.n3{left:900px;top:540px;animation-name:node-3}
+
+.control{position:absolute;z-index:3;left:455px;top:410px;width:265px;height:265px;border:1px solid rgba(97,227,202,.62);border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,rgba(97,227,202,.16),transparent 58%),#0d1724;box-shadow:0 0 70px rgba(97,227,202,.1);animation-name:control-in}
+.control:before,.control:after{content:"";position:absolute;border:1px dashed rgba(97,227,202,.3);border-radius:50%;inset:-34px}
+.control:after{inset:-70px}
+.control span{font:700 10px ui-monospace,monospace;letter-spacing:.13em;color:var(--cyan)}
+.control b{font:700 28px Georgia,serif;margin:12px 0 6px}
+.control small{color:var(--muted)}
+.control i{position:absolute;left:50%;top:-71px;width:8px;height:8px;border-radius:50%;background:var(--gold);transform-origin:0 205px;animation-name:beacon}
+.reticle{position:absolute;z-index:1;left:190px;top:110px;width:130px;height:130px;border:1px solid rgba(224,181,92,.45);border-radius:50%;background:rgba(8,13,22,.92);animation-name:reticle-move}
+.reticle:before,.reticle:after{content:"";position:absolute;background:rgba(224,181,92,.45)}
+.reticle:before{left:64px;top:-18px;width:1px;height:166px}
+.reticle:after{left:-18px;top:64px;width:166px;height:1px}
+.reticle i{position:absolute;inset:24px;border:1px dashed rgba(224,181,92,.4);border-radius:50%}
+footer{position:absolute;left:96px;right:96px;bottom:38px;display:flex;justify-content:space-between;color:var(--muted);font:600 12px ui-monospace,monospace;letter-spacing:.08em;animation-name:cos-footer}
+footer b{color:var(--ink);letter-spacing:.2em}
+.brand{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--void);z-index:20;opacity:0;animation-name:cos-brand}
+.brand small{font:700 13px ui-monospace,monospace;letter-spacing:.22em;color:var(--cyan)}
+.brand strong{font:700 92px Georgia,serif;margin:24px 0 8px}
+.brand p{color:var(--muted);font-size:19px}
+
+@keyframes cos-stage{0%{opacity:0}
+2%,97%{opacity:1}
+100%{opacity:0}
+}
+@keyframes cos-head{0%,3%{opacity:0;transform:translateY(20px)}
+9%,86%{opacity:1;transform:none}
+89%,100%{opacity:0;transform:none}
+}
+@keyframes space-in{0%,7%{opacity:0;transform:scale(.98)}
+13%,87%{opacity:1;transform:none}
+90%,100%{opacity:0;transform:none}
+}
+@keyframes control-in{0%,13%{opacity:0;transform:scale(.55)}
+22%,86%{opacity:1;transform:scale(1)}
+89%,100%{opacity:0;transform:scale(1)}
+}
+@keyframes link-1{0%,22%{stroke-dashoffset:900}
+38%,100%{stroke-dashoffset:0}
+}
+@keyframes link-2{0%,36%{stroke-dashoffset:900}
+52%,100%{stroke-dashoffset:0}
+}
+@keyframes link-3{0%,50%{stroke-dashoffset:900}
+66%,100%{stroke-dashoffset:0}
+}
+@keyframes node-1{0%,33%{opacity:0;transform:translateY(12px) scale(.94)}
+40%,86%{opacity:1;transform:none}
+89%,100%{opacity:0;transform:none}
+}
+@keyframes node-2{0%,47%{opacity:0;transform:translateY(12px) scale(.94)}
+54%,86%{opacity:1;transform:none}
+89%,100%{opacity:0;transform:none}
+}
+@keyframes node-3{0%,61%{opacity:0;transform:translateY(12px) scale(.94)}
+68%,86%{opacity:1;transform:none}
+89%,100%{opacity:0;transform:none}
+}
+@keyframes beacon{0%,20%{transform:rotate(0deg)}
+86%,100%{transform:rotate(300deg)}
+}
+@keyframes scan-line{0%,20%{stroke-dashoffset:220;opacity:0}
+28%{opacity:.6}
+86%,100%{stroke-dashoffset:-280;opacity:.6}
+}
+@keyframes reticle-move{0%,18%{opacity:0;transform:translate(0,0) scale(.8)}
+26%{opacity:1;transform:translate(0,0) scale(1)}
+48%{transform:translate(625px,80px) scale(.72)}
+70%,86%{opacity:1;transform:translate(720px,430px) scale(.9)}
+89%,100%{opacity:0;transform:translate(720px,430px) scale(.9)}
+}
+@keyframes cos-footer{0%,10%{opacity:0}
+16%,87%{opacity:1}
+90%,100%{opacity:0}
+}
+@keyframes cos-brand{0%,90%{opacity:0}
+93%,98%{opacity:1}
+100%{opacity:0}
+}

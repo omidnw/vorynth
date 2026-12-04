@@ -1,0 +1,44 @@
+{
+	"id": "circuit-hub",
+	"name": "Circuit Hub",
+	"caption": "Email · calendar · docs · chat — one calm center",
+	"scene1": {
+		"kicker": "01 · The hub",
+		"h1_1": "Every tool,",
+		"h1_2": "one workspace.",
+		"sub": "The apps you already live in — gathered around a single, calmer center.",
+		"hub": "Meridian connects them"
+	},
+	"cards": [
+		{
+			"label": "Email",
+			"sub": "in, then triaged"
+		},
+		{
+			"label": "Calendar",
+			"sub": "one honest week"
+		},
+		{
+			"label": "Docs",
+			"sub": "writing that sticks"
+		},
+		{
+			"label": "Chat",
+			"sub": "threads, not noise"
+		},
+		{
+			"label": "Tasks",
+			"sub": "the three that matter"
+		},
+		{
+			"label": "Files",
+			"sub": "findable at last"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

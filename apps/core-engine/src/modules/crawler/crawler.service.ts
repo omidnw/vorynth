@@ -10,7 +10,7 @@ import {
 } from "../../db/spine.js";
 import { ftsInsertArticle, ftsUpdateArticle } from "../../db/fts-sync.js";
 import type { Article } from "@vorynth/types";
-import type { SourceAdapter } from "./source-adapter.js";
+import type { RawFetchedItem, SourceAdapter } from "./source-adapter.js";
 import { RssAdapter } from "./adapters/rss-adapter.js";
 import { GithubReleasesAdapter } from "./adapters/github-releases-adapter.js";
 import { ArxivAdapter } from "./adapters/arxiv-adapter.js";
@@ -36,7 +36,17 @@ import {
  * disabled adapters are skipped (the registry's enable/disable is the plugin
  * system's user-facing knob, project-details.md §27). Sources that belong to a
  * source list are additionally gated on their list's master switch.
+ *
+ * v1.8.3: the source lifecycle marks success/failure per collect — consecutive
+ * failures auto-deprecate a source (paused until reactivated); discovered and
+ * verified states self-heal to `active` on the first successful collect.
  */
+
+/** Consecutive collect failures after which a source is auto-deprecated (v1.8.3). */
+const SOURCE_DEPRECATE_AFTER_FAILURES = 5;
+
+type SourceRow = typeof sources.$inferSelect;
+
 @Injectable()
 export class CrawlerService implements OnModuleInit {
 	private readonly logger = new Logger("Crawler");
@@ -92,6 +102,13 @@ export class CrawlerService implements OnModuleInit {
 			}
 		}
 
+		// v1.8.3 — lifecycle: deprecated sources are paused until the user
+		// reactivates them (Reactivate → fetch_test → Test → confirm → active).
+		if (src.status === "deprecated") {
+			this.logger.warn(`source deprecated, skipping: ${src.name}`);
+			return [];
+		}
+
 		const adapter = this.adapters.get(src.adapter);
 		if (!adapter) throw new Error(`no adapter registered for '${src.adapter}'`);
 
@@ -103,6 +120,26 @@ export class CrawlerService implements OnModuleInit {
 			return [];
 		}
 
+		try {
+			const stored = await this.collectFromAdapter(src, adapter, opts);
+			await this.markCollectSucceeded(src);
+			return stored;
+		} catch (err) {
+			await this.markCollectFailed(src);
+			throw err;
+		}
+	}
+
+	/**
+	 * The fetch → parse → persist run for one source (v1.8.3 split so the
+	 * lifecycle success/failure bookkeeping in `collectSource` wraps it
+	 * cleanly). Throws on any failure — the caller marks it failed.
+	 */
+	private async collectFromAdapter(
+		src: SourceRow,
+		adapter: SourceAdapter,
+		opts?: { force?: boolean },
+	): Promise<Article[]> {
 		const config = src.configuration ?? {};
 		const valid = await adapter.validate(config);
 		if (!valid)
@@ -152,10 +189,10 @@ export class CrawlerService implements OnModuleInit {
 				? filterByWindow(parsed, windowDays)
 				: parsed;
 
-		const stored = await this.persistDeduped(
-			inWindow,
-			opts?.force,
-			enrichArticle,
+		// v1.8.3 — the per-source extraction config drives the full-text upgrade
+		// applied to fresh items: which body mode and length floor to use.
+		const stored = await this.persistDeduped(inWindow, opts?.force, (a) =>
+			enrichArticle(a, { extraction: config.extraction }),
 		);
 
 		// Prune articles outside the source's scope (keeps the DB tidy across
@@ -179,10 +216,47 @@ export class CrawlerService implements OnModuleInit {
 	}
 
 	/**
+	 * v1.8.3 — lifecycle bookkeeping after a successful collect: reset the
+	 * failure counter and let the self-healing states (`discovered` / `verified`)
+	 * advance to `active` now that collection works.
+	 */
+	private async markCollectSucceeded(src: SourceRow): Promise<void> {
+		await this.db.db
+			.update(sources)
+			.set({
+				consecutiveFailures: 0,
+				...(src.status === "discovered" || src.status === "verified"
+					? { status: "active" as const }
+					: {}),
+			})
+			.where(eq(sources.id, src.id));
+	}
+
+	/**
+	 * v1.8.3 — lifecycle bookkeeping after a failed collect: count consecutive
+	 * failures and auto-deprecate at the threshold (the crawler then skips the
+	 * source until the user reactivates it).
+	 */
+	private async markCollectFailed(src: SourceRow): Promise<void> {
+		const next = (src.consecutiveFailures ?? 0) + 1;
+		await this.db.db
+			.update(sources)
+			.set({
+				consecutiveFailures: next,
+				...(next >= SOURCE_DEPRECATE_AFTER_FAILURES
+					? { status: "deprecated" as const }
+					: {}),
+			})
+			.where(eq(sources.id, src.id));
+	}
+
+	/**
 	 * Dry-run a source configuration (v1.8.0): validate + fetch, WITHOUT
 	 * persisting. Powers `POST /sources/verify` — the Add Source form's "Test"
 	 * button. Capped by each adapter's own fetch budget; returns samples so the
-	 * user can sanity-check what the adapter would collect.
+	 * user can sanity-check what the adapter would collect. v1.8.3 — the fetched
+	 * items themselves are returned for structure analysis + the live Story
+	 * Renderer preview (body + raw HTML).
 	 */
 	async verifySource(
 		adapterName: string,
@@ -192,61 +266,66 @@ export class CrawlerService implements OnModuleInit {
 		error?: string;
 		itemCount: number;
 		samples: string[];
+		items: RawFetchedItem[];
 	}> {
+		const fail = (
+			error: string,
+		): {
+			ok: boolean;
+			error: string;
+			itemCount: number;
+			samples: string[];
+			items: RawFetchedItem[];
+		} => ({
+			ok: false,
+			error,
+			itemCount: 0,
+			samples: [],
+			items: [],
+		});
 		const adapter = this.adapters.get(adapterName);
 		if (!adapter) {
-			return {
-				ok: false,
-				error: `no adapter registered for '${adapterName}'`,
-				itemCount: 0,
-				samples: [],
-			};
+			return fail(`no adapter registered for '${adapterName}'`);
 		}
 		if (!(await this.plugins.isEnabled(adapterName))) {
-			return {
-				ok: false,
-				error: `adapter '${adapterName}' is disabled`,
-				itemCount: 0,
-				samples: [],
-			};
+			return fail(`adapter '${adapterName}' is disabled`);
 		}
 		try {
 			const valid = await adapter.validate(configuration);
 			if (!valid) {
-				return {
-					ok: false,
-					error: `adapter '${adapterName}' rejected this configuration`,
-					itemCount: 0,
-					samples: [],
-				};
+				return fail(`adapter '${adapterName}' rejected this configuration`);
 			}
 			const items = await adapter.fetch(configuration);
 			return {
 				ok: true,
 				itemCount: items.length,
 				samples: items.slice(0, 5).map((i) => i.title),
+				items: items.slice(0, 10),
 			};
 		} catch (err) {
-			return {
-				ok: false,
-				error: (err as Error).message,
-				itemCount: 0,
-				samples: [],
-			};
+			return fail((err as Error).message);
 		}
 	}
 
 	/** Count enabled sources (used by the collect job to size its progress bar).
 	 * v1.8.0: sources belonging to a disabled list don't count — collectAll
-	 * skips them, so the progress bar must too. */
+	 * skips them, so the progress bar must too. v1.8.3: deprecated sources are
+	 * skipped until reactivated, so they don't count either. */
 	async enabledCount(): Promise<number> {
 		const rows = await this.db.db
-			.select({ id: sources.id, listId: sources.listId })
+			.select({
+				id: sources.id,
+				listId: sources.listId,
+				status: sources.status,
+			})
 			.from(sources)
 			.where(eq(sources.enabled, true));
 		if (rows.length === 0) return 0;
 		const enabledLists = await this.lists.getEnabledListIds();
-		return rows.filter((r) => !r.listId || enabledLists.has(r.listId)).length;
+		return rows.filter(
+			(r) =>
+				(!r.listId || enabledLists.has(r.listId)) && r.status !== "deprecated",
+		).length;
 	}
 
 	/**
@@ -265,11 +344,15 @@ export class CrawlerService implements OnModuleInit {
 	): Promise<{ sourceId: string; collected: number }[]> {
 		// v1.8.0 — precompute the enabled-list set ONCE per run and drop the
 		// sources of disabled lists before iterating (their list is the master
-		// switch: off = the whole group is paused, rows kept).
+		// switch: off = the whole group is paused, rows kept). v1.8.3 —
+		// deprecated sources are also dropped (paused until reactivated).
 		const enabledLists = await this.lists.getEnabledListIds();
 		const enabled = (
 			await this.db.db.select().from(sources).where(eq(sources.enabled, true))
-		).filter((s) => !s.listId || enabledLists.has(s.listId));
+		).filter(
+			(s) =>
+				(!s.listId || enabledLists.has(s.listId)) && s.status !== "deprecated",
+		);
 		const total = enabled.length;
 		const results: { sourceId: string; collected: number }[] = [];
 		let done = 0;
@@ -616,14 +699,15 @@ export class CrawlerService implements OnModuleInit {
 		// RETURNS a function — it must be invoked (`... } )()`); forgetting the
 		// trailing `()` silently discards the whole transaction.
 		const INSERT_ARTICLE = raw.prepare(
-			`INSERT INTO articles (id, source_id, title, content, url, author, published_at, collected_at, hash)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			`INSERT INTO articles (id, source_id, title, content, raw_content, url, author, published_at, collected_at, hash)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		);
 		const UPSERT_ARTICLE = raw.prepare(
-			`INSERT INTO articles (id, source_id, title, content, url, author, published_at, collected_at, hash)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			`INSERT INTO articles (id, source_id, title, content, raw_content, url, author, published_at, collected_at, hash)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			 ON CONFLICT(hash) DO UPDATE SET
 			   content = excluded.content,
+			   raw_content = excluded.raw_content,
 			   author = excluded.author,
 			   url = excluded.url,
 			   title = excluded.title,
@@ -645,6 +729,7 @@ export class CrawlerService implements OnModuleInit {
 			a.sourceId,
 			a.title,
 			a.content,
+			a.rawContent ?? null,
 			a.url,
 			toAuthorString(a.author),
 			a.publishedAt?.getTime() ?? null,

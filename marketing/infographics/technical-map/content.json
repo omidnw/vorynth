@@ -1,0 +1,31 @@
+{
+	"id": "technical-map",
+	"name": "Technical Systems Map",
+	"template": true,
+	"poster_at": 0.78,
+	"caption": "A system map gives every layer a visible job.",
+	"scene1": {
+		"kicker": "Technical systems map",
+		"h1_1": "From input",
+		"h1_2": "to outcome.",
+		"sub": "A clear map of where information enters, what changes it, and what reaches people."
+	},
+	"items": [
+		{
+			"t": "Input layer",
+			"s": "Signals arrive from real sources",
+			"a": "Collect the right material"
+		},
+		{
+			"t": "Logic layer",
+			"s": "Rules make the useful choice",
+			"a": "Turn signals into direction"
+		},
+		{
+			"t": "Outcome layer",
+			"s": "The next action becomes visible",
+			"a": "Move work forward"
+		}
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

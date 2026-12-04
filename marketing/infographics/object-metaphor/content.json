@@ -1,0 +1,27 @@
+{
+	"id": "object-metaphor",
+	"name": "Object Metaphor",
+	"template": true,
+	"poster_at": 0.78,
+	"caption": "Use one familiar object to make an abstract idea easy to hold.",
+	"scene1": {
+		"kicker": "Object metaphor",
+		"h1_1": "A workbench",
+		"h1_2": "for clear thinking.",
+		"sub": "Use each section as a part of one everyday object, then explain what it does."
+	},
+	"paths": [
+		{
+			"t": "Surface",
+			"s": "Where the work becomes visible",
+			"o": "See the whole job"
+		},
+		{ "t": "Tools", "s": "What helps shape the work", "o": "Make progress" },
+		{
+			"t": "Storage",
+			"s": "What keeps the work safe",
+			"o": "Return with context"
+		}
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

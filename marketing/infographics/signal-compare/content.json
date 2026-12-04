@@ -1,0 +1,30 @@
+{
+	"id": "signal-compare",
+	"name": "Signal Compare",
+	"template": true,
+	"caption": "A clear comparison makes a complex choice easier.",
+	"scene1": {
+		"kicker": "System comparison",
+		"h1_1": "Same goal.",
+		"h1_2": "Different jobs.",
+		"sub": "Show what each layer does, then make the distinction impossible to miss."
+	},
+	"items": [
+		{
+			"t": "Core",
+			"s": "Understands the question",
+			"a": "Reason about the task"
+		},
+		{
+			"t": "Context",
+			"s": "Brings the useful evidence",
+			"a": "Ground the response"
+		},
+		{
+			"t": "Action",
+			"s": "Carries work into the world",
+			"a": "Use tools and verify"
+		}
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

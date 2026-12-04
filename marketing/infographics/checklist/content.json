@@ -1,0 +1,40 @@
+{
+	"id": "checklist",
+	"name": "Checklist",
+	"caption": "Create · invite · connect · plan · ship — five checks, one calm start",
+	"scene1": {
+		"kicker": "04 · The checklist",
+		"h1_1": "Set it up once.",
+		"h1_2": "Calm after that.",
+		"sub": "Five things to do once — checked off, one by one.",
+		"done": "done"
+	},
+	"items": [
+		{
+			"t": "Create a workspace",
+			"s": "a home for the work"
+		},
+		{
+			"t": "Invite your team",
+			"s": "two clicks, no matrix"
+		},
+		{
+			"t": "Connect your tools",
+			"s": "email, calendar, docs"
+		},
+		{
+			"t": "Plan the first week",
+			"s": "three items, no more"
+		},
+		{
+			"t": "Ship something small",
+			"s": "momentum beats perfect"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

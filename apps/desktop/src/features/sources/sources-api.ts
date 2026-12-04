@@ -1,6 +1,7 @@
 import { apiFetch } from "@/lib/api/config";
 import type {
 	BulkSourceEnableInput,
+	ConfirmSourceStructureInput,
 	CreateSourceInput,
 	RefreshCatalogResult,
 	Source,
@@ -35,6 +36,36 @@ export async function verifySource(
 	return apiFetch<VerifySourceResult>("/sources/verify", {
 		method: "POST",
 		body: JSON.stringify(input),
+	});
+}
+
+// ── Source lifecycle (v1.8.3) ────────────────────────────────────────────────
+
+/** Lifecycle Test for an existing source: fetch + structure analysis. */
+export async function verifySourceById(
+	id: string,
+): Promise<VerifySourceResult> {
+	return apiFetch<VerifySourceResult>(
+		`/sources/${encodeURIComponent(id)}/verify`,
+		{ method: "POST" },
+	);
+}
+
+/** Confirm the structure analysis — assign the Story Renderer + extraction. */
+export async function confirmSourceStructure(
+	id: string,
+	input: ConfirmSourceStructureInput,
+): Promise<Source> {
+	return apiFetch<Source>(`/sources/${encodeURIComponent(id)}/confirm`, {
+		method: "POST",
+		body: JSON.stringify(input),
+	});
+}
+
+/** Resume a deprecated source (failure counter reset, collection resumes). */
+export async function reactivateSource(id: string): Promise<Source> {
+	return apiFetch<Source>(`/sources/${encodeURIComponent(id)}/reactivate`, {
+		method: "POST",
 	});
 }
 

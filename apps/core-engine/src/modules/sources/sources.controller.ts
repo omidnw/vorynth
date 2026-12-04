@@ -12,6 +12,7 @@ import {
 import { SourcesService } from "./sources.service.js";
 import type {
 	BulkSourceEnableInput,
+	ConfirmSourceStructureInput,
 	CreateSourceInput,
 	SourceRange,
 	UpdateSourceInput,
@@ -27,6 +28,11 @@ import type {
  *   POST   /sources                       create
  *   POST   /sources/verify                dry-run a config (Test button, v1.8.0)
  *   POST   /sources/bulk-enabled          bulk enable/disable a group (v1.8.0)
+ *   POST   /sources/:id/verify            lifecycle Test: fetch + structure
+ *                                         analysis (v1.8.3)
+ *   POST   /sources/:id/confirm           finalize structure analysis: assign
+ *                                         renderer/extraction (v1.8.3)
+ *   POST   /sources/:id/reactivate        resume a deprecated source (v1.8.3)
  *   PATCH  /sources/:id                   update enabled flag, fetchWindowDays, name, …
  *   DELETE /sources/:id                   remove (409 when bookmarked articles
  *                                         exist; `?force=true` confirms)
@@ -46,6 +52,27 @@ export class SourcesController {
 	@Post("verify")
 	async verify(@Body() body: VerifySourceInput) {
 		return this.sources.verify(body);
+	}
+
+	/** v1.8.3 — lifecycle Test for an existing source: fetch + structure analysis. */
+	@Post(":id/verify")
+	async verifySource(@Param("id") id: string) {
+		return this.sources.verifySourceById(id);
+	}
+
+	/** v1.8.3 — finalize the structure analysis (assign renderer/extraction). */
+	@Post(":id/confirm")
+	async confirm(
+		@Param("id") id: string,
+		@Body() body: ConfirmSourceStructureInput,
+	) {
+		return this.sources.confirmStructure(id, body);
+	}
+
+	/** v1.8.3 — resume a deprecated source (failure counter reset). */
+	@Post(":id/reactivate")
+	async reactivate(@Param("id") id: string) {
+		return this.sources.reactivate(id);
 	}
 
 	/** v1.8.0 — bulk enable/disable every source in a category/country/city/language group. */

@@ -1,0 +1,19 @@
+{
+	"id": "raw-stack",
+	"name": "Raw — Decision Paths",
+	"template": true,
+	"poster_at": 0.74,
+	"caption": "One honest line about the choice.",
+	"scene1": {
+		"kicker": "Your comparison",
+		"h1_1": "One question.",
+		"h1_2": "Three paths.",
+		"sub": "Replace this with the decision someone needs to make."
+	},
+	"paths": [
+		{ "t": "Path one", "s": "How this path works", "o": "Its outcome" },
+		{ "t": "Path two", "s": "How this path works", "o": "Its outcome" },
+		{ "t": "Path three", "s": "How this path works", "o": "Its outcome" }
+	],
+	"brand": { "wordmark": "YOUR BRAND", "tagline": "Your tagline here" }
+}

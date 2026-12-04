@@ -1,0 +1,25 @@
+{
+	"id": "constellation",
+	"name": "Sci-fi Constellation",
+	"template": true,
+	"poster_at": 0.78,
+	"caption": "Signals, people, and plans align around a shared coordinate.",
+	"scene1": {
+		"kicker": "Constellation",
+		"h1_1": "Find the signal.",
+		"h1_2": "Plot the next move.",
+		"sub": "A spatial story for connected ideas, research paths, and future-facing systems.",
+		"center_title": "Mission Control",
+		"center_sub": "the steady coordinate"
+	},
+	"chips": [
+		{ "t": "Signal", "s": "the useful clue" },
+		{ "t": "Route", "s": "the next path" },
+		{ "t": "Horizon", "s": "what opens next" }
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	}
+}

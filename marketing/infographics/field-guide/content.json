@@ -1,0 +1,33 @@
+{
+	"id": "field-guide",
+	"name": "Field Guide",
+	"template": true,
+	"caption": "A practical field guide: one concept, three useful lenses.",
+	"scene1": {
+		"kicker": "Field guide",
+		"h1_1": "Make a complicated",
+		"h1_2": "idea usable.",
+		"sub": "Give each part a name, a job, and the one thing it helps someone do."
+	},
+	"rows": [
+		{
+			"n": "01",
+			"t": "Name the thing",
+			"s": "Use plain words before specialist language.",
+			"tag": "clarity"
+		},
+		{
+			"n": "02",
+			"t": "Show the flow",
+			"s": "Let the reader see what happens next.",
+			"tag": "sequence"
+		},
+		{
+			"n": "03",
+			"t": "Leave a next step",
+			"s": "End with an action someone can take today.",
+			"tag": "action"
+		}
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

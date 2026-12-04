@@ -7,6 +7,7 @@ import { SourcesPage } from "@/pages/SourcesPage.js";
 import { PluginsPage } from "@/pages/PluginsPage.js";
 import { PluginPage } from "@/pages/PluginPage.js";
 import { RequireAdvanced } from "@/components/shell/RequireAdvanced.js";
+import { DevOnly } from "@/components/shell/DevOnly.js";
 import { SettingsPage } from "@/pages/SettingsPage.js";
 import { InsightDetailPage } from "@/pages/InsightDetailPage.js";
 import { ArticleDetailPage } from "@/pages/ArticleDetailPage.js";
@@ -17,6 +18,7 @@ import { AnalyzingPage } from "@/pages/AnalyzingPage.js";
 import { SearchPage } from "@/pages/SearchPage.js";
 import { ChangelogPage } from "@/pages/ChangelogPage.js";
 import { DesignSystemPage } from "@/pages/DesignSystemPage.js";
+import { DevSourcesPage } from "@/pages/DevSourcesPage.js";
 import { HistorySearchDetailPage } from "@/pages/HistorySearchDetailPage.js";
 import { HistoryBriefDetailPage } from "@/pages/HistoryBriefDetailPage.js";
 import { HistoryGeneratedDetailPage } from "@/pages/HistoryGeneratedDetailPage.js";
@@ -95,6 +97,15 @@ export function App() {
 					<Route path="/bookmarks" element={<BookmarksPage />} />
 					<Route path="/docs" element={<DocsPage />} />
 					<Route path="/sources" element={<SourcesPage />} />
+					{/* v1.8.3 — dev-only tools (no sidebar entry, unreachable in prod). */}
+					<Route
+						path="/dev/sources"
+						element={
+							<DevOnly>
+								<DevSourcesPage />
+							</DevOnly>
+						}
+					/>
 					{/* v1.8.0 — plugins are behind the advanced-features gate: hidden
 					    from the sidebar by default and redirecting when visited
 					    directly while the setting is off. */}

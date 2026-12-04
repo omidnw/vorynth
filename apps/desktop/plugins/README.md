@@ -39,13 +39,46 @@ plugins/<id>/
 
 ### src/index.tsx — what a plugin can export
 
-| Export            | Effect                                                                  |
-| ----------------- | ----------------------------------------------------------------------- |
-| `default`         | The page rendered at `/plugin/<id>` (requires `navItems` to reach it)   |
-| `navItems`        | Sidebar entries — `{ id, label, icon }[]`                               |
-| `SettingsSection` | A section on the Settings page; persists via `usePluginConfig`          |
-| `docsSection`     | A guide on the Documentation page (`DocsSection` from `@vorynth/types`) |
-| `themes`          | `PluginTheme[]` — pickable in Settings → Appearance                     |
+| Export            | Effect                                                                            |
+| ----------------- | --------------------------------------------------------------------------------- |
+| `default`         | The page rendered at `/plugin/<id>` (requires `navItems` to reach it)             |
+| `navItems`        | Sidebar entries — `{ id, label, icon }[]`                                         |
+| `SettingsSection` | A section on the Settings page; persists via `usePluginConfig`                    |
+| `docsSection`     | A guide on the Documentation page (`DocsSection` from `@vorynth/types`)           |
+| `themes`          | `PluginTheme[]` — pickable in Settings → Appearance                               |
+| `StoryExports`    | An export panel in every Export dialog (v1.8.0 — see the `story-renderer` plugin) |
+| `StoryRenderer`   | A per-source body renderer for the article reader (v1.8.3)                        |
+
+### Story Renderer contributions (v1.8.3)
+
+A plugin can render the reader body of stories whose source has it assigned
+(`sources.storyRenderer = <pluginId>`). Export a `StoryRenderer` component that
+receives `{ body, rawBody, dir, detail }`:
+
+- `body` — the resolved display text (translation / cleaned original / stored content).
+- `rawBody` — the source's own HTML as collected (`articles.raw_content`), when one exists. Feed HTML is untrusted — sanitize it (DOMPurify with a conservative allowlist) before rendering (R-A06).
+- `dir` — the text direction ("ltr" | "rtl").
+- `detail` — the full `ArticleDetail` (`article`, `source` incl. `configuration` — e.g. `owner`/`repo` for GitHub sources).
+
+Declare the renderer in `plugin.json` so it shows up (with a friendly name) in
+the source form's picker, filtered by source type:
+
+```json
+{
+	"id": "my-renderer",
+	"name": "My Renderer",
+	"version": "1.0.0",
+	"contributions": ["renderer"],
+	"renderer": {
+		"name": "My Site Renderer",
+		"description": "Renders My Site's stories with its own markup.",
+		"sourceTypes": ["rss"]
+	}
+}
+```
+
+Renderers are display-only (R-A05) and never reach the engine — like every
+plugin bundle, they execute only in the webview against the host SDK.
 
 ## 2. Build the bundle
 

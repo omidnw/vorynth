@@ -686,6 +686,8 @@ export const he: TranslationCatalog = {
 			"זו תובנת ה-AI — הניתוח ומה לעשות בנוגע אליו. לסיפור המלא, פתחו את קורא המאמרים.",
 		openArticleReader: "פתיחת קורא מאמרים",
 		noContent: "לא נשמר טקסט גוף למאמר הזה.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "תקציר",
 		translated: "מתורגם",
 		showOriginalTitle: "הצגת הכותרת המקורית",
 		showTranslatedTitle: "הצגת הכותרת המתורגמת",
@@ -745,6 +747,13 @@ export const he: TranslationCatalog = {
 	export: {
 		exportTitle: "ייצוא",
 		closeAria: "סגירת דיאלוג הייצוא",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "הורדת טבלה",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "תמכו במחבר",
@@ -996,6 +1005,56 @@ export const he: TranslationCatalog = {
 			"סריקת האבטחה סימנה את הקוד של התוסף הזה. הפעלה מריצה את הקוד הזה בתוך Vorynth — המשיכו רק אם אתם סומכים על התוסף הזה.",
 		enableAnyway: "להפעיל בכל זאת",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "מרנדר סיפור",
+		rendererHint:
+			"כיצד הסיפורים שנאספו ממקור זה יוצגו בקורא. אוטומטי = בחירה לפי סוג המקור; תוספים יכולים להוסיף מרנדר משלהם.",
+		rendererAria: "מרנדר סיפור",
+		rendererAuto: "אוטומטי (לפי סוג המקור)",
+		rendererDocsLink: "איך עובד מרנדר הסיפור?",
+		rendererName: {
+			generic: "כללי",
+			"github-release": "שחרור GitHub",
+			arxiv: "מאמר arXiv",
+		},
+		extractionLabel: "חילוץ תוכן",
+		extractionHint:
+			"כיצד המנוע מרכיב את גוף הסיפור מהפיד. אוטומטי = העדפת הגוף המלא של הפיד ושליפת העמוד רק כשהגוף קצר.",
+		extractionAria: "חילוץ תוכן",
+		extractionMode: {
+			auto: "אוטומטי",
+			feed: "גוף הפיד בלבד",
+			page: "תמיד לשלוף את העמוד המקורי",
+			snippet: "רק תקציר",
+		},
+		status: {
+			discovered: "חדש",
+			fetch_test: "נבדק",
+			structure_analysis: "ממתין לאישור",
+			verified: "מאומת",
+			deprecated: "מיושן",
+		},
+		confirm: "אישור והפעלה",
+		confirmAria: "אישור ניתוח המבנה עבור {{name}}",
+		reactivate: "הפעלה מחדש",
+		reactivateAria: "הפעלה מחדש של {{name}}",
+		structureTitle:
+			"ניתוח פיד: נמצאו {{count}} מתוך {{total}} שדות — מרנדר סיפור מוצע להלן.",
+		structureField: {
+			title: "כותרת",
+			description: "תיאור",
+			contentEncoded: "גוף HTML מלא",
+			images: "תמונות",
+			author: "מחבר",
+			publishedAt: "תאריך",
+			categories: "קטגוריות",
+		},
+		structureBodyLength: "אורך גוף מייצג: {{length}} תווים.",
+		structureSuggestion: "מוצע",
+		structureApply: "החל הצעה",
+		structurePreview: "תצוגה מקדימה — איך יוצגו הסיפורים",
+	},
 	sources: {
 		back: "חזרה",
 		test: "בדיקה",
@@ -1216,6 +1275,11 @@ export const he: TranslationCatalog = {
 			"קובץ .html בודד עצמאי עם ערכת נושא עריכתית נקייה — עובד לא מקוון, נפתח בכל מקום.",
 		png: "צילום מסך (PNG)",
 		pngHint: "הסיפור המעוצב מתוצג כתמונת PNG מוכנה לשיתוף.",
+		excel: "Excel (.xlsx)",
+		excelHint: "קובץ .xlsx אמיתי — טבלאות הסיפור, גיליון לכל טבלה.",
+		word: "Word (.docx)",
+		wordHint: "מסמך .docx אמיתי עם טבלאות הסיפור.",
+		noTables: "אין טבלאות בסיפור זה.",
 		busy: "מתכונן…",
 		close: "סגירה",
 		exportFailed: "הייצוא נכשל — נסו שוב.",

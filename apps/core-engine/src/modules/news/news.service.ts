@@ -1,15 +1,18 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { desc, eq, gte, inArray } from "drizzle-orm";
 import { DatabaseService } from "../../db/database.service.js";
-import { articles, sources } from "../../db/schema.js";
+import { aiInsights, articles, sources } from "../../db/schema.js";
 import type {
 	ArticleDetail,
 	BriefEntry,
 	BriefPeriod,
 	ImportanceTier,
+	Insight,
 	SourceCategory,
 } from "@vorynth/types";
 import { tierFor } from "../intelligence/nodes/tier.js";
+import { toInsightDto } from "../intelligence/insight-dto.js";
+import { sourceToDto } from "../sources/sources.service.js";
 import {
 	cleanCollectedText,
 	hasHeadChrome,
@@ -182,7 +185,26 @@ export class NewsService {
 			article: toArticleDto(row.article, row.source.language ?? null),
 			sourceName: row.source.name,
 			sourceCategory: row.source.category as SourceCategory,
+			// v1.8.3 — the full source row: Story Renderers need it to read
+			// source-specific config (e.g. the GitHub repo behind a release feed).
+			source: sourceToDto(row.source),
 		};
+	}
+
+	/**
+	 * v1.8.3 — read-only insight lookup for one article. Returns the stored AI
+	 * insight when the article has been analyzed, or `null` — NEVER generates
+	 * (that's `POST /articles/:id/insight` in the intelligence layer). Powers
+	 * the dev sources-sample page and any "view insight" link from a reader.
+	 */
+	async getInsightForArticle(articleId: string): Promise<Insight | null> {
+		const row = await this.db.db
+			.select()
+			.from(aiInsights)
+			.where(eq(aiInsights.articleId, articleId))
+			.limit(1)
+			.get();
+		return row ? toInsightDto(row) : null;
 	}
 
 	/**
@@ -306,6 +328,7 @@ function toArticleDto(
 		title: string;
 		originalTitle: string | null;
 		content: string;
+		rawContent: string | null;
 		translatedContent: string | null;
 		url: string;
 		author: string | null;
@@ -323,6 +346,9 @@ function toArticleDto(
 		title: row.title,
 		originalTitle: row.originalTitle,
 		content: row.content,
+		// v1.8.3 — the source's own HTML body (content:encoded etc.), for Story
+		// Renderers to render real markup. Never the translation (that's text).
+		rawContent: row.rawContent ?? null,
 		translatedContent: row.translatedContent,
 		language: sourceLanguage ?? null,
 		url: row.url,

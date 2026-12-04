@@ -4,6 +4,7 @@ import {
 	usePluginContributions,
 	pluginDocsSections,
 	pluginStoryExports,
+	pluginStoryRenderers,
 	allPluginNavItems,
 	type ResolvedNavItem,
 } from "@/plugins/plugin-contributions.js";
@@ -85,4 +86,15 @@ export function usePluginDocsSections(): DocsSection[] {
 export function usePluginStoryExports() {
 	usePluginContributions();
 	return pluginStoryExports();
+}
+
+/**
+ * Per-source Story Renderers contributed by enabled runtime UI plugins
+ * (v1.8.3) — keyed by plugin id so `sources.storyRenderer = <pluginId>` can
+ * resolve to the component. Subscribes to the contribution store so renderers
+ * appear as plugins finish loading.
+ */
+export function usePluginStoryRenderers() {
+	usePluginContributions();
+	return pluginStoryRenderers();
 }

@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Vorynth — Today's Intelligence Brief (archived dark design)</title>
+<!--
+  ARCHIVED — previous dark "Obsidian Intelligence" design, kept per request.
+  Superseded by marketing/todays-brief-infographic/ (warm light sketchbook).
+  Final state of this iteration: human-framed text, real screenshot, real logo.
+  Open in a browser to preview; not part of the active render pipeline.
+-->
+<style>
+	:root {
+		--bg: #0e1513;
+		--surface: #161d1b;
+		--surface-2: #1a211f;
+		--surface-3: #242b29;
+		--surface-4: #2f3634;
+		--line: #2f3634;
+		--line-2: #424846;
+		--text: #dde4e0;
+		--muted: #c2c8c5;
+		--dim: #8c9290;
+		--mint: #b5cbc5;
+		--mint-deep: #4e635e;
+		--mint-green: #a9c0ba;
+		--gold: #e6c183;
+		--font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+		--mono: ui-monospace, "SF Mono", Menlo, monospace;
+	}
+
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+
+	[data-anim] {
+		animation-duration: 10s;
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		will-change: transform, opacity;
+	}
+
+	.stage {
+		position: fixed; inset: 0;
+		width: 1920px; height: 1080px;
+		background: var(--bg);
+		font-family: var(--font);
+		animation-name: kf-stage;
+	}
+
+	.grid {
+		position: absolute; inset: 0;
+		background-image:
+			linear-gradient(to right, rgba(181,203,197,0.045) 1px, transparent 1px),
+			linear-gradient(to bottom, rgba(181,203,197,0.045) 1px, transparent 1px);
+		background-size: 64px 64px;
+		-webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+		mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+	}
+
+	.glow { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+	.glow-mint {
+		width: 1100px; height: 1100px; left: -260px; top: -320px;
+		background: radial-gradient(circle, rgba(181,203,197,0.16) 0%, rgba(181,203,197,0) 65%);
+		animation-name: kf-glow-mint;
+	}
+	.glow-gold {
+		width: 1000px; height: 1000px; right: -280px; bottom: -340px;
+		background: radial-gradient(circle, rgba(230,193,131,0.12) 0%, rgba(230,193,131,0) 62%);
+		animation-name: kf-glow-gold;
+	}
+
+	.wordmark-mini {
+		position: absolute; top: 54px; right: 84px;
+		font-family: var(--mono);
+		font-size: 15px; font-weight: 600;
+		letter-spacing: 0.42em; color: var(--muted);
+		animation-name: kf-wordmark-mini;
+	}
+	.wordmark-mini .dot { display: inline-block; width: 7px; height: 7px; border-radius: 999px; background: var(--gold); margin-left: 4px; }
+
+	.kicker {
+		position: absolute; left: 90px;
+		font-family: var(--mono);
+		font-size: 13px; font-weight: 500;
+		letter-spacing: 0.34em; color: var(--dim);
+		text-transform: uppercase;
+	}
+	.kicker .sq { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--gold); margin-right: 14px; vertical-align: 1px; }
+	.k1 { top: 128px; animation-name: kf-kicker-1; }
+	.k2 { top: 128px; animation-name: kf-kicker-2; }
+	.k3 { top: 128px; animation-name: kf-kicker-3; }
+
+	.h1 {
+		position: absolute; left: 90px; top: 168px;
+		font-size: 56px; font-weight: 650;
+		letter-spacing: -0.015em; line-height: 1.12;
+		color: var(--text);
+		animation-name: kf-h1-1;
+	}
+	.h1 em { font-style: normal; color: var(--mint-green); }
+	.h2 { animation-name: kf-h1-2; }
+	.h3 { animation-name: kf-h1-3; }
+
+	.sub {
+		position: absolute; left: 92px; top: 292px;
+		font-size: 21px; font-weight: 400; line-height: 1.5;
+		color: var(--dim); max-width: 980px;
+	}
+	.sub1 { animation-name: kf-sub-1; }
+	.sub2 { animation-name: kf-sub-2; }
+	.sub3 { animation-name: kf-sub-3; }
+
+	/* ---------- Act 1 — overload ---------- */
+
+	.chip-wrap { position: absolute; transform: translate(-50%, -50%); }
+	.chip {
+		display: inline-flex; align-items: center; gap: 10px;
+		padding: 12px 20px;
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		background: rgba(26,33,31,0.88);
+		color: var(--muted);
+		font-size: 14.5px; font-weight: 550;
+		white-space: nowrap;
+		box-shadow: 0 6px 22px rgba(0,0,0,0.28);
+	}
+	.chip svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+	.chip.hot { border-color: rgba(230,193,131,0.5); color: var(--gold); box-shadow: 0 0 34px rgba(230,193,131,0.16), 0 6px 22px rgba(0,0,0,0.28); }
+
+	.c1  { left: 300px; top: 430px; }  .c1 .chip  { animation-name: kf-chip-1; }
+	.c2  { left: 640px; top: 390px; }  .c2 .chip  { animation-name: kf-chip-2; }
+	.c3  { left: 960px; top: 450px; }  .c3 .chip  { animation-name: kf-chip-3; }
+	.c4  { left: 440px; top: 590px; }  .c4 .chip  { animation-name: kf-chip-4; }
+	.c5  { left: 780px; top: 640px; }  .c5 .chip  { animation-name: kf-chip-5; }
+	.c6  { left: 1120px; top: 580px; } .c6 .chip  { animation-name: kf-chip-6; }
+	.c7  { left: 560px; top: 770px; }  .c7 .chip  { animation-name: kf-chip-7; }
+	.c8  { left: 380px; top: 840px; }  .c8 .chip  { animation-name: kf-chip-8; }
+	.c9  { left: 1260px; top: 420px; } .c9 .chip  { animation-name: kf-chip-1; }
+	.c10 { left: 1420px; top: 570px; } .c10 .chip { animation-name: kf-chip-3; }
+	.c11 { left: 1540px; top: 760px; } .c11 .chip { animation-name: kf-chip-5; }
+	.c12 { left: 1660px; top: 470px; } .c12 .chip { animation-name: kf-chip-2; }
+	.c13 { left: 960px; top: 840px; }  .c13 .chip { animation-name: kf-chip-9; }
+
+	.stream {
+		position: absolute; height: 8px; border-radius: 999px;
+		background: rgba(181,203,197,0.10);
+		box-shadow: 0 0 14px rgba(181,203,197,0.05);
+	}
+	.s1  { left: 1320px; top: 400px; width: 210px; animation-name: kf-stream-a; }
+	.s2  { left: 1480px; top: 520px; width: 150px; animation-name: kf-stream-b; }
+	.s3  { left: 1660px; top: 360px; width: 240px; animation-name: kf-stream-c; }
+	.s4  { left: 1780px; top: 620px; width: 120px; animation-name: kf-stream-a; }
+	.s5  { left: 1360px; top: 700px; width: 190px; animation-name: kf-stream-b; }
+	.s6  { left: 1560px; top: 820px; width: 260px; animation-name: kf-stream-c; }
+	.s7  { left: 1800px; top: 480px; width: 100px; animation-name: kf-stream-b; }
+	.s8  { left: 1430px; top: 880px; width: 170px; animation-name: kf-stream-a; }
+	.s9  { left: 210px; top: 900px; width: 140px; animation-name: kf-stream-c; }
+	.s10 { left: 430px; top: 952px; width: 180px; animation-name: kf-stream-b; }
+
+	.glyph-wrap { position: absolute; transform: translate(-50%, -50%); }
+	.glyph { position: absolute; inset: 0; }
+	.glyph svg { width: 100%; height: 100%; stroke: currentColor; stroke-width: 1.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.g1 { left: 1400px; top: 430px; width: 160px; height: 160px; color: var(--mint); }     .g1 .glyph { animation-name: kf-glyph-1; }
+	.g2 { left: 1700px; top: 660px; width: 140px; height: 140px; color: var(--gold); }     .g2 .glyph { animation-name: kf-glyph-2; }
+	.g3 { left: 1300px; top: 800px; width: 130px; height: 130px; color: var(--mint-deep); } .g3 .glyph { animation-name: kf-glyph-3; }
+	.g4 { left: 1780px; top: 400px; width: 120px; height: 120px; color: var(--mint); }     .g4 .glyph { animation-name: kf-glyph-4; }
+
+	.fdot { position: absolute; width: 10px; height: 10px; border-radius: 999px; background: var(--mint); box-shadow: 0 0 14px 3px rgba(181,203,197,0.5); transform: translate(-50%, -50%); }
+	.fdot .fdot-in { position: absolute; inset: 0; border-radius: 999px; animation-duration: 10s; animation-fill-mode: both; animation-timing-function: linear; }
+	.fi1 { left: 760px; top: 480px; } .fi1 .fdot-in { animation-name: kf-inflow-1; }
+	.fi2 { left: 520px; top: 700px; } .fi2 .fdot-in { animation-name: kf-inflow-2; }
+	.fi3 { left: 930px; top: 640px; } .fi3 .fdot-in { animation-name: kf-inflow-3; }
+	.fi4 { left: 420px; top: 520px; } .fi4 .fdot-in { animation-name: kf-inflow-4; }
+	.fi5 { left: 1400px; top: 500px; } .fi5 .fdot-in { animation-name: kf-inflow-5; }
+	.fi6 { left: 1650px; top: 700px; } .fi6 .fdot-in { animation-name: kf-inflow-6; }
+
+	/* ---------- Act 2 — pipeline ---------- */
+
+	.pipe { position: absolute; left: 214px; top: 559px; width: 1512px; height: 3px; border-radius: 999px; background: var(--surface-3); animation-name: kf-pipe-line; }
+	.pipe-fill {
+		position: absolute; left: 214px; top: 557px; width: 1512px; height: 7px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, var(--mint-deep), var(--mint) 55%, var(--gold));
+		box-shadow: 0 0 22px rgba(181,203,197,0.65), 0 0 46px rgba(230,193,131,0.25);
+		transform-origin: left center;
+		animation-name: kf-pipe-fill;
+	}
+
+	.node { position: absolute; top: 514px; }
+	.node-in {
+		position: relative; width: 236px;
+		display: flex; flex-direction: column; align-items: center; gap: 16px;
+		transform: translate(-50%, 0);
+		color: var(--dim);
+	}
+	.node-in .orb {
+		width: 92px; height: 92px; border-radius: 28px;
+		display: flex; align-items: center; justify-content: center;
+		background: color-mix(in srgb, currentColor 12%, var(--surface-2));
+		border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent);
+		box-shadow: 0 0 30px color-mix(in srgb, currentColor 25%, transparent);
+		transition: none;
+	}
+	.node-in .orb svg { width: 34px; height: 34px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.node-in .nl { font-size: 19px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+	.node-in .ns { font-size: 12.5px; color: var(--dim); font-family: var(--mono); letter-spacing: 0.04em; }
+	.n1 { left: 170px; }   .n1 .node-in { animation-name: kf-node-1; }
+	.n2 { left: 565px; }   .n2 .node-in { animation-name: kf-node-2; }
+	.n3 { left: 960px; }   .n3 .node-in { animation-name: kf-node-3; }
+	.n4 { left: 1355px; }  .n4 .node-in { animation-name: kf-node-4; }
+	.n5 { left: 1750px; }  .n5 .node-in { animation-name: kf-node-5; }
+
+	.flow { position: absolute; width: 9px; height: 9px; border-radius: 999px; background: var(--mint); box-shadow: 0 0 14px 3px rgba(181,203,197,0.55); transform: translate(-50%, -50%); }
+	.flow .flow-in { position: absolute; inset: 0; border-radius: 999px; animation-duration: 10s; animation-fill-mode: both; animation-timing-function: linear; }
+	.f1 { left: 214px; top: 556px; } .f1 .flow-in { animation-name: kf-flow-1; }
+	.f2 { left: 609px; top: 556px; } .f2 .flow-in { animation-name: kf-flow-2; }
+	.f3 { left: 1004px; top: 556px; } .f3 .flow-in { animation-name: kf-flow-3; }
+	.f4 { left: 1399px; top: 556px; } .f4 .flow-in { animation-name: kf-flow-4; }
+	.f5 { left: 1794px; top: 556px; } .f5 .flow-in { animation-name: kf-flow-5; }
+
+	/* ---------- Act 3 — real screenshot ---------- */
+
+	.brief-shot {
+		position: absolute; left: 50%; top: 300px;
+		width: 972px; margin-left: -486px;
+		border-radius: 20px;
+		border: 1px solid var(--line);
+		box-shadow: 0 46px 130px rgba(0,0,0,0.55), 0 0 90px rgba(181,203,197,0.06);
+		overflow: hidden;
+		animation-name: kf-card;
+	}
+	.brief-shot img { display: block; width: 100%; height: auto; }
+
+	.caption {
+		position: absolute; left: 0; top: 1024px; width: 100%;
+		text-align: center;
+		font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.16em;
+		color: var(--dim); text-transform: uppercase;
+		animation-name: kf-caption;
+	}
+
+	/* ---------- brand sting ---------- */
+
+	.sting {
+		position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+		display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+		animation-name: kf-sting;
+	}
+	.sting .slogo {
+		width: 150px; height: 150px;
+		filter: drop-shadow(0 0 34px rgba(139,102,238,0.45));
+	}
+	.sting .sword {
+		font-size: 88px; font-weight: 700; letter-spacing: 0.12em; color: var(--text);
+		display: flex; align-items: center;
+	}
+	.sting .sword .dot { width: 14px; height: 14px; border-radius: 999px; background: var(--gold); margin-left: 18px; box-shadow: 0 0 30px rgba(230,193,131,0.6); }
+	.sting .stag { font-size: 23px; font-weight: 400; color: var(--dim); letter-spacing: 0.02em; }
+
+	/* ============ KEYFRAMES — one global 10s timeline ============ */
+
+	@keyframes kf-stage {
+		0%   { opacity: 0; }
+		3.5% { opacity: 1; }
+		96%  { opacity: 1; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-glow-mint {
+		0%   { opacity: 0; transform: scale(0.9); }
+		4%   { opacity: 1; transform: scale(1); }
+		32%  { transform: scale(1.14); }
+		58%  { transform: scale(0.94); }
+		96%  { opacity: 1; transform: scale(1); }
+		99%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-glow-gold {
+		0%   { opacity: 0; transform: scale(0.9); }
+		6%   { opacity: 1; transform: scale(1); }
+		38%  { transform: scale(1.12); }
+		70%  { transform: scale(0.96); }
+		96%  { opacity: 1; transform: scale(1); }
+		99%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-wordmark-mini {
+		0%   { opacity: 0; }
+		5%   { opacity: 0.92; }
+		92%  { opacity: 0.92; }
+		96%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-kicker-1 {
+		0%   { opacity: 0; transform: translateY(10px); }
+		5%   { opacity: 1; transform: translateY(0); }
+		27%  { opacity: 1; }
+		31%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-kicker-2 {
+		0% { opacity: 0; }
+		31% { opacity: 0; transform: translateY(10px); }
+		34% { opacity: 1; transform: translateY(0); }
+		63% { opacity: 1; }
+		67% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-kicker-3 {
+		0% { opacity: 0; }
+		66% { opacity: 0; transform: translateY(10px); }
+		69% { opacity: 1; transform: translateY(0); }
+		91% { opacity: 1; }
+		95% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-h1-1 {
+		0%   { opacity: 0; transform: translateY(16px); }
+		6%   { opacity: 1; transform: translateY(0); }
+		28%  { opacity: 1; }
+		32%  { opacity: 0; transform: translateY(-14px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-h1-2 {
+		0% { opacity: 0; }
+		32% { opacity: 0; transform: translateY(16px); }
+		36% { opacity: 1; transform: translateY(0); }
+		64% { opacity: 1; }
+		68% { opacity: 0; transform: translateY(-14px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-h1-3 {
+		0% { opacity: 0; }
+		67% { opacity: 0; transform: translateY(16px); }
+		71% { opacity: 1; transform: translateY(0); }
+		91% { opacity: 1; }
+		95% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sub-1 {
+		0%   { opacity: 0; transform: translateY(10px); }
+		7%   { opacity: 1; transform: translateY(0); }
+		29%  { opacity: 1; }
+		33%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-sub-2 {
+		0% { opacity: 0; }
+		36% { opacity: 0; transform: translateY(10px); }
+		40% { opacity: 1; transform: translateY(0); }
+		63% { opacity: 1; }
+		67% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-sub-3 {
+		0% { opacity: 0; }
+		72% { opacity: 0; transform: translateY(10px); }
+		76% { opacity: 1; transform: translateY(0); }
+		90% { opacity: 1; }
+		94% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	/* chips */
+	@keyframes kf-chip-1 {
+		0%   { opacity: 0; transform: translate(0, 26px) scale(0.9); }
+		4%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		12%  { opacity: 1; transform: translate(-22px, 12px) rotate(-5deg); }
+		19%  { opacity: 1; transform: translate(18px, -16px) rotate(4deg); }
+		26%  { opacity: 1; transform: translate(-12px, 8px) rotate(-2deg); }
+		29%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		32.5%{ opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-2 {
+		0%   { opacity: 0; transform: translate(0, 20px) scale(0.9); }
+		6%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		14%  { opacity: 1; transform: translate(20px, -10px) rotate(3deg); }
+		21%  { opacity: 1; transform: translate(-16px, 14px) rotate(-4deg); }
+		27%  { opacity: 1; transform: translate(10px, 6px) rotate(2deg); }
+		30%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33%  { opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-3 {
+		0%   { opacity: 0; transform: translate(0, 18px) scale(0.9); }
+		5%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		13%  { opacity: 1; transform: translate(-14px, -18px) rotate(-3deg); }
+		20%  { opacity: 1; transform: translate(16px, 10px) rotate(4deg); }
+		26%  { opacity: 1; transform: translate(-8px, -6px) rotate(-2deg); }
+		29%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		32%  { opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-4 {
+		0%   { opacity: 0; transform: translate(0, 22px) scale(0.9); }
+		5%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		13%  { opacity: 1; transform: translate(-18px, 14px) rotate(4deg); }
+		20%  { opacity: 1; transform: translate(14px, -12px) rotate(-3deg); }
+		27%  { opacity: 1; transform: translate(-6px, 8px) rotate(2deg); }
+		30%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33%  { opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-5 {
+		0%   { opacity: 0; transform: translate(0, 24px) scale(0.9); }
+		7%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		15%  { opacity: 1; transform: translate(16px, 12px) rotate(-4deg); }
+		22%  { opacity: 1; transform: translate(-18px, -8px) rotate(3deg); }
+		28%  { opacity: 1; transform: translate(8px, -10px) rotate(-2deg); }
+		31%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33.5%{ opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-6 {
+		0%   { opacity: 0; transform: translate(0, 16px) scale(0.9); }
+		6%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		14%  { opacity: 1; transform: translate(-12px, 16px) rotate(3deg); }
+		21%  { opacity: 1; transform: translate(18px, -14px) rotate(-4deg); }
+		27%  { opacity: 1; transform: translate(-10px, 4px) rotate(2deg); }
+		30%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		32.5%{ opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-7 {
+		0%   { opacity: 0; transform: translate(0, 20px) scale(0.9); }
+		8%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		16%  { opacity: 1; transform: translate(20px, 8px) rotate(4deg); }
+		23%  { opacity: 1; transform: translate(-14px, 12px) rotate(-3deg); }
+		29%  { opacity: 1; transform: translate(6px, -8px) rotate(2deg); }
+		31.5%{ opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33.5%{ opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-8 {
+		0%   { opacity: 0; transform: translate(0, 18px) scale(0.9); }
+		7%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		15%  { opacity: 1; transform: translate(-16px, -10px) rotate(-3deg); }
+		22%  { opacity: 1; transform: translate(12px, 14px) rotate(4deg); }
+		28%  { opacity: 1; transform: translate(-8px, -6px) rotate(-2deg); }
+		31%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33%  { opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-chip-9 {
+		0%   { opacity: 0; transform: translate(0, 22px) scale(0.9); }
+		9%   { opacity: 1; transform: translate(0, 0) scale(1); }
+		17%  { opacity: 1; transform: translate(14px, -12px) rotate(3deg); }
+		24%  { opacity: 1; transform: translate(-16px, 6px) rotate(-4deg); }
+		30%  { opacity: 1; transform: translate(8px, 10px) rotate(2deg); }
+		32%  { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+		33.5%{ opacity: 0; transform: translate(0, 0) scale(0.5); }
+		100% { opacity: 0; }
+	}
+
+	/* streams */
+	@keyframes kf-stream-a {
+		0%   { opacity: 0; transform: translateY(16px); }
+		1.2% { opacity: 0.9; transform: translateY(0); }
+		15%  { opacity: 0.45; transform: translateY(-24px); }
+		27%  { opacity: 0.9; transform: translateY(-46px); }
+		29%  { opacity: 0; transform: translateY(-52px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-stream-b {
+		0%   { opacity: 0; transform: translateY(10px); }
+		1.6% { opacity: 0.8; transform: translateY(0); }
+		14%  { opacity: 0.4; transform: translateY(-18px); }
+		27.5%{ opacity: 0.8; transform: translateY(-38px); }
+		29.5%{ opacity: 0; transform: translateY(-44px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-stream-c {
+		0%   { opacity: 0; transform: translateY(22px); }
+		2%   { opacity: 0.85; transform: translateY(0); }
+		16%  { opacity: 0.5; transform: translateY(-30px); }
+		27%  { opacity: 0.85; transform: translateY(-56px); }
+		29%  { opacity: 0; transform: translateY(-62px); }
+		100% { opacity: 0; }
+	}
+
+	/* glyphs */
+	@keyframes kf-glyph-1 {
+		0%   { opacity: 0; transform: translate(0, 20px) rotate(0deg); }
+		2.5% { opacity: 0.16; transform: translate(0, 0) rotate(0deg); }
+		15%  { opacity: 0.18; transform: translate(-16px, 14px) rotate(-9deg); }
+		26%  { opacity: 0.13; transform: translate(12px, -12px) rotate(7deg); }
+		29%  { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-glyph-2 {
+		0%   { opacity: 0; transform: translate(0, 16px) rotate(0deg); }
+		3%   { opacity: 0.14; transform: translate(0, 0) rotate(0deg); }
+		16%  { opacity: 0.16; transform: translate(14px, -12px) rotate(8deg); }
+		26.5%{ opacity: 0.11; transform: translate(-10px, 10px) rotate(-6deg); }
+		29%  { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-glyph-3 {
+		0%   { opacity: 0; transform: translate(0, 18px) rotate(0deg); }
+		2.8% { opacity: 0.15; transform: translate(0, 0) rotate(0deg); }
+		15.5%{ opacity: 0.17; transform: translate(-12px, -14px) rotate(-7deg); }
+		27%  { opacity: 0.12; transform: translate(14px, 8px) rotate(5deg); }
+		29.5%{ opacity: 0; transform: translate(0, 0) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-glyph-4 {
+		0%   { opacity: 0; transform: translate(0, 14px) rotate(0deg); }
+		2.2% { opacity: 0.13; transform: translate(0, 0) rotate(0deg); }
+		14%  { opacity: 0.15; transform: translate(10px, 12px) rotate(6deg); }
+		26%  { opacity: 0.1; transform: translate(-12px, -8px) rotate(-5deg); }
+		29%  { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+		100% { opacity: 0; }
+	}
+
+	/* inflow */
+	@keyframes kf-inflow-1 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		29.5%{ opacity: 0; transform: translate(0, 0); }
+		30%  { opacity: 0.9; }
+		37%  { opacity: 0; transform: translate(-590px, 80px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-inflow-2 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		30.5%{ opacity: 0; transform: translate(0, 0); }
+		31%  { opacity: 0.9; }
+		38%  { opacity: 0; transform: translate(-350px, -140px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-inflow-3 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		31.5%{ opacity: 0; transform: translate(0, 0); }
+		32%  { opacity: 0.9; }
+		39%  { opacity: 0; transform: translate(-760px, -80px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-inflow-4 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		32.5%{ opacity: 0; transform: translate(0, 0); }
+		33%  { opacity: 0.9; }
+		40%  { opacity: 0; transform: translate(-250px, 40px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-inflow-5 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		30.5%{ opacity: 0; transform: translate(0, 0); }
+		31%  { opacity: 0.85; }
+		38.5%{ opacity: 0; transform: translate(-1230px, 60px); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-inflow-6 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		31.5%{ opacity: 0; transform: translate(0, 0); }
+		32%  { opacity: 0.85; }
+		40.5%{ opacity: 0; transform: translate(-1480px, -140px); }
+		100% { opacity: 0; }
+	}
+
+	/* pipeline */
+	@keyframes kf-pipe-line {
+		0%   { opacity: 0; }
+		31%  { opacity: 0; }
+		34%  { opacity: 1; }
+		63%  { opacity: 1; }
+		67%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-pipe-fill {
+		0%   { opacity: 0; transform: scaleX(0); }
+		33.5%{ opacity: 0; transform: scaleX(0); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		58%  { opacity: 1; transform: scaleX(1); }
+		63%  { opacity: 1; transform: scaleX(1); }
+		67%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-node-1 {
+		0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+		32%  { opacity: 0; transform: translate(-50%, 0) scale(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		36%  { opacity: 1; transform: translate(-50%, 0) scale(1); color: var(--dim); }
+		40%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		40%  { animation-timing-function: linear; }
+		63%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		67%  { opacity: 0; transform: translate(-50%, 0) scale(0.94); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-node-2 {
+		0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+		34%  { opacity: 0; transform: translate(-50%, 0) scale(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		38%  { opacity: 1; transform: translate(-50%, 0) scale(1); color: var(--dim); }
+		45%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		45%  { animation-timing-function: linear; }
+		63%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		67%  { opacity: 0; transform: translate(-50%, 0) scale(0.94); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-node-3 {
+		0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+		36%  { opacity: 0; transform: translate(-50%, 0) scale(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		40%  { opacity: 1; transform: translate(-50%, 0) scale(1); color: var(--dim); }
+		50%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		50%  { animation-timing-function: linear; }
+		63%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		67%  { opacity: 0; transform: translate(-50%, 0) scale(0.94); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-node-4 {
+		0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+		38%  { opacity: 0; transform: translate(-50%, 0) scale(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		42%  { opacity: 1; transform: translate(-50%, 0) scale(1); color: var(--dim); }
+		55%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		55%  { animation-timing-function: linear; }
+		63%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		67%  { opacity: 0; transform: translate(-50%, 0) scale(0.94); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-node-5 {
+		0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+		40%  { opacity: 0; transform: translate(-50%, 0) scale(0.6); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		44%  { opacity: 1; transform: translate(-50%, 0) scale(1); color: var(--dim); }
+		60%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		60%  { animation-timing-function: linear; }
+		63%  { opacity: 1; transform: translate(-50%, 0) scale(1.07); color: var(--mint); }
+		67%  { opacity: 0; transform: translate(-50%, 0) scale(0.94); }
+		100% { opacity: 0; }
+	}
+
+	/* flow dots */
+	@keyframes kf-flow-1 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		33.5%{ opacity: 0; }
+		34%  { opacity: 1; }
+		38.5%{ opacity: 1; transform: translate(395px, 0); }
+		39.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-flow-2 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		38.5%{ opacity: 0; }
+		39%  { opacity: 1; }
+		43.5%{ opacity: 1; transform: translate(395px, 0); }
+		44.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-flow-3 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		43.5%{ opacity: 0; }
+		44%  { opacity: 1; }
+		48.5%{ opacity: 1; transform: translate(395px, 0); }
+		49.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-flow-4 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		48.5%{ opacity: 0; }
+		49%  { opacity: 1; }
+		53.5%{ opacity: 1; transform: translate(395px, 0); }
+		54.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-flow-5 {
+		0%   { opacity: 0; transform: translate(0, 0); }
+		53.5%{ opacity: 0; }
+		54%  { opacity: 1; }
+		58.5%{ opacity: 1; transform: translate(395px, 0); }
+		59.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	/* act 3 */
+	@keyframes kf-card {
+		0%   { opacity: 0; transform: translateY(46px) scale(0.985); }
+		67%  { opacity: 0; transform: translateY(46px) scale(0.985); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+		72%  { opacity: 1; transform: translateY(0) scale(1); }
+		90%  { opacity: 1; transform: translateY(0) scale(1); }
+		93%  { opacity: 0; transform: translateY(-22px) scale(0.99); }
+		100% { opacity: 0; }
+	}
+	@keyframes kf-caption {
+		0%   { opacity: 0; }
+		80%  { opacity: 0; }
+		83%  { opacity: 1; }
+		90%  { opacity: 1; }
+		93%  { opacity: 0; }
+		100% { opacity: 0; }
+	}
+
+	@keyframes kf-sting {
+		0%   { opacity: 0; }
+		89%  { opacity: 0; transform: translateY(18px); }
+		92%  { opacity: 1; transform: translateY(0); }
+		96.5%{ opacity: 1; }
+		98.5%{ opacity: 0; }
+		100% { opacity: 0; }
+	}
+</style>
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-mint" data-anim></div>
+		<div class="glow glow-gold" data-anim></div>
+
+		<div class="wordmark-mini" data-anim>VORYNTH<span class="dot"></span></div>
+
+		<!-- Act 1 -->
+		<div class="kicker k1" data-anim><span class="sq"></span>01 &middot; The Problem</div>
+		<div class="h1" data-anim>Information is easy to find.<br /><em>Understanding is not.</em></div>
+		<div class="sub sub1" data-anim>Articles, papers, updates, and alerts &mdash; arriving from everywhere you look, all at once.</div>
+
+		<div class="stream s1" data-anim></div>
+		<div class="stream s2" data-anim></div>
+		<div class="stream s3" data-anim></div>
+		<div class="stream s4" data-anim></div>
+		<div class="stream s5" data-anim></div>
+		<div class="stream s6" data-anim></div>
+		<div class="stream s7" data-anim></div>
+		<div class="stream s8" data-anim></div>
+		<div class="stream s9" data-anim></div>
+		<div class="stream s10" data-anim></div>
+
+		<div class="glyph-wrap g1"><div class="glyph" data-anim><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></div></div>
+		<div class="glyph-wrap g2"><div class="glyph" data-anim><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></div></div>
+		<div class="glyph-wrap g3"><div class="glyph" data-anim><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div></div>
+		<div class="glyph-wrap g4"><div class="glyph" data-anim><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div></div>
+
+		<div class="chip-wrap c1"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>NEWS ARTICLES</div></div>
+		<div class="chip-wrap c2"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>RELEASES &amp; UPDATES</div></div>
+		<div class="chip-wrap c3"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>RESEARCH PAPERS</div></div>
+		<div class="chip-wrap c4"><div class="chip hot" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>SECURITY ALERTS</div></div>
+		<div class="chip-wrap c5"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>BLOGS &amp; ESSAYS</div></div>
+		<div class="chip-wrap c6"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>CHANGELOGS</div></div>
+		<div class="chip-wrap c7"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>SOFTWARE UPDATES</div></div>
+		<div class="chip-wrap c8"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>ADVISORIES</div></div>
+		<div class="chip-wrap c9"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="m22 6-10 7L2 6"/></svg>NEWSLETTERS</div></div>
+		<div class="chip-wrap c10"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>PREPRINTS</div></div>
+		<div class="chip-wrap c11"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>PRODUCT UPDATES</div></div>
+		<div class="chip-wrap c12"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z"/><path d="M19 4l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8-1.8-.7 1.8-.7z"/></svg>TRENDS &amp; IDEAS</div></div>
+		<div class="chip-wrap c13"><div class="chip" data-anim>
+			<svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>DOCUMENTS &amp; SPECS</div></div>
+
+		<div class="fdot fi1"><div class="fdot-in" data-anim></div></div>
+		<div class="fdot fi2"><div class="fdot-in" data-anim></div></div>
+		<div class="fdot fi3"><div class="fdot-in" data-anim></div></div>
+		<div class="fdot fi4"><div class="fdot-in" data-anim></div></div>
+		<div class="fdot fi5"><div class="fdot-in" data-anim></div></div>
+		<div class="fdot fi6"><div class="fdot-in" data-anim></div></div>
+
+		<!-- Act 2 -->
+		<div class="kicker k2" data-anim><span class="sq"></span>02 &middot; The Engine</div>
+		<div class="h1 h2" data-anim>Noise in.<br /><em>Signal out.</em></div>
+		<div class="sub sub2" data-anim>Everything runs locally &mdash; your data never leaves your machine.</div>
+
+		<div class="pipe" data-anim></div>
+		<div class="pipe-fill" data-anim></div>
+
+		<div class="node n1"><div class="node-in" data-anim>
+			<div class="orb"><svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></div>
+			<div class="nl">Sources</div><div class="ns">your feeds &middot; one place</div>
+		</div></div>
+		<div class="node n2"><div class="node-in" data-anim>
+			<div class="orb"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 5v6c0 1.7-4 3-9 3s-9-1.3-9-3V5"/><path d="M3 11v6c0 1.7 4 3 9 3s9-1.3 9-3v-6"/></svg></div>
+			<div class="nl">Collector</div><div class="ns">fetch &amp; parse</div>
+		</div></div>
+		<div class="node n3"><div class="node-in" data-anim>
+			<div class="orb"><svg viewBox="0 0 24 24"><path d="M15 12H3"/><path d="M17 18H3"/><path d="M21 6H3"/></svg></div>
+			<div class="nl">Normalizer</div><div class="ns">clean full text</div>
+		</div></div>
+		<div class="node n4"><div class="node-in" data-anim>
+			<div class="orb"><svg viewBox="0 0 24 24"><path d="M12 4l2.2 5.8L20 12l-5.8 2.2L12 20l-2.2-5.8L4 12l5.8-2.2z"/><path d="M19 4l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8-1.8-.7 1.8-.7z"/></svg></div>
+			<div class="nl">AI Context</div><div class="ns">why &middot; impact &middot; action</div>
+		</div></div>
+		<div class="node n5"><div class="node-in" data-anim>
+			<div class="orb"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+			<div class="nl">Ranked Brief</div><div class="ns">read in minutes</div>
+		</div></div>
+
+		<div class="flow f1"><div class="flow-in" data-anim></div></div>
+		<div class="flow f2"><div class="flow-in" data-anim></div></div>
+		<div class="flow f3"><div class="flow-in" data-anim></div></div>
+		<div class="flow f4"><div class="flow-in" data-anim></div></div>
+		<div class="flow f5"><div class="flow-in" data-anim></div></div>
+
+		<!-- Act 3 -->
+		<div class="kicker k3" data-anim><span class="sq"></span>03 &middot; The Result</div>
+		<div class="h1 h3" data-anim>Know what matters.<br /><em>In 10 minutes.</em></div>
+		<div class="sub sub3" data-anim>Ranked by impact &mdash; with the why and the action, in minutes.</div>
+
+		<div class="brief-shot" data-anim>
+			<img src="../infographics/todays-brief/assets/todays-brief.png" alt="Vorynth — Today's Intelligence Brief (screenshot of the app)" />
+		</div>
+
+		<div class="caption" data-anim>Ranked by importance &middot; impact indicators &middot; every insight cites its sources</div>
+
+		<!-- brand sting -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="../infographics/todays-brief/assets/vorynth-logo.png" alt="Vorynth logo" />
+			<div class="sword">VORYNTH<span class="dot"></span></div>
+			<div class="stag">Less reading. More understanding.</div>
+		</div>
+	</div>
+</body>
+</html>

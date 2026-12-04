@@ -1,0 +1,33 @@
+{
+	"id": "orbit",
+	"name": "Orbit",
+	"caption": "Projects · people · plans — everything in orbit around one week",
+	"scene1": {
+		"kicker": "01 · The rhythm",
+		"h1_1": "So much moving,",
+		"h1_2": "one steady center.",
+		"sub": "Work, people, and plans orbit one quiet place — your week at a glance.",
+		"center_title": "This Week",
+		"center_sub": "everything in orbit"
+	},
+	"chips": [
+		{
+			"t": "Focus",
+			"s": "one thing at a time"
+		},
+		{
+			"t": "Momentum",
+			"s": "small steady steps"
+		},
+		{
+			"t": "Rest",
+			"s": "part of the plan"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

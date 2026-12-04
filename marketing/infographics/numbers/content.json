@@ -1,0 +1,37 @@
+{
+	"id": "numbers",
+	"name": "Numbers",
+	"caption": "One board · one check-in · zero open tabs",
+	"scene1": {
+		"kicker": "01 · The numbers",
+		"h1_1": "Small numbers,",
+		"h1_2": "steady weeks.",
+		"sub": "The whole idea fits on three small cards — with tally marks that count them in."
+	},
+	"stats": [
+		{
+			"num": "1",
+			"unit": "board",
+			"t": "the whole project",
+			"s": "at a glance"
+		},
+		{
+			"num": "15",
+			"unit": "min",
+			"t": "daily check-in",
+			"s": "instead of standups"
+		},
+		{
+			"num": "0",
+			"unit": "tabs",
+			"t": "left open",
+			"s": "by design"
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

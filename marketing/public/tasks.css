@@ -1,0 +1,85 @@
+/* Meridian Studio — AI Tasks page.
+   Reuses the studio's tokens, topbar, buttons, toolbar (studio.css +
+   templates.css patterns kept in sync by hand — no build step). */
+
+.tasks { max-width: 980px; margin: 0 auto; padding: 28px 28px 80px; }
+
+.tasks-head { max-width: 720px; margin-bottom: 8px; }
+.tasks-head h1 {
+	font-family: Georgia, serif; font-size: 28px; color: var(--forest);
+	margin: 0 0 10px; letter-spacing: 0;
+}
+.tasks-head p { font-size: 14.5px; color: var(--ink-soft); line-height: 1.55; margin: 0; }
+
+/* same toolbar pattern as the templates page */
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 20px 0 18px; }
+.toolbar input[type="search"] {
+	width: min(420px, 100%); margin-top: 0;
+	padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+	font-size: 13.5px; color: var(--ink); background: #fff;
+}
+.toolbar input[type="search"]:focus { outline: 2px solid rgba(197, 162, 103, 0.55); border-color: var(--gold); }
+.toolbar .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar .chip {
+	border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+	padding: 8px 14px; font-size: 12.5px; cursor: pointer; color: var(--ink-soft);
+}
+.toolbar .chip:hover { border-color: var(--gold); color: var(--ink); }
+.toolbar .chip.active { background: var(--forest); color: #f8fafa; border-color: transparent; }
+
+.task-list { display: flex; flex-direction: column; gap: 18px; }
+
+.task-empty {
+	color: var(--ink-faint); font-size: 14px; line-height: 1.6;
+	border: 1px dashed var(--line); border-radius: 8px; padding: 26px;
+	background: var(--card); max-width: 640px;
+}
+.task-empty a { color: var(--ink-soft); border-bottom: 1px dashed var(--gold); }
+
+.task {
+	background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+	box-shadow: var(--shadow); padding: 20px 22px;
+	display: flex; flex-direction: column; gap: 14px;
+}
+.task.done { opacity: 0.62; }
+.task.done .t-request { text-decoration: line-through; text-decoration-color: rgba(66, 72, 70, 0.5); }
+
+.t-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kind {
+	font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+	border-radius: 7px; padding: 4px 9px;
+	background: var(--sage-bg); color: var(--forest);
+}
+.kind.build { background: var(--cream); color: #7a6134; }
+.target {
+	font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+	border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+	color: var(--ink-soft); background: #fff;
+}
+.t-date { font-size: 12px; color: var(--ink-faint); margin-left: auto; white-space: nowrap; }
+
+.t-request {
+	font-size: 14.5px; color: var(--ink); line-height: 1.55; margin: 0;
+	padding-left: 14px; border-left: 3px solid var(--gold);
+	display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+	white-space: pre-line;
+}
+.task.open-full .t-request { display: block; -webkit-line-clamp: unset; }
+
+.t-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.t-actions .spacer { flex: 1; }
+.t-path { font-size: 11.5px; color: var(--ink-faint); font-family: ui-monospace, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.t-full {
+	background: #f4f6f5; border: 1px solid var(--line); border-radius: 8px;
+	padding: 12px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+	line-height: 1.55; color: var(--ink-soft); max-height: 340px; overflow: auto; white-space: pre-wrap;
+	margin: 0;
+	animation: fade-in 0.18s ease-out;
+}
+
+@media (max-width: 860px) {
+	.tasks { padding: 18px 16px 60px; }
+	.tasks-head h1 { font-size: 23px; }
+	.t-date { margin-left: 0; width: 100%; }
+}

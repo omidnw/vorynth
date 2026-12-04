@@ -699,6 +699,8 @@ export const fa: TranslationCatalog = {
 			"این بینش هوش مصنوعی است — تحلیل و اقدام پیشنهادی. برای داستان کامل، مطالعه‌گر مقاله را باز کنید.",
 		openArticleReader: "باز کردن مطالعه‌گر مقاله",
 		noContent: "برای این مقاله متنی ذخیره نشده است.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "چکیده",
 		translated: "ترجمه‌شده",
 		showOriginalTitle: "نمایش عنوان اصلی",
 		showTranslatedTitle: "نمایش عنوان ترجمه‌شده",
@@ -761,6 +763,13 @@ export const fa: TranslationCatalog = {
 	export: {
 		exportTitle: "خروجی",
 		closeAria: "بستن دیالوگ خروجی",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "دانلود جدول",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "از نویسنده حمایت کنید",
@@ -1024,6 +1033,56 @@ export const fa: TranslationCatalog = {
 			"اسکن امنیتی کد این پلاگین را پرچم‌گذاری کرده. فعال‌سازی آن یعنی اجرای آن کد درون Vorynth — فقط اگر به این پلاگین اعتماد دارید ادامه دهید.",
 		enableAnyway: "به‌هرحال فعال کن",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "رندرکنندهٔ داستان",
+		rendererHint:
+			"نحوهٔ نمایش داستان‌های جمع‌آوری‌شدهٔ این منبع در مطالعه‌گر. «خودکار» بر اساس نوع منبع انتخاب می‌کند؛ افزونه‌ها می‌توانند رندرکنندهٔ خود را اضافه کنند.",
+		rendererAria: "رندرکنندهٔ داستان",
+		rendererAuto: "خودکار (بر اساس نوع منبع)",
+		rendererDocsLink: "رندرکنندهٔ داستان چگونه کار می‌کند؟",
+		rendererName: {
+			generic: "عمومی",
+			"github-release": "نسخهٔ گیت‌هاب",
+			arxiv: "مقالهٔ arXiv",
+		},
+		extractionLabel: "استخراج محتوا",
+		extractionHint:
+			"نحوهٔ ساخت بدنهٔ ذخیره‌شده توسط موتور از فید. «خودکار» بدنهٔ کامل فید را ترجیح می‌دهد و فقط وقتی بدنه کوتاه است صفحه را دریافت می‌کند.",
+		extractionAria: "استخراج محتوا",
+		extractionMode: {
+			auto: "خودکار",
+			feed: "فقط بدنهٔ فید",
+			page: "همیشه صفحهٔ اصلی را دریافت کن",
+			snippet: "فقط خلاصه",
+		},
+		status: {
+			discovered: "جدید",
+			fetch_test: "در حال آزمایش",
+			structure_analysis: "در انتظار تأیید",
+			verified: "تأییدشده",
+			deprecated: "منسوخ",
+		},
+		confirm: "تأیید و فعال‌سازی",
+		confirmAria: "تأیید تحلیل ساختار برای {{name}}",
+		reactivate: "فعال‌سازی دوباره",
+		reactivateAria: "فعال‌سازی دوبارهٔ {{name}}",
+		structureTitle:
+			"تحلیل فید: {{count}} از {{total}} فیلد یافت شد — رندرکنندهٔ داستان در زیر پیشنهاد شده است.",
+		structureField: {
+			title: "عنوان",
+			description: "توضیحات",
+			contentEncoded: "بدنهٔ کامل HTML",
+			images: "تصاویر",
+			author: "نویسنده",
+			publishedAt: "تاریخ",
+			categories: "دسته‌ها",
+		},
+		structureBodyLength: "طول نمایندهٔ بدنه: {{length}} نویسه.",
+		structureSuggestion: "پیشنهادی",
+		structureApply: "اعمال پیشنهاد",
+		structurePreview: "پیش‌نمایش — نحوهٔ نمایش داستان‌ها",
+	},
 	sources: {
 		back: "بازگشت",
 		test: "تست",
@@ -1249,6 +1308,11 @@ export const fa: TranslationCatalog = {
 		png: "اسکرین‌شات (PNG)",
 		pngHint:
 			"خبر پوسته‌شده به‌صورت یک تصویر PNG آمادهٔ اشتراک‌گذاری رندر می‌شود.",
+		excel: "Excel (.xlsx)",
+		excelHint: "یک فایل اکسل واقعی — جدول‌های داستان، هر جدول یک برگه.",
+		word: "Word (.docx)",
+		wordHint: "یک سند ورد واقعی با جدول‌های داستان.",
+		noTables: "در این داستان جدولی وجود ندارد.",
 		busy: "در حال آماده‌سازی…",
 		close: "بستن",
 		exportFailed: "خروجی ناموفق بود — دوباره تلاش کنید.",

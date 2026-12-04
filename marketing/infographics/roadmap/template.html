@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — Four small steps to something real</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- headline -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u" viewBox="0 0 380 24" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 12 Q 24 6, 44 11 T 84 11 T 124 12 T 164 11 T 204 12 T 244 11 T 284 12 T 324 11 T 364 12"/></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<!-- the road -->
+		<svg class="road" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+			<path class="seg seg1" data-anim d="M140 780 L430 560" />
+			<path class="seg seg2" data-anim d="M430 560 L700 860" />
+			<path class="seg seg3" data-anim d="M700 860 L1040 540" />
+			<path class="seg seg4" data-anim d="M1040 540 L1340 820" />
+			<path class="seg seg5" data-anim d="M1340 820 L1700 620" />
+			<path class="head" data-anim d="M1682 606 L1702 618 L1688 638" />
+		</svg>
+		<div class="tdot d1" data-anim></div>
+		<div class="tdot d2" data-anim></div>
+		<div class="tdot d3" data-anim></div>
+		<div class="tdot d4" data-anim></div>
+		<div class="tdot d5" data-anim></div>
+
+		<!-- milestone pins -->
+		<div class="pin p1" data-anim><svg viewBox="0 0 56 56"><circle class="ring" data-anim cx="28" cy="28" r="22" /><circle class="core" data-anim cx="28" cy="28" r="9" /></svg></div>
+		<div class="pin p2" data-anim><svg viewBox="0 0 56 56"><circle class="ring" data-anim cx="28" cy="28" r="22" /><circle class="core" data-anim cx="28" cy="28" r="9" /></svg></div>
+		<div class="pin p3" data-anim><svg viewBox="0 0 56 56"><circle class="ring" data-anim cx="28" cy="28" r="22" /><circle class="core" data-anim cx="28" cy="28" r="9" /></svg></div>
+		<div class="pin p4" data-anim><svg viewBox="0 0 56 56"><circle class="ring" data-anim cx="28" cy="28" r="22" /><circle class="core" data-anim cx="28" cy="28" r="9" /></svg></div>
+
+		<!-- milestone labels -->
+		<div class="mcard m1" data-anim>
+			<div class="t">{{MILESTONES.0.T}}</div>
+			<div class="s">{{MILESTONES.0.S}}</div>
+		</div>
+		<div class="mcard m2" data-anim>
+			<div class="t">{{MILESTONES.1.T}}</div>
+			<div class="s">{{MILESTONES.1.S}}</div>
+		</div>
+		<div class="mcard m3" data-anim>
+			<div class="t">{{MILESTONES.2.T}}</div>
+			<div class="s">{{MILESTONES.2.S}}</div>
+		</div>
+		<div class="mcard m4" data-anim>
+			<div class="t">{{MILESTONES.3.T}}</div>
+			<div class="s">{{MILESTONES.3.S}}</div>
+		</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

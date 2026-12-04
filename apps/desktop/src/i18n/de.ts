@@ -707,6 +707,8 @@ export const de: TranslationCatalog = {
 			"Dies ist die KI-Einsicht — die Analyse und was man dagegen tun kann. Für die ganze Geschichte öffnen Sie den Artikel-Leser.",
 		openArticleReader: "Artikel-Leser öffnen",
 		noContent: "Für diesen Artikel wurde kein Text gespeichert.",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "Zusammenfassung",
 		translated: "Übersetzt",
 		showOriginalTitle: "Originaltitel anzeigen",
 		showTranslatedTitle: "Übersetzten Titel anzeigen",
@@ -773,6 +775,13 @@ export const de: TranslationCatalog = {
 	export: {
 		exportTitle: "Exportieren",
 		closeAria: "Export-Dialog schließen",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "Tabelle herunterladen",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "Unterstützen Sie den Autor",
@@ -1049,6 +1058,56 @@ export const de: TranslationCatalog = {
 			"Der Sicherheitsscan hat den Code dieses Plugins markiert. Das Aktivieren führt diesen Code innerhalb von Vorynth aus — fahren Sie nur fort, wenn Sie diesem Plugin vertrauen.",
 		enableAnyway: "Trotzdem aktivieren",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "Story-Renderer",
+		rendererHint:
+			"Wie die Geschichten dieser Quelle im Reader dargestellt werden. Auto = Auswahl nach Quellentyp; Plugins können eigene Renderer hinzufügen.",
+		rendererAria: "Story-Renderer",
+		rendererAuto: "Automatisch (nach Quellentyp)",
+		rendererDocsLink: "Wie funktioniert der Story-Renderer?",
+		rendererName: {
+			generic: "Allgemein",
+			"github-release": "GitHub-Release",
+			arxiv: "arXiv-Papier",
+		},
+		extractionLabel: "Inhaltsextraktion",
+		extractionHint:
+			"Wie die Engine den gespeicherten Text aus dem Feed zusammensetzt. Auto = bevorzugt den vollständigen Feed-Text und holt die Seite nur, wenn der Text kurz ist.",
+		extractionAria: "Inhaltsextraktion",
+		extractionMode: {
+			auto: "Automatisch",
+			feed: "Nur Feed-Text",
+			page: "Immer die Originalseite holen",
+			snippet: "Nur Zusammenfassung",
+		},
+		status: {
+			discovered: "Neu",
+			fetch_test: "Teste",
+			structure_analysis: "Wartet auf Bestätigung",
+			verified: "Verifiziert",
+			deprecated: "Veraltet",
+		},
+		confirm: "Bestätigen & aktivieren",
+		confirmAria: "Strukturanalyse für {{name}} bestätigen",
+		reactivate: "Reaktivieren",
+		reactivateAria: "{{name}} reaktivieren",
+		structureTitle:
+			"Feed-Analyse: {{count}} von {{total}} Feldern gefunden — unten wird ein Story-Renderer vorgeschlagen.",
+		structureField: {
+			title: "Titel",
+			description: "Beschreibung",
+			contentEncoded: "Voller HTML-Text",
+			images: "Bilder",
+			author: "Autor",
+			publishedAt: "Datum",
+			categories: "Kategorien",
+		},
+		structureBodyLength: "Repräsentative Textlänge: {{length}} Zeichen.",
+		structureSuggestion: "Vorschlag",
+		structureApply: "Vorschlag übernehmen",
+		structurePreview: "Vorschau — wie Geschichten dargestellt werden",
+	},
 	sources: {
 		back: "Zurück",
 		test: "Testen",
@@ -1278,6 +1337,12 @@ export const de: TranslationCatalog = {
 			"Eine einzelne eigenständige .html-Datei mit einem sauberen redaktionellen Design — funktioniert offline und öffnet sich überall.",
 		png: "Screenshot (PNG)",
 		pngHint: "Der gestylte Beitrag als PNG-Bild, bereit zum Teilen.",
+		excel: "Excel (.xlsx)",
+		excelHint:
+			"Eine echte .xlsx-Arbeitsmappe — die Tabellen der Geschichte, ein Blatt pro Tabelle.",
+		word: "Word (.docx)",
+		wordHint: "Ein echtes .docx-Dokument mit den Tabellen der Geschichte.",
+		noTables: "In dieser Geschichte gibt es keine Tabellen.",
 		busy: "Vorbereitung…",
 		close: "Schließen",
 		exportFailed: "Der Export ist fehlgeschlagen — versuchen Sie es erneut.",

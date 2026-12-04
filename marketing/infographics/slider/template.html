@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{BRAND.WORDMARK}} — One swipe, idea to launch</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+	<div class="stage" data-anim>
+		<div class="grid"></div>
+		<div class="glow glow-a" data-anim></div>
+		<div class="glow glow-b" data-anim></div>
+		<div class="scene" data-anim>
+
+		<!-- left column -->
+		<div class="kicker" data-anim><span class="sq"></span>{{SCENE1.KICKER}}</div>
+		<div class="h1" data-anim>{{SCENE1.H1_1}}<br />{{SCENE1.H1_2}}</div>
+		<svg class="sketch-u" viewBox="0 0 400 26" preserveAspectRatio="none"><path class="u-path" data-anim d="M6 14 Q 24 6, 44 13 T 84 13 T 124 14 T 164 13 T 204 14 T 244 13 T 284 14 T 324 13 T 364 14 T 404 13 T 434 14"/></svg>
+		<p class="sub" data-anim>{{SCENE1.SUB}}</p>
+
+		<div class="track" data-anim><div class="fill" data-anim></div><span class="tk a"></span><span class="tk b"></span></div>
+		<div class="plabel" data-anim>{{SCENE1.PROGRESS}}</div>
+		<div class="dots" data-anim>
+			<span class="dot ds1" data-anim></span>
+			<span class="dot ds2" data-anim></span>
+			<span class="dot ds3" data-anim></span>
+		</div>
+
+		<!-- the stage + slides -->
+		<div class="panel" data-anim>
+			<div class="slide s1" data-anim>
+				<div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 8v7"/><path d="m9 11 3 3 3-3"/></svg></div>
+				<div class="t">{{SLIDES.0.T}}</div>
+				<div class="s">{{SLIDES.0.S}}</div>
+			</div>
+			<div class="slide s2" data-anim>
+				<div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-8.6 8.4 8.6 8.6 0 0 1-3.5-.7L4 21l1.4-4.9A8.4 8.4 0 0 1 3.5 12 8.5 8.5 0 0 1 12 3.6a8.5 8.5 0 0 1 9 8.4z"/><path d="M12 9v4"/><path d="M10 11h4"/></svg></div>
+				<div class="t">{{SLIDES.1.T}}</div>
+				<div class="s">{{SLIDES.1.S}}</div>
+			</div>
+			<div class="slide s3" data-anim>
+				<div class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></div>
+				<div class="t">{{SLIDES.2.T}}</div>
+				<div class="s">{{SLIDES.2.S}}</div>
+			</div>
+		</div>
+
+		<svg class="swipe-svg" viewBox="0 0 380 52">
+			<path class="swipe-line" data-anim d="M6 26 Q 190 18, 354 22" />
+			<path class="swipe-headp" data-anim d="M342 12 L 356 22 L 342 34" />
+		</svg>
+		<div class="swipe-note" data-anim>swipe</div>
+
+		<!-- brand sting -->
+		</div><!-- /scene -->
+		<div class="sting" data-anim>
+			<img class="slogo" src="{{BRAND.LOGO}}" alt="logo" />
+			<div class="sword">{{BRAND.WORDMARK}}<span class="dot"></span></div>
+			<div class="stag">{{BRAND.TAGLINE}}</div>
+		</div>
+
+		<div class="caption" data-anim>{{CAPTION}}</div>
+	</div>
+</body>
+</html>

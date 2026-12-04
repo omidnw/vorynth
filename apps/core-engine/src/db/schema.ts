@@ -7,7 +7,12 @@ import {
 } from "drizzle-orm/sqlite-core";
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
-import type { PluginSecurityReport } from "@vorynth/types";
+import type {
+	PluginSecurityReport,
+	SourceConfiguration,
+	SourceStructureAnalysis,
+	StoryRendererManifest,
+} from "@vorynth/types";
 
 /**
  * Vorynth database schema (project-details.md §21).
@@ -63,10 +68,30 @@ export const sources = sqliteTable("sources", {
 	tags: text("tags", { mode: "json" }).$type<string[]>(),
 	/** Opaque per-adapter JSON: feed URL, HTML selectors, etc. */
 	configuration: text("configuration", { mode: "json" })
-		.$type<Record<string, unknown>>()
+		.$type<SourceConfiguration>()
 		.notNull()
 		.default(sql`'{}'`),
 	enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+	/**
+	 * Assigned Story Renderer (v1.8.3) — the reader-side component that renders
+	 * this source's collected stories. "auto" (default) = pick by source type;
+	 * a plugin id = that plugin's `StoryRenderer` export renders the body.
+	 */
+	storyRenderer: text("story_renderer").notNull().default("auto"),
+	/**
+	 * Lifecycle state (v1.8.3) — discovered → fetch_test → structure_analysis →
+	 * verified → active → deprecated. Only `deprecated` is skipped by the
+	 * crawler; the rest inform without blocking collection.
+	 */
+	status: text("status").notNull().default("active"),
+	/** Structure analysis from the last successful test fetch (v1.8.3), JSON,
+	 *  NULL before any. Drives the Story Renderer + extraction-mode suggestion. */
+	structure: text("structure", {
+		mode: "json",
+	}).$type<SourceStructureAnalysis>(),
+	/** Consecutive collect failures (v1.8.3) — at the deprecation threshold the
+	 *  source is auto-marked `deprecated`. Reset on any successful collect. */
+	consecutiveFailures: integer("consecutive_failures").notNull().default(0),
 	/**
 	 * Per-source fetch window in days. The crawler only keeps articles newer
 	 * than this. Default 30 — the user can override per source in Settings.
@@ -184,6 +209,13 @@ export const articles = sqliteTable("articles", {
 	 */
 	translatedContent: text("translated_content"),
 	content: text("content").notNull().default(""),
+	/**
+	 * The source's own HTML body as collected (v1.8.3), when the feed/page
+	 * provided one — e.g. RSS 2.0 `<content:encoded>` or an extracted article
+	 * page. NULL = no markup stored (plain-text sources like GitHub/arXiv).
+	 * Story Renderers may render it sanitized; `content` stays canonical (R-A05).
+	 */
+	rawContent: text("raw_content"),
 	url: text("url").notNull(),
 	author: text("author"),
 	publishedAt: integer("published_at", { mode: "timestamp_ms" }),
@@ -382,6 +414,9 @@ export const installedPlugins = sqliteTable("installed_plugins", {
 		.$type<string[]>()
 		.notNull()
 		.default(sql`'[]'`),
+	/** Story Renderer metadata (v1.8.3) — declared in plugin.json; powers the
+	 *  source form's Story Renderer picker. NULL = no renderer contribution. */
+	renderer: text("renderer", { mode: "json" }).$type<StoryRendererManifest>(),
 	configuration: text("configuration", { mode: "json" })
 		.$type<Record<string, unknown>>()
 		.notNull()

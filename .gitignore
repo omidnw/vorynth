@@ -69,3 +69,6 @@ apps/desktop/src-tauri/.tauri/
 # this per release; it must never be committed (it fails format:check and is
 # stale the moment a platform job re-uploads).
 latest.json
+
+# Local ZCode/Mimosa session state (never shipped)
+.mimosa/

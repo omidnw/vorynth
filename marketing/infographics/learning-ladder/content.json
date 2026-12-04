@@ -1,0 +1,18 @@
+{
+	"id": "learning-ladder",
+	"name": "Learning Ladder",
+	"template": true,
+	"caption": "A learning path should reveal the next useful rung, not every possible topic.",
+	"scene1": {
+		"kicker": "Learning path",
+		"h1_1": "Build confidence",
+		"h1_2": "one rung at a time.",
+		"sub": "Turn a large subject into a visible sequence with a clear place to begin."
+	},
+	"levels": [
+		{ "n": "01", "t": "Foundations", "s": "The words and building blocks." },
+		{ "n": "02", "t": "Practice", "s": "Small projects with feedback." },
+		{ "n": "03", "t": "Fluency", "s": "Make choices with confidence." }
+	],
+	"brand": { "wordmark": "MERIDIAN", "tagline": "Calm tools for busy teams." }
+}

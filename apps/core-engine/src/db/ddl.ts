@@ -418,6 +418,19 @@ export const ADDITIVE_DDLS = [
 	// v1.8.1 — a community list's repo file path (e.g. "sources/security.json"),
 	// powering the per-list "Update" button. NULL for official/imported lists.
 	"ALTER TABLE source_lists ADD COLUMN repo_path TEXT",
+	// v1.8.3 — Story Renderer + source lifecycle. `articles.raw_content` keeps
+	// the source's own HTML body (content:encoded etc.) so Story Renderers can
+	// render real markup; `sources` gains the assigned renderer id, the lifecycle
+	// status, the structure-analysis JSON, and the consecutive-failure counter.
+	// NOT NULL columns carry DEFAULTs so the ALTER works on non-empty tables.
+	"ALTER TABLE articles ADD COLUMN raw_content TEXT",
+	"ALTER TABLE sources ADD COLUMN story_renderer TEXT NOT NULL DEFAULT 'auto'",
+	"ALTER TABLE sources ADD COLUMN status TEXT NOT NULL DEFAULT 'active'",
+	"ALTER TABLE sources ADD COLUMN structure TEXT",
+	"ALTER TABLE sources ADD COLUMN consecutive_failures INTEGER NOT NULL DEFAULT 0",
+	// v1.8.3 — installed plugins may declare a Story Renderer contribution in
+	// plugin.json (name/description/sourceTypes for the source-form picker).
+	"ALTER TABLE installed_plugins ADD COLUMN renderer TEXT",
 ];
 
 /** Seed defaults the freshly migrated database needs to operate. */

@@ -24,6 +24,13 @@ export interface SourceAdapter {
 export interface RawFetchedItem {
 	title: string;
 	content: string;
+	/**
+	 * The source's own HTML body as collected (v1.8.3), when one exists — e.g.
+	 * RSS 2.0 `<content:encoded>` or an extracted article page. NULL/absent =
+	 * plain-text only (GitHub/arXiv). Story Renderers use it to render real
+	 * markup; `content` stays the canonical text (R-A05).
+	 */
+	rawContent?: string | null;
 	url: string;
 	author?: string;
 	publishedAt?: Date;

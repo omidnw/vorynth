@@ -1,0 +1,70 @@
+{
+	"id": "stack-flow",
+	"name": "Stack Flow",
+	"caption": "Interface · services · data — three quiet layers of one product",
+	"scene1": {
+		"kicker": "02 · How it works",
+		"h1_1": "The pieces,",
+		"h1_2": "one quiet stack.",
+		"sub": "Three layers keep a small product alive — one lane at a time."
+	},
+	"lanes": [
+		{
+			"label": "INTERFACE",
+			"cards": [
+				{
+					"t": "Web",
+					"s": "the app itself"
+				},
+				{
+					"t": "Mobile",
+					"s": "iOS & Android"
+				},
+				{
+					"t": "Admin",
+					"s": "the back office"
+				}
+			]
+		},
+		{
+			"label": "SERVICES",
+			"cards": [
+				{
+					"t": "Auth",
+					"s": "who you are"
+				},
+				{
+					"t": "Billing",
+					"s": "subscriptions"
+				},
+				{
+					"t": "Search",
+					"s": "find anything"
+				},
+				{
+					"t": "Jobs",
+					"s": "the quiet queue"
+				}
+			]
+		},
+		{
+			"label": "DATA",
+			"cards": [
+				{
+					"t": "Postgres",
+					"s": "source of truth"
+				},
+				{
+					"t": "Redis",
+					"s": "a fast cache"
+				}
+			]
+		}
+	],
+	"brand": {
+		"wordmark": "MERIDIAN",
+		"tagline": "Calm tools for busy teams.",
+		"logo": "assets/logo.png"
+	},
+	"template": true
+}

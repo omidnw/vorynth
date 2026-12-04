@@ -1,0 +1,67 @@
+:root{--p:#faf7ef;--i:#20231f;--m:#696b64;--a:#2f6c5f;--r:#bd5947;--g:#d0a952;--line:#bdb7aa}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--p);color:var(--i);font-family:Inter,system-ui,sans-serif}
+[data-anim]{animation:15s linear both}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--p);animation-name:st}
+.stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(32,35,31,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(32,35,31,.055) 1px,transparent 1px);background-size:48px 48px}
+header{position:absolute;left:105px;top:90px;width:620px;animation-name:head}
+header p{font:700 14px ui-monospace;letter-spacing:.16em;color:var(--r);text-transform:uppercase}
+header h1{margin:20px 0;font:700 76px/.95 Georgia,serif}
+header h1 em{font-style:normal;color:var(--a)}
+header span{font-size:20px;line-height:1.5;color:var(--m)}
+.board{position:absolute;left:760px;top:80px;width:1050px;height:870px;background:#d9ccb5;border:18px solid #8d6b4f;box-shadow:0 24px 55px rgba(32,35,31,.16);animation-name:board}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.thread{fill:none;stroke:var(--r);stroke-width:4;stroke-dasharray:800;stroke-dashoffset:800}
+.t1{animation-name:t1}
+.t2{animation-name:t2}
+.note{position:absolute;width:360px;min-height:205px;padding:42px 34px 28px;background:#fffdf2;border:1px solid rgba(32,35,31,.2);box-shadow:9px 12px 24px rgba(32,35,31,.12)}
+.note i{position:absolute;left:50%;top:14px;width:18px;height:18px;border-radius:50%;background:var(--r);box-shadow:0 3px 4px rgba(32,35,31,.25)}
+.note b{font:700 24px Georgia,serif}
+.note p{font-size:16px;line-height:1.45;color:var(--m)}
+.note span{font:700 11px ui-monospace;letter-spacing:.12em;color:var(--a);text-transform:uppercase}
+.n1{left:45px;top:55px;transform:rotate(-3deg);animation-name:n1}
+.n2{right:45px;top:260px;transform:rotate(2deg);background:#edf5f2;animation-name:n2}
+.n3{left:100px;bottom:60px;transform:rotate(-1deg);background:#fbecdf;animation-name:n3}
+.stamp{position:absolute;right:80px;bottom:70px;width:170px;height:170px;border:5px double var(--a);border-radius:50%;display:grid;place-content:center;text-align:center;font:700 15px ui-monospace;letter-spacing:.1em;color:var(--a);transform:rotate(-10deg);animation-name:stamp}
+footer{position:absolute;left:105px;right:105px;bottom:35px;display:flex;justify-content:space-between;font:600 12px ui-monospace;color:var(--m)}
+footer b{color:var(--i);letter-spacing:.18em}
+@keyframes st{0%{opacity:0}
+2%,97%{opacity:1}
+100%{opacity:0}
+}
+@keyframes head{0%,3%{opacity:0;transform:translateX(-20px)}
+9%,92%{opacity:1;transform:none}
+95%,100%{opacity:0;transform:none}
+}
+@keyframes board{0%,8%{opacity:0;transform:scale(.97)}
+15%,92%{opacity:1;transform:scale(1)}
+95%,100%{opacity:0;transform:scale(1)}
+}
+@keyframes n1{0%,14%{opacity:0;transform:translateY(-60px) rotate(-8deg)}
+25%,92%{opacity:1;transform:translateY(0) rotate(-3deg)}
+95%,100%{opacity:0;transform:translateY(0) rotate(-3deg)}
+}
+@keyframes t1{0%,24%{stroke-dashoffset:800}
+39%,100%{stroke-dashoffset:0}
+}
+@keyframes n2{0%,36%{opacity:0;transform:translateY(-60px) rotate(7deg)}
+47%,92%{opacity:1;transform:translateY(0) rotate(2deg)}
+95%,100%{opacity:0;transform:translateY(0) rotate(2deg)}
+}
+@keyframes t2{0%,46%{stroke-dashoffset:800}
+61%,100%{stroke-dashoffset:0}
+}
+@keyframes n3{0%,58%{opacity:0;transform:translateY(-60px) rotate(-6deg)}
+69%,92%{opacity:1;transform:translateY(0) rotate(-1deg)}
+95%,100%{opacity:0;transform:translateY(0) rotate(-1deg)}
+}
+@keyframes stamp{0%,70%{opacity:0;transform:scale(1.5) rotate(-20deg)}
+79%,92%{opacity:1;transform:scale(1) rotate(-10deg)}
+95%,100%{opacity:0;transform:scale(1) rotate(-10deg)}
+}
+.sting{position:absolute;inset:0;z-index:20;display:grid;place-content:center;gap:18px;text-align:center;background:var(--p);color:var(--i);animation-name:brand}
+.sting span{font:800 15px Arial,sans-serif;letter-spacing:3px;color:var(--r)}
+.sting b{font:700 82px Georgia,serif;letter-spacing:0}
+.sting small{font:600 20px Arial,sans-serif;color:var(--m)}
+@keyframes brand{0%,92%{opacity:0}94%,99%{opacity:1}100%{opacity:0}}

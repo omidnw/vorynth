@@ -1,0 +1,19 @@
+{
+	"id": "raw-slider",
+	"name": "Raw — Learning Ladder",
+	"template": true,
+	"poster_at": 0.35,
+	"caption": "One honest line about the journey.",
+	"scene1": {
+		"kicker": "Your path",
+		"h1_1": "Start here.",
+		"h1_2": "Grow from there.",
+		"sub": "Replace this with the progression your audience will recognize."
+	},
+	"levels": [
+		{ "n": "01", "t": "First level", "s": "The starting capability." },
+		{ "n": "02", "t": "Second level", "s": "The next useful milestone." },
+		{ "n": "03", "t": "Third level", "s": "The confident outcome." }
+	],
+	"brand": { "wordmark": "YOUR BRAND", "tagline": "Your tagline here" }
+}

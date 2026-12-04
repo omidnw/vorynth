@@ -698,6 +698,8 @@ export const ja: TranslationCatalog = {
 			"これはAIインサイトです — 分析と対処法。全文は記事リーダーで開いてください。",
 		openArticleReader: "記事リーダーを開く",
 		noContent: "この記事の本文は保存されていません。",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "要約",
 		translated: "翻訳済み",
 		showOriginalTitle: "元のタイトルを表示",
 		showTranslatedTitle: "翻訳されたタイトルを表示",
@@ -760,6 +762,13 @@ export const ja: TranslationCatalog = {
 	export: {
 		exportTitle: "エクスポート",
 		closeAria: "エクスポートダイアログを閉じる",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "表をダウンロード",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "著者を支援",
@@ -1025,6 +1034,56 @@ export const ja: TranslationCatalog = {
 			"セキュリティスキャンがこのプラグインのコードにフラグを立てました。有効にするとそのコードがVorynth内で実行されます — このプラグインを信頼する場合のみ続行してください。",
 		enableAnyway: "それでも有効にする",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "ストーリーレンダラー",
+		rendererHint:
+			"このソースで収集したストーリーのリーダーでの表示方法です。自動 = ソースの種類に応じて選択。プラグインは独自のレンダラーを追加できます。",
+		rendererAria: "ストーリーレンダラー",
+		rendererAuto: "自動（ソースの種類に応じて）",
+		rendererDocsLink: "ストーリーレンダラーの仕組み",
+		rendererName: {
+			generic: "標準",
+			"github-release": "GitHub リリース",
+			arxiv: "arXiv 論文",
+		},
+		extractionLabel: "コンテンツ抽出",
+		extractionHint:
+			"エンジンがフィードから本文を組み立てる方法です。自動 = フィードの完全な本文を優先し、本文が短い場合のみページを取得します。",
+		extractionAria: "コンテンツ抽出",
+		extractionMode: {
+			auto: "自動",
+			feed: "フィードの本文のみ",
+			page: "常に元のページを取得",
+			snippet: "要約のみ",
+		},
+		status: {
+			discovered: "新規",
+			fetch_test: "テスト中",
+			structure_analysis: "確認待ち",
+			verified: "検証済み",
+			deprecated: "非推奨",
+		},
+		confirm: "確認して有効化",
+		confirmAria: "{{name}} の構造分析を確認",
+		reactivate: "再アクティブ化",
+		reactivateAria: "{{name}} を再アクティブ化",
+		structureTitle:
+			"フィード分析: {{total}} 項目中 {{count}} 項目のフィールドを検出 — 下にストーリーレンダラーの提案があります。",
+		structureField: {
+			title: "タイトル",
+			description: "説明",
+			contentEncoded: "完全な HTML 本文",
+			images: "画像",
+			author: "著者",
+			publishedAt: "日付",
+			categories: "カテゴリ",
+		},
+		structureBodyLength: "代表的な本文の長さ: {{length}} 文字。",
+		structureSuggestion: "提案",
+		structureApply: "提案を適用",
+		structurePreview: "プレビュー — ストーリーの表示例",
+	},
 	sources: {
 		back: "戻る",
 		test: "テスト",
@@ -1250,6 +1309,11 @@ export const ja: TranslationCatalog = {
 			"クリーンな編集テーマの単一の自己完結型.htmlファイル — オフラインで動作し、どこでも開けます。",
 		png: "スクリーンショット（PNG）",
 		pngHint: "テーマ適用済みの記事を共有可能なPNG画像にレンダリングします。",
+		excel: "Excel (.xlsx)",
+		excelHint: "実際の .xlsx ワークブック — ストーリーの表を表ごとにシートへ。",
+		word: "Word (.docx)",
+		wordHint: "ストーリーの表を含む実際の .docx 文書。",
+		noTables: "このストーリーに表はありません。",
 		busy: "準備中…",
 		close: "閉じる",
 		exportFailed: "エクスポートに失敗しました — 再試行してください。",

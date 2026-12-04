@@ -598,6 +598,8 @@ export const zh: TranslationCatalog = {
 			"这是 AI 洞察 — 分析以及如何应对。要了解完整故事，请打开文章阅读器。",
 		openArticleReader: "打开文章阅读器",
 		noContent: "此文章未存储正文。",
+		/** v1.8.3 — arXiv Story Renderer eyebrow above the abstract. */
+		rendererArxivAbstract: "摘要",
 		translated: "已翻译",
 		showOriginalTitle: "显示原标题",
 		showTranslatedTitle: "显示译文标题",
@@ -656,6 +658,13 @@ export const zh: TranslationCatalog = {
 	export: {
 		exportTitle: "导出",
 		closeAria: "关闭导出对话框",
+	},
+	// v1.8.4 — per-table download (reader tables rendered from markdown
+	// pipe-blocks). Real Excel/Word files, generated locally.
+	tableExport: {
+		downloadTable: "下载表格",
+		excel: "Excel (.xlsx)",
+		word: "Word (.docx)",
 	},
 	reader: {
 		supportTitle: "支持作者",
@@ -896,6 +905,56 @@ export const zh: TranslationCatalog = {
 			"安全扫描标记了此插件的代码。启用后会在 Vorynth 内运行该代码 — 只有信任此插件时才继续。",
 		enableAnyway: "仍然启用",
 	},
+	// v1.8.3 — Story Renderer + source lifecycle strings (source form + Sources page).
+	source: {
+		rendererLabel: "故事渲染器",
+		rendererHint:
+			"此来源收集的故事在阅读器中的显示方式。自动 = 按来源类型选择；插件可以添加自己的渲染器。",
+		rendererAria: "故事渲染器",
+		rendererAuto: "自动（按来源类型）",
+		rendererDocsLink: "故事渲染器如何工作？",
+		rendererName: {
+			generic: "通用",
+			"github-release": "GitHub 发布",
+			arxiv: "arXiv 论文",
+		},
+		extractionLabel: "内容提取",
+		extractionHint:
+			"引擎如何从订阅源组装存储的正文。自动 = 优先使用订阅源的完整正文，仅在正文较短时抓取页面。",
+		extractionAria: "内容提取",
+		extractionMode: {
+			auto: "自动",
+			feed: "仅订阅源正文",
+			page: "始终抓取原始页面",
+			snippet: "仅摘要",
+		},
+		status: {
+			discovered: "新建",
+			fetch_test: "测试中",
+			structure_analysis: "等待确认",
+			verified: "已验证",
+			deprecated: "已弃用",
+		},
+		confirm: "确认并启用",
+		confirmAria: "确认 {{name}} 的结构分析",
+		reactivate: "重新启用",
+		reactivateAria: "重新启用 {{name}}",
+		structureTitle:
+			"订阅源分析：{{total}} 个字段中发现 {{count}} 个 — 下方建议了故事渲染器。",
+		structureField: {
+			title: "标题",
+			description: "描述",
+			contentEncoded: "完整 HTML 正文",
+			images: "图片",
+			author: "作者",
+			publishedAt: "日期",
+			categories: "分类",
+		},
+		structureBodyLength: "代表性正文长度：{{length}} 个字符。",
+		structureSuggestion: "建议",
+		structureApply: "应用建议",
+		structurePreview: "预览 — 故事的显示效果",
+	},
 	sources: {
 		back: "返回",
 		test: "测试",
@@ -1110,6 +1169,11 @@ export const zh: TranslationCatalog = {
 		htmlHint: "带有简洁编辑主题的独立 .html 文件 — 可离线使用，随处打开。",
 		png: "截图（PNG）",
 		pngHint: "带主题的故事渲染为可直接分享的 PNG 图像。",
+		excel: "Excel (.xlsx)",
+		excelHint: "真实的 .xlsx 工作簿 — 故事的表格，每个表格一个工作表。",
+		word: "Word (.docx)",
+		wordHint: "包含故事表格的真实 .docx 文档。",
+		noTables: "这个故事中没有表格。",
 		busy: "准备中…",
 		close: "关闭",
 		exportFailed: "导出失败 — 请重试。",

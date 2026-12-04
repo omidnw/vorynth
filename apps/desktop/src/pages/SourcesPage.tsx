@@ -11,6 +11,8 @@ import type {
 	Source,
 	SourceAuthority,
 	SourceCategory,
+	SourceExtractionConfig,
+	SourceExtractionMode,
 	SourceGroupDimension,
 	SourceListInfo,
 	SourceListOrigin,
@@ -43,6 +45,8 @@ import { useTextDirection } from "@/i18n";
 import { fetchSettings } from "@/features/history/history-api.js";
 import { DocsHelpButton } from "@/features/docs/DocsHelpButton.js";
 import { fetchPlugins } from "@/features/plugins/plugins-api.js";
+import { StoryRendererPicker } from "@/features/sources/StoryRendererPicker";
+import { StructureAnalysisPreview } from "@/features/sources/StructureAnalysisPreview";
 import {
 	createSource,
 	deleteSource,
@@ -55,11 +59,14 @@ import {
 	fetchSourceLists,
 	fetchSources,
 	importSourceList,
+	reactivateSource,
 	refreshSourceLists,
+	confirmSourceStructure,
 	toggleSource,
 	updateSource,
 	updateSourceList,
 	verifySource,
+	verifySourceById,
 } from "@/features/sources/sources-api.js";
 import { SourceListPreviewDialog } from "@/features/sources/SourceListPreviewDialog.js";
 import {
@@ -371,6 +378,23 @@ export function SourcesPage() {
 	};
 	const toggle = useMutation({
 		mutationFn: (s: Source) => toggleSource(s.id, !s.enabled),
+		onSuccess: invalidate,
+	});
+	// v1.8.3 — source lifecycle actions. Confirm applies the structure analysis'
+	// suggestion (renderer + extraction) and activates; Reactivate resumes a
+	// deprecated source.
+	const confirm = useMutation({
+		mutationFn: (s: Source) =>
+			confirmSourceStructure(s.id, {
+				storyRenderer: s.structure?.suggestedRenderer ?? "auto",
+				extraction: s.structure
+					? { mode: s.structure.suggestedExtraction }
+					: undefined,
+			}),
+		onSuccess: invalidate,
+	});
+	const reactivate = useMutation({
+		mutationFn: (s: Source) => reactivateSource(s.id),
 		onSuccess: invalidate,
 	});
 	const setWindow = useMutation({
@@ -741,6 +765,8 @@ export function SourcesPage() {
 												onDelete={() => setConfirmListDeleteId(l.id)}
 												updateState={updateState}
 												onUpdate={(id) => listUpdate.mutate(id)}
+												onConfirmSource={(s) => confirm.mutate(s)}
+												onReactivateSource={(s) => reactivate.mutate(s)}
 											/>
 										))}
 									</div>
@@ -818,6 +844,16 @@ export function SourcesPage() {
 															setFormState({ mode: "edit", source: s })
 														}
 														onDelete={() => setConfirmDeleteId(s.id)}
+														onConfirm={
+															s.status === "structure_analysis"
+																? () => confirm.mutate(s)
+																: undefined
+														}
+														onReactivate={
+															s.status === "deprecated"
+																? () => reactivate.mutate(s)
+																: undefined
+														}
 													/>
 												</GhostCard>
 
@@ -920,6 +956,8 @@ export function SourcesPage() {
 												onEditSource={(s) =>
 													setFormState({ mode: "edit", source: s })
 												}
+												onConfirmSource={(s) => confirm.mutate(s)}
+												onReactivateSource={(s) => reactivate.mutate(s)}
 											/>
 										);
 									})}
@@ -1320,6 +1358,8 @@ function SourceListGroup({
 	onDelete,
 	updateState,
 	onUpdate,
+	onConfirmSource,
+	onReactivateSource,
 }: {
 	list: SourceListInfo;
 	sources: Source[];
@@ -1348,6 +1388,9 @@ function SourceListGroup({
 		status: "updating" | "updated" | "upToDate";
 	} | null;
 	onUpdate: (id: string) => void;
+	/** v1.8.3 — lifecycle: confirm a structure_analysis source / reactivate a deprecated one. */
+	onConfirmSource: (s: Source) => void;
+	onReactivateSource: (s: Source) => void;
 }) {
 	const { t } = useTranslation();
 	return (
@@ -1509,6 +1552,16 @@ function SourceListGroup({
 									}
 									onToggle={() => onToggleSource(s)}
 									onEdit={() => onEditSource(s)}
+									onConfirm={
+										s.status === "structure_analysis"
+											? () => onConfirmSource(s)
+											: undefined
+									}
+									onReactivate={
+										s.status === "deprecated"
+											? () => onReactivateSource(s)
+											: undefined
+									}
 								/>
 								{/* Articles panel sits under the row inside the group. */}
 								<div>
@@ -1545,6 +1598,8 @@ function SourceGroupCard({
 	onCustomRange,
 	onToggleSourceExpand,
 	onEditSource,
+	onConfirmSource,
+	onReactivateSource,
 }: {
 	dimension: SourceGroupDimension;
 	value: string;
@@ -1564,6 +1619,9 @@ function SourceGroupCard({
 	onCustomRange: (id: string) => void;
 	onToggleSourceExpand: (id: string) => void;
 	onEditSource: (s: Source) => void;
+	/** v1.8.3 — lifecycle: confirm a structure_analysis source / reactivate a deprecated one. */
+	onConfirmSource: (s: Source) => void;
+	onReactivateSource: (s: Source) => void;
 }) {
 	const { t } = useTranslation();
 	const allEnabled = sources.length > 0 && sources.every((s) => s.enabled);
@@ -1674,6 +1732,16 @@ function SourceGroupCard({
 								}
 								onToggle={() => onToggleSource(s)}
 								onEdit={() => onEditSource(s)}
+								onConfirm={
+									s.status === "structure_analysis"
+										? () => onConfirmSource(s)
+										: undefined
+								}
+								onReactivate={
+									s.status === "deprecated"
+										? () => onReactivateSource(s)
+										: undefined
+								}
 							/>
 							<div>
 								<SourceArticlesInline
@@ -1846,6 +1914,8 @@ function SourceRowContent({
 	onToggle,
 	onEdit,
 	onDelete,
+	onConfirm,
+	onReactivate,
 }: {
 	source: Source;
 	expanded: boolean;
@@ -1859,6 +1929,10 @@ function SourceRowContent({
 	onToggle: () => void;
 	onEdit?: () => void;
 	onDelete?: () => void;
+	/** v1.8.3 — confirm a structure_analysis source (apply suggestion + activate). */
+	onConfirm?: () => void;
+	/** v1.8.3 — reactivate a deprecated source. */
+	onReactivate?: () => void;
 }) {
 	const { t } = useTranslation();
 	return (
@@ -1881,6 +1955,21 @@ function SourceRowContent({
 					>
 						{source.name}
 					</h4>
+					{/* v1.8.3 — source lifecycle badge (hidden once fully active). */}
+					{source.status !== "active" ? (
+						<DomainTag
+							className={cn(
+								source.status === "deprecated"
+									? "border-error/40 text-error"
+									: source.status === "structure_analysis" ||
+										  source.status === "fetch_test"
+										? "text-warning"
+										: "text-secondary",
+							)}
+						>
+							{t(`source.status.${source.status}`)}
+						</DomainTag>
+					) : null}
 					<DomainTag>{source.category}</DomainTag>
 					{source.language ? (
 						<Tooltip label={languageName(source.language)} position="bottom">
@@ -1934,6 +2023,30 @@ function SourceRowContent({
 				</span>
 			) : null}
 			<div className="flex shrink-0 items-center gap-1">
+				{/* v1.8.3 — lifecycle actions: reactivate a deprecated source, or
+				    confirm a structure_analysis source (apply suggestion + activate). */}
+				{onReactivate ? (
+					<button
+						type="button"
+						onClick={onReactivate}
+						className="ms-2 inline-flex items-center gap-1 rounded border border-outline-variant px-2 py-1 font-label text-label-sm text-on-surface-variant transition-colors hover:border-primary hover:text-primary"
+						aria-label={t("source.reactivateAria", { name: source.name })}
+					>
+						<Icon name="refresh" className="text-[14px]" />
+						{t("source.reactivate")}
+					</button>
+				) : null}
+				{onConfirm ? (
+					<button
+						type="button"
+						onClick={onConfirm}
+						className="ms-2 inline-flex items-center gap-1 rounded bg-primary-container px-2 py-1 font-label text-label-sm text-on-primary-container transition-colors hover:brightness-110"
+						aria-label={t("source.confirmAria", { name: source.name })}
+					>
+						<Icon name="verified" className="text-[14px]" />
+						{t("source.confirm")}
+					</button>
+				) : null}
 				<Tooltip
 					label={
 						source.enabled
@@ -2454,6 +2567,12 @@ function SourceFormDialog({
 	const [verifyResult, setVerifyResult] = useState<VerifySourceResult | null>(
 		null,
 	);
+	// v1.8.3 — Story Renderer + content-extraction mode. Both default to "auto"
+	// (pick by source type / engine default); a successful Test pre-fills the
+	// suggestion via "Apply suggestion".
+	const [storyRenderer, setStoryRenderer] = useState("auto");
+	const [extractionMode, setExtractionMode] =
+		useState<SourceExtractionMode>("auto");
 	// Geography/language tags (v1.8.0) — drive the group-by views on the page.
 	// Blank = untagged until set.
 	const [country, setCountry] = useState("");
@@ -2517,6 +2636,8 @@ function SourceFormDialog({
 		setTags((prev) => (prev.length === 0 ? prev : []));
 		setValues({});
 		setVerifyResult(null);
+		setStoryRenderer("auto");
+		setExtractionMode("auto");
 	}, [source]);
 
 	// Prefill when editing — after the manifest arrives (it decides which
@@ -2546,6 +2667,13 @@ function SourceFormDialog({
 				? prev
 				: next;
 		});
+		// v1.8.3 — Story Renderer + extraction mode prefill (independent of the
+		// manifest config fields, so it runs before the configFields guard).
+		setStoryRenderer(source.storyRenderer ?? "auto");
+		const ext = (
+			source.configuration?.extraction as SourceExtractionConfig | undefined
+		)?.mode;
+		setExtractionMode(ext ?? "auto");
 		if (configFields.length === 0) return; // manifest not loaded yet
 		const flat: Record<string, string> = {};
 		for (const f of configFields) {
@@ -2572,7 +2700,24 @@ function SourceFormDialog({
 			if (!trimmed) continue;
 			setDotted(out, key, trimmed);
 		}
+		// v1.8.3 — content-extraction mode. "auto" (engine default) stays out of
+		// the config entirely; an explicit mode is persisted for the engine.
+		if (extractionMode !== "auto") {
+			out.extraction = {
+				...(out.extraction as object | undefined),
+				mode: extractionMode,
+			};
+		}
 		return out;
+	};
+
+	/** v1.8.3 — accept the structure analysis suggestion (renderer + mode). */
+	const applySuggestion = (
+		renderer: string,
+		extraction: SourceExtractionMode,
+	) => {
+		setStoryRenderer(renderer);
+		setExtractionMode(extraction);
 	};
 
 	/**
@@ -2606,6 +2751,7 @@ function SourceFormDialog({
 				name,
 				category: finalCategory,
 				configuration: buildConfiguration(),
+				storyRenderer,
 				country: country || null,
 				city: city || null,
 				language: language || null,
@@ -2622,12 +2768,23 @@ function SourceFormDialog({
 
 	const verify = useMutation({
 		mutationFn: () =>
-			verifySource({
-				type,
-				url: primaryUrl,
-				configuration: buildConfiguration(),
-			}),
-		onSuccess: setVerifyResult,
+			// v1.8.3 — editing: the lifecycle Test (stores the structure analysis
+			// on the source, advancing it to "Awaiting confirmation" so the row's
+			// Confirm & activate applies the suggestion). Creating: the pre-save
+			// dry-run (nothing stored, the form shows the analysis inline).
+			isEdit && source
+				? verifySourceById(source.id)
+				: verifySource({
+						type,
+						url: primaryUrl,
+						configuration: buildConfiguration(),
+					}),
+		// v1.8.3 — an edit-mode lifecycle Test stores the analysis on the
+		// source; refresh the row so the "Awaiting confirmation" badge shows.
+		onSuccess: (result) => {
+			setVerifyResult(result);
+			if (isEdit && source) invalidate();
+		},
 		onError: (err) => {
 			setVerifyResult({
 				ok: false,
@@ -2689,6 +2846,7 @@ function SourceFormDialog({
 				type,
 				category: finalCategory,
 				configuration: buildConfiguration(),
+				storyRenderer,
 				country: country || null,
 				city: city || null,
 				language: language || null,
@@ -2869,6 +3027,76 @@ function SourceFormDialog({
 									))}
 								</div>
 							) : null}
+
+							{/* v1.8.3 — Story Renderer + content extraction: how this
+								    source's collected stories are rendered in the reader,
+								    and how the engine assembles their body. */}
+							<div className="space-y-3 border-t border-outline-variant pt-4">
+								<div>
+									<div className="mb-1 flex items-center gap-1">
+										<span className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">
+											{t("source.rendererLabel")}
+										</span>
+										<FieldHelp label={t("source.rendererHint")} />
+									</div>
+									<StoryRendererPicker
+										value={storyRenderer}
+										onChange={setStoryRenderer}
+										sourceType={type}
+										plugins={plugins}
+										ariaLabel={t("source.rendererAria")}
+									/>
+									{/* Deep link to the Story Renderer docs section (R-D06). */}
+									<Link
+										to="/docs#sources-story-renderer"
+										className="mt-1.5 inline-flex items-center gap-1 font-label text-label-sm text-secondary transition-colors hover:text-primary hover:underline"
+									>
+										<Icon name="school" className="text-[14px]" />
+										{t("source.rendererDocsLink")}
+									</Link>
+								</div>
+								<div>
+									<div className="mb-1 flex items-center gap-1">
+										<span className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">
+											{t("source.extractionLabel")}
+										</span>
+										<FieldHelp label={t("source.extractionHint")} />
+									</div>
+									<Select
+										value={extractionMode}
+										onChange={(v) =>
+											setExtractionMode(v as SourceExtractionMode)
+										}
+										aria-label={t("source.extractionAria")}
+										options={(
+											[
+												"auto",
+												"feed",
+												"page",
+												"snippet",
+											] as SourceExtractionMode[]
+										).map((m) => ({
+											value: m,
+											label: t(`source.extractionMode.${m}`),
+										}))}
+									/>
+								</div>
+							</div>
+
+							{/* v1.8.3 — structure analysis + live Story Renderer preview
+								    after a successful Test fetch. */}
+							{verifyResult && verifyResult.ok ? (
+								<StructureAnalysisPreview
+									result={verifyResult}
+									sourceType={type}
+									sourceName={name}
+									sourceCategory={finalCategory as SourceCategory}
+									storyRenderer={storyRenderer}
+									configuration={buildConfiguration()}
+									onApplySuggestion={applySuggestion}
+								/>
+							) : null}
+
 							<div>
 								<div className="mb-1 flex items-center gap-1">
 									<span className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">

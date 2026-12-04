@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+	<rect width="1600" height="1000" fill="#fdf6e3"/>
+	<rect x="36" y="36" width="1528" height="928" rx="24" fill="none" stroke="#c5a267" stroke-width="6" stroke-dasharray="30 22"/>
+	<circle cx="800" cy="440" r="46" fill="none" stroke="#c5a267" stroke-width="6"/>
+	<rect x="778" y="432" width="44" height="32" rx="8" fill="none" stroke="#c5a267" stroke-width="6"/>
+	<text x="800" y="560" text-anchor="middle" font-family="Georgia, serif" font-size="64" fill="#051916">your screenshot here</text>
+	<text x="800" y="630" text-anchor="middle" font-family="Georgia, serif" font-size="34" font-style="italic" fill="#6b7370">drop a real image into assets/ and point act3.screenshot at it</text>
+</svg>
