@@ -155,18 +155,17 @@ jobs:
       matrix:
         include:
           # ── macOS ────────────────────────────────────────────────────────
-          # Intel is cross-compiled on an Apple Silicon runner (macos-14) —
-          # the macos-13 Intel runners are slow and flaky. node_arch: x64 makes
-          # setup-node + pnpm rebuild (better-sqlite3) + the embedded portable
-          # node all produce x86_64 artifacts; Rust cross-compiles natively.
-          - os: macos-14
+          # macos-15 is a supported Apple Silicon runner. Intel stays
+          # cross-compiled: node_arch: x64 keeps Node and better-sqlite3 on
+          # x86_64 while Rust cross-compiles the shell.
+          - os: macos-15
             target: aarch64-apple-darwin
             label: macOS (Apple Silicon)
             artifact: vorynth-macos-arm64
             use-cross: false
             is-harmonyos: false
             node_arch: ""
-          - os: macos-14
+          - os: macos-15
             target: x86_64-apple-darwin
             label: macOS (Intel — cross-compiled on Apple Silicon)
             artifact: vorynth-macos-x64
