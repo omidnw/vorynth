@@ -18,6 +18,7 @@ import {
 } from "@/features/history/history-store.js";
 import { fetchProfile } from "@/features/profile/profile-api.js";
 import { fetchSettings } from "@/features/history/history-api.js";
+import { useGamingEnabled } from "@/features/gaming/use-gaming-enabled.js";
 
 /**
  * Fixed-column insight layout (examples/colors: "Fixed-Column Insight" model).
@@ -55,6 +56,10 @@ export function ShellLayout() {
 
 	// v1.8.1 — text labels next to the top-bar icons (Settings → Appearance).
 	const showHeaderLabels = settings?.["ui.showHeaderLabels"] !== false;
+
+	// v1.8.4 — Gaming is a bundled System Plugin, on by default; its sidebar
+	// entry disappears when the user turns it off in Settings.
+	const { enabled: gamingEnabled } = useGamingEnabled();
 
 	// v1.8.1 — every navigation starts at the top of the new page (the old
 	// scroll position used to carry over, so a deep-scrolled Brief left the
@@ -108,6 +113,13 @@ export function ShellLayout() {
 						icon="storage"
 						label={t("nav.sources")}
 					/>
+					{gamingEnabled ? (
+						<SidebarNavItem
+							to="/gaming"
+							icon="sports_esports"
+							label={t("nav.gaming")}
+						/>
+					) : null}
 					{showPlugins ? (
 						<SidebarNavItem
 							to="/plugins"

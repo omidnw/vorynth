@@ -53,6 +53,7 @@ describe("PluginsService", () => {
 
 			expect(rows.map((r) => r.id)).toEqual([
 				"api",
+				"gaming",
 				"github-releases",
 				"html",
 				"icons",
@@ -81,6 +82,7 @@ describe("PluginsService", () => {
 			const coreIds = list.filter((p) => p.core).map((p) => p.id);
 			expect(coreIds.sort()).toEqual([
 				"api",
+				"gaming",
 				"github-releases",
 				"icons",
 				"media-copyright",
@@ -295,7 +297,7 @@ describe("PluginsService", () => {
 			const svc = makeService(db);
 			svc.onModuleInit();
 			const list = await svc.list();
-			expect(list).toHaveLength(9);
+			expect(list).toHaveLength(10);
 			const html = list.find((p) => p.id === "html");
 			expect(html).toMatchObject({
 				name: "HTML Crawler",

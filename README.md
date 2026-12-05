@@ -118,6 +118,10 @@ localization, and report generation.
   retrieves relevant articles and answers with citations.
 - **Period summaries** — daily, weekly, monthly AI-generated briefs with
   takeaways, recommended actions, and semantic themes.
+- **Gaming (new)** — find Steam games by title through Wikidata (or by AppID),
+  or optionally use the Steam library installed on this device (opt-in, local
+  metadata only, no login access), and read official patch notes and update
+  announcements offline in a bounded cache you control.
 - **Background jobs** — generation runs asynchronously with live progress
   reporting. Close the app, come back to your brief.
 - **Backup & restore** — full database snapshots with manifest. One-click
@@ -171,7 +175,7 @@ localization, and report generation.
 
 ## Project status
 
-Version **1.8.3** — active development. See the in-app **Settings → Changelog**
+Version **1.8.4** — active development. See the in-app **Settings → Changelog**
 or the [changelog data](apps/desktop/src/features/changelog/changelog-data.ts).
 
 Policies that govern product decisions live in **[POLICY.md](POLICY.md)** —

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { DbModule } from "./db/db.module.js";
 import { CryptoModule } from "./modules/crypto/crypto.module.js";
+import { LocalCapabilityModule } from "./common/security/local-capability.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 import { SourcesModule } from "./modules/sources/sources.module.js";
 import { PluginsModule } from "./modules/plugins/plugins.module.js";
@@ -24,6 +25,7 @@ import { BookmarksModule } from "./modules/bookmarks/bookmarks.module.js";
 import { RetentionModule } from "./modules/retention/retention.module.js";
 import { TrashModule } from "./modules/trash/trash.module.js";
 import { UsageModule } from "./modules/usage/usage.module.js";
+import { GamingModule } from "./modules/gaming/gaming.module.js";
 
 /**
  * Root application module.
@@ -44,6 +46,8 @@ import { UsageModule } from "./modules/usage/usage.module.js";
 		}),
 		DbModule,
 		CryptoModule,
+		// v1.8.4 — shared trusted-desktop capability for private local routes.
+		LocalCapabilityModule,
 		HealthModule,
 		SourcesModule,
 		// v1.8.0 — adapter plugin registry (crawler + sources depend on it).
@@ -78,6 +82,8 @@ import { UsageModule } from "./modules/usage/usage.module.js";
 		UsageModule,
 		// v1.8.1 — network access mode + CORS allowlist (Developer settings).
 		NetworkModule,
+		// v1.8.4 — Gaming: the bundled System Plugin (Steam follow + notes).
+		GamingModule,
 	],
 })
 export class AppModule {}

@@ -77,6 +77,12 @@ vi.mock("@tauri-apps/api/core", () => ({
 }));
 
 // No runtime UI plugins contribute settings sections in this test.
+// Gaming's own settings card is covered in GamingSection.test; stub it here so
+// this page-shell test never issues Gaming network calls.
+vi.mock("@/features/settings/GamingSection.js", () => ({
+	GamingSection: () => null,
+}));
+
 vi.mock("@/features/plugins/PluginSettingsSections.js", () => ({
 	PluginSettingsSections: () => null,
 }));

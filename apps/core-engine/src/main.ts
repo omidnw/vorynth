@@ -77,7 +77,14 @@ async function bootstrap() {
 		// access mode the user chose in Settings → Advanced → Developer.
 		origin: (origin, cb) => cb(null, network.isOriginAllowed(origin)),
 		methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
-		allowedHeaders: ["Content-Type", "Authorization", "Accept"],
+		allowedHeaders: [
+			"Content-Type",
+			"Authorization",
+			"Accept",
+			// Trusted-desktop capability for private Gaming routes (v1.8.4).
+			// CORS only permits the header; authorization is checked in-engine.
+			"X-Vorynth-Local-Capability",
+		],
 	});
 
 	// v1.8.1 — serve the built frontend at the engine's root so the Developer

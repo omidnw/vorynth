@@ -22,6 +22,7 @@ export const de: TranslationCatalog = {
 		openSettings: "Einstellungen öffnen",
 		history: "Verlauf",
 		openHistory: "Verlauf öffnen",
+		gaming: "Spiele",
 		docsPages: "Seiten",
 		docsTransparency: "Transparenz",
 		docsExpand: "Dokumentationsabschnitte erweitern",
@@ -1850,5 +1851,394 @@ export const de: TranslationCatalog = {
 		jobFailedTitle: "Job fehlgeschlagen",
 		updateTitle: "Update verfügbar — Vorynth {{version}}",
 		updateBody: "Eine neuere Version ist bereit zur Installation. bildung",
+	},
+	gaming: {
+		title: "Spiele",
+		subtitle:
+			"Folge den Spielen, die dich interessieren, und lies ihre offiziellen Release-Notizen, Patch-Notizen und Update-Ankündigungen — lokal für Offline-Lesen gespeichert.",
+		loading: "Wird geladen…",
+		retry: "Erneut versuchen",
+		refreshAll: "Alle aktualisieren",
+		refresh: "Aktualisieren",
+		refreshing: "Wird aktualisiert…",
+		searchLabel: "Spiel suchen",
+		searchPlaceholder: "z. B. Counter-Strike 2",
+		searchHint:
+			"Durchsucht Wikidata nach Titel und ordnet das Spiel seiner Steam-AppID zu. Kein Konto, kein Schlüssel.",
+		searchManualHint:
+			"Die Titelsuche ist aus. Füge das Spiel unten per Steam-AppID hinzu — das funktioniert immer.",
+		searchButton: "Suchen",
+		searching: "Wikidata wird durchsucht…",
+		searchEmpty:
+			"Kein passendes Spiel in Wikidata gefunden. Prüfe die Schreibweise oder gib unten die AppID ein.",
+		searchUnavailable:
+			"Wikidata ist gerade nicht verfügbar. Füge das Spiel unten per AppID hinzu.",
+		appIdLabel: "Per Steam-AppID hinzufügen",
+		appIdPlaceholder: "z. B. 730",
+		appIdHint:
+			"Die Zahl im Steam-Shop-Link (/app/730/). Fügt das Spiel auch hinzu, wenn die Suche fehlschlägt.",
+		addGame: "Folgen",
+		adding: "Wird hinzugefügt…",
+		addError:
+			"Das Spiel konnte nicht hinzugefügt werden. Prüfe die AppID und versuche es erneut.",
+		followedTitle: "Gefolgte Spiele",
+		followedCount: "{{count}} gefolgt",
+		emptyTitle: "Noch keine Spiele gefolgt",
+		emptyBody:
+			"Suche oben ein Spiel oder füge es per Steam-AppID hinzu. Vorynth speichert hier seine offiziellen Notizen.",
+		errorBody: "Die gefolgten Spiele konnten nicht geladen werden.",
+		notesFor: "Notizen zu {{game}}",
+		notesError: "Diese Notizen konnten nicht geladen werden.",
+		noNotes: "Noch keine Notizen",
+		noNotesBody:
+			"Mit diesem Filter sind keine Notizen gespeichert. Aktualisiere oder wähle einen anderen Filter.",
+		updated: "Aktualisiert {{when}}",
+		neverUpdated: "Noch nicht aktualisiert",
+		filterAll: "Alle",
+		kindPatch: "Patch-Notizen",
+		kindAnnouncement: "Ankündigungen",
+		kindExternal: "Andere Berichte",
+		offlineTitle: "Gespeicherte Notizen werden angezeigt",
+		offlineBody:
+			"Die letzte Aktualisierung ist fehlgeschlagen. Gespeichertes bleibt offline lesbar.",
+		follow: "Folgen",
+		following: "Gefolgt",
+		followAria: "{{title}} folgen",
+		unfollow: "Nicht mehr folgen",
+		unfollowAria: "{{game}} nicht mehr folgen",
+		unfollowTitle: "Diesem Spiel nicht mehr folgen?",
+		unfollowMessage:
+			"{{game}} sowie gespeicherte Notizen und Bilder werden von diesem Gerät entfernt. Du kannst später wieder folgen.",
+		artworkFetch: "Artwork laden",
+		artworkFetching: "Artwork wird geladen…",
+		artworkFetchAria: "Steam-Artwork für {{game}} laden",
+		artworkFetchFailed:
+			"Steam-Artwork konnte nicht geladen werden. Versuche es erneut.",
+		localArtworkNote:
+			"Beim Import wird kein Artwork heruntergeladen. Nutze bei einem gefolgten Spiel „Artwork laden“, wenn du es möchtest (online).",
+		artworkAlt: "Artwork zu {{game}}",
+		cachedBadge: "Gespeichert",
+		unknownPublisher: "Publisher nicht angegeben",
+		noteCount: "{{count}} Notizen",
+		openStore: "Steam-Shop",
+		openOriginal: "Auf Steam lesen",
+		sourceSteam: "Steam (Valve)",
+		sourceWikidata: "Wikidata",
+		appIdShort: "AppID {{id}}",
+		cacheNote:
+			"Gespeicherte Notizen bleiben bis zu {{days}} Tage auf diesem Gerät. Nichts wird hochgeladen.",
+		manageCache: "Spiele-Cache verwalten",
+		localTitle: "Steam auf diesem Gerät",
+		localHint:
+			"Nutze optional die bereits installierte Steam-Bibliothek. Nach der Zustimmung liest Vorynth nur zwei bekannte Metadatendateien — niemals Login, Sitzung oder die Steam-Oberfläche.",
+		localDetected: "Steam auf diesem Gerät erkannt.",
+		localNotDetected: "Steam wurde auf diesem Gerät nicht erkannt.",
+		localInstallHint:
+			"Installiere Steam, melde dich dort bei Bedarf an und komm zurück. Die Anmeldung erfolgt in Steam — Vorynth fragt sie nicht ab, erkennt sie nicht und steuert sie nicht.",
+		localInstallLink: "Steam-Installationsseite öffnen (externer Browser)",
+		localUse: "Steam auf diesem Gerät verwenden",
+		localUsing: "Steam-Bibliothek dieses Geräts wird verwendet",
+		localModeBadge: "Lokaler Modus",
+		localNote:
+			"Der lokale Modus durchsucht nur installierte Steam-Spiele. Öffentliche Erkennung und Metadatenabfragen sind aus, ohne stillen Rückfall.",
+		localOnlineNotes:
+			"Notizen importierter Spiele benötigen weiterhin eine Online-Anfrage an Steam.",
+		localSignInNote:
+			"Die Anmeldung bei Steam (falls nötig) erfolgt in Steam. Vorynth erkennt und steuert sie nicht.",
+		localApps: "{{apps}} installierte Spiele in {{libraries}} Bibliotheken",
+		localRescan: "Bibliothek erneut scannen",
+		localDisconnect: "Steam trennen",
+		localDisconnectTitle: "Steam trennen?",
+		localDisconnectMessage:
+			"Gaming kehrt in den öffentlichen Modus zurück. Gefolgte Spiele und gespeicherte Notizen bleiben auf diesem Gerät.",
+		localInstalled: "Installiert",
+		localInstalledNote:
+			"Dies sind auf diesem Gerät installierte Spiele — keine Kauf-, Eigentums- oder vollständige Store-Liste.",
+		localFilterAll: "Alle installierten",
+		localFilterFollowing: "Gefolgt",
+		localNoFollowing: "Keine gefolgten Spiele in der Installationsliste.",
+		localDesktopRequired:
+			"Lokale Steam-Steuerungen sind nur in der Vorynth-Desktop-App verfügbar.",
+		recommendationTitle: "Gaming lokal mit Steam",
+		recommendationBody:
+			"Nutze die auf diesem Gerät installierte Steam-Bibliothek, um Spiele zu finden und zu importieren. Patch-Notizen bleiben in beiden Modi verfügbar.",
+		recommendationAction: "Steam in den Einstellungen einrichten",
+		localLibraryTitle: "Aus der Steam-Bibliothek importieren",
+		localLibraryHint:
+			"Wähle die installierten Spiele zum Folgen. Der Import nutzt nur lokale Metadaten — kein Netzwerk, keine Erkennung, kein Notiz-Download.",
+		localSearchPlaceholder: "Installierte Spiele durchsuchen",
+		localNoGames:
+			"Keine installierten Spiele gefunden. Liegt Steam an einem unüblichen Ort, wird es evtl. nicht erkannt.",
+		localSelected: "{{count}} ausgewählt",
+		localSelectAll: "Alle angezeigten auswählen",
+		localClear: "Leeren",
+		localImportListAria: "Spiele zum Importieren",
+		localImport: "Auswahl importieren",
+		localImporting: "Importiere…",
+		localImported: "Importiert",
+		localImportDone: "{{imported}} importiert, {{skipped}} übersprungen.",
+		localShowing: "{{shown}} von {{total}} angezeigt — Suche zum Eingrenzen.",
+		localFetchNotes: "Notizen abrufen (online)",
+		localSearchInSteam: "In Steam suchen",
+		localSearchInSteamHint:
+			"Öffnet den echten Steam-Client. Nichts startet vor dem Klick.",
+		localNotEnabled: "Lokaler Steam-Modus ist nicht aktiviert.",
+		localSearchEmpty: "Kein passendes Spiel in der lokalen Bibliothek.",
+		storeSearchTitle: "Steam-Shop durchsuchen",
+		storeSearchHint:
+			"Suche bei Steam nach Name, AppID oder Shop-Link. Ergebnisse stammen aus Valves öffentlichem Shop; Folgen ist eine separate Aktion.",
+		storeSuggestLabel: "Eines davon ausprobieren",
+		storeSuggestionFinals: "THE FINALS",
+		storeSuggestionApex: "Apex Legends",
+		storeSuggestAria: "{{name}} im Steam-Shop suchen",
+		storeUrlHint:
+			"Auch ein Steam-Shop-Link oder eine AppID wie 730 funktioniert.",
+		storeResultsCount: "{{count}} Steam-Shop-Ergebnisse",
+		followingNavHint: "Wähle ein Spiel, um seine Patch-Notes zu lesen.",
+		notesPlaceholderTitle: "Spiel auswählen",
+		notesPlaceholderBody:
+			"Wähle unter „Gefolgt“ ein Spiel, um hier seine offiziellen Patch-Notes und Ankündigungen zu lesen.",
+		libraryExpand: "Spiele importieren",
+		libraryHide: "Import ausblenden",
+		libraryInstalledCount: "{{count}} installierte Spiele",
+		notesFilterAria: "Notizen nach Typ filtern",
+		storeSearchPlaceholder: "Spielname, AppID oder Steam-Link",
+		storeSearchEmpty: "Keine Ergebnisse im Steam-Shop.",
+		storeSearchUnavailable: "Die Steam-Shop-Suche ist derzeit nicht verfügbar.",
+		storeOpenInSteam: "Steam-Shop öffnen",
+		storeSourceSteam: "Steam-Shop",
+		storeSourceManual: "AppID-Fallback",
+		inSteamLibrary: "In der Steam-Bibliothek",
+		myLibraryTitle: "Meine Bibliothek",
+		myLibraryCount: "{{total}} installierte Spiele · {{shown}} angezeigt",
+		myLibraryShowAll: "Alle anzeigen ({{count}})",
+		ownedTitle: "In der Steam-Bibliothek (optional)",
+		ownedHint:
+			"Vorynth erkennt das zuletzt auf diesem Gerät verwendete Steam-Konto, sodass du nie eine SteamID64 eingeben musst. Valve verlangt für diese Abfrage einen kostenlosen persönlichen Web-API-Schlüssel: einmal eingeben, optional auf diesem Gerät merken. Das belegt Bibliothekszugehörigkeit, keinen Kauf.",
+		ownedAccountLabel: "Steam-Konto: {{name}}",
+		ownedAccountId: "SteamID64 {{id}}",
+		ownedNoAccount:
+			"Steam ist installiert, aber es konnte kein angemeldetes Konto gelesen werden. Gib die Daten manuell ein.",
+		ownedUseAdvanced: "Daten manuell eingeben",
+		ownedSavedKey:
+			"Der auf diesem Gerät gespeicherte Steam-Web-API-Schlüssel wird verwendet.",
+		ownedForgetKey: "Gespeicherten Schlüssel vergessen",
+		ownedRememberKey: "Diesen Schlüssel auf diesem Gerät merken",
+		ownedRememberHint:
+			"Wird nur in der Vorynth-Desktop-App auf diesem Gerät gespeichert — nie in der Engine-Datenbank oder in Protokollen, und nur an Valves GetOwnedGames gesendet.",
+		ownedGetKey: "Steam-Web-API-Schlüssel holen",
+		ownedGetKeyHint:
+			"Valve verlangt für diese Abfrage einen kostenlosen persönlichen Schlüssel. Öffne Valves Seite, erstelle einen und füge ihn hier einmal ein.",
+		ownedAdvanced: "Erweitert",
+		ownedAdvancedHint:
+			"Andere SteamID64 oder einen anderen Schlüssel verwenden. Manuelle Werte haben Vorrang vor dem erkannten Konto.",
+		ownedApiKey: "Steam-Web-API-Schlüssel",
+		ownedSteamId: "SteamID64 (17 Ziffern)",
+		ownedRefresh: "Bibliothek aktualisieren",
+		ownedCachedHint:
+			"Aus dem Cache dieses Geräts geladen — „Bibliothek aktualisieren“ holt sie neu von Steam.",
+		ownedCachedAt: "Zwischengespeichert {{date}}",
+		ownedLoad: "Meine Bibliothek laden",
+		ownedLoading: "Wird geladen…",
+		ownedCount: "{{count}} Spiele in dieser Steam-Bibliothek sichtbar",
+		ownedClear: "Bibliotheksdaten löschen",
+		ownedNote:
+			"„In der Steam-Bibliothek“ bedeutet, dass das Spiel in der Spieleliste des Kontos erscheint; es belegt keinen Kauf.",
+		ownedError:
+			"Steam hat diese Bibliothek nicht zurückgegeben. Prüfe Schlüssel, SteamID64 und die öffentliche Sichtbarkeit der Spieldetails.",
+		imagePreviewTitle: "Patch-Notiz-Bild",
+		imageSourceLabel: "{{game}} · {{note}}",
+		imagePreviewError: "Dieses Bild konnte nicht vom Steam-CDN geladen werden.",
+		imageSaved: "Auf diesem Gerät gespeichert",
+		imageSave: "In Vorynth speichern",
+		imageSaving: "Wird gespeichert…",
+		imageRemove: "Gespeichertes Bild entfernen",
+		imageSaveError: "Das Bild konnte gerade nicht gespeichert werden.",
+		imageOpenSteam: "Original-Patch-Notiz öffnen",
+		imageClose: "Bild schließen",
+		imageCloseAction: "Schließen",
+		imageOpenAria: "Bildvorschau von {{game}}",
+		imageTipTitle: "Patch-Notiz-Bilder behalten?",
+		imageTipBody:
+			"Speichere Bilder auf diesem Gerät, um sie offline zu lesen. Nichts wird gespeichert, ohne dass du es wählst.",
+		imageTipAlways: "Bilder immer speichern",
+		imageTipDismiss: "Nicht mehr anzeigen",
+		imagesTitle: "Gespeicherte Bilder",
+		imagesHint:
+			"Bilder, die du aus Patch-Notizen behalten hast. Jedes zeigt seine Quelle und springt zu dieser Notiz.",
+		imagesMenu: "Gespeicherte Bilder",
+		imagesMenuHint: "Behaltene Bilder mit ihren Quell-Patch-Notizen",
+		imagesCount: "{{count}} gespeicherte Bilder",
+		imagesEmptyTitle: "Keine gespeicherten Bilder",
+		imagesEmptyBody:
+			"Öffne eine Patch-Notiz, wähle ein Bild und drücke in der Vorschau auf Speichern. Gespeicherte Bilder bleiben auf diesem Gerät, bis du sie entfernst.",
+		imagesOpenNote: "Patch-Notiz öffnen",
+		imagesSavedAt: "Gespeichert am {{date}}",
+		imagesDeleteTitle: "Dieses gespeicherte Bild entfernen?",
+		imagesDeleteMessage:
+			"Das Bild wird von diesem Gerät gelöscht. Die zwischengespeicherte Patch-Notiz bleibt.",
+		imagesDelete: "Bild entfernen",
+		imagesStorageNote:
+			"Gespeicherte Bilder sind deine Daten. Cache leeren löscht sie nie.",
+		settingsSaveImages: "Patch-Notiz-Bilder automatisch speichern",
+		settingsSaveImagesHint:
+			"Wenn aktiv, werden Bilder aktualisierter Patch-Notizen auf dieses Gerät geladen. Standardmäßig aus; Speichern aus der Vorschau funktioniert immer.",
+		settingsSavedImagesTitle: "Gespeicherte Bilder",
+		settingsSavedImagesHint:
+			"Bleiben auf diesem Gerät, bis du sie entfernst — Cache leeren berührt sie nie.",
+		settingsOpenSavedImages: "Gespeicherte Bilder verwalten",
+		settingsResetImageTips: "Bildtipps erneut anzeigen",
+		settingsResetImageTipsHint:
+			"Zeigt den Hinweis „Patch-Notiz-Bilder behalten?“ wieder an, nachdem du ihn ausgeblendet hast.",
+
+		externalLink: {
+			openInSteam: "In Steam öffnen",
+			recommended: "Empfohlen",
+			steamFailed:
+				"Steam konnte nicht geöffnet werden. Nutze stattdessen „Im Browser öffnen“.",
+			title: "Externen Link öffnen?",
+			body: "Dieser Link öffnet sich außerhalb von Vorynth im Standardbrowser.",
+			steamVerified: "Verifizierte Steam-Quelle",
+			steamHint:
+				"Das ist eine offizielle Steam-Domain, der Link ist sicher zu öffnen.",
+			miscellaneous: "Sonstige Quelle",
+			miscellaneousHint:
+				"Das ist keine Steam-Domain. Öffne den Link nur, wenn du der Adresse vertraust.",
+			address: "Adresse",
+			open: "Im Browser öffnen",
+			cancel: "Abbrechen",
+		},
+		aiGeneratedNotice:
+			"KI-generierte Analyse – kann falsch sein. Prüfe vor dem Handeln die zitierten Patch-Notes.",
+		aiEarlierPatch: "Früherer Patch",
+		aiLatestPatch: "Neuester Patch",
+		aiOpenCitation: "Quelle öffnen: {{title}}",
+		aiChanges: "Vorher & nachher",
+		aiInferredDirection:
+			"Buff/Nerf-Richtung ist eine KI-Interpretation; die Vorher/Nachher-Werte und Einheiten stammen aus den zitierten Notes.",
+		aiKeyPoints: "Wichtige Änderungen",
+		aiImplications: "Build & Spielstil",
+		aiFixes: "Fixes, Performance & Modi",
+		aiSources: "Zitierte Patch-Notes",
+		aiComparison: "Neuester vs. früherer",
+		aiBefore: "Vorher",
+		aiAfter: "Nachher",
+		aiMissingValue: "Wert in der zitierten Note nicht genannt",
+		aiDelta: "Änderung",
+		aiDirectionBuff: "Buff",
+		aiDirectionNerf: "Nerf",
+		aiDirectionMixed: "Gemischt",
+		aiDirectionNeutral: "Neutral",
+		aiDirectionUnknown: "Unklar",
+		aiEvidenceFact: "Dokumentiert",
+		aiEvidenceInference: "Schlussfolgerung",
+		aiEvidenceDesign: "Mögliche Designabsicht",
+		aiPanelTitle: "KI-Patch-Analyse",
+		aiPanelHint:
+			"Erzeuge ein kurzes Briefing, eine ausführliche Zusammenfassung oder vergleiche zwei Patches. Nichts läuft, bis du wählst; wiederholte Anfragen öffnen dasselbe gespeicherte Ergebnis.",
+		aiDesktopOnly:
+			"Die KI-Patch-Analyse ist in der Vorynth-Desktop-App verfügbar.",
+		aiError: "Die Analyse konnte nicht erzeugt werden. Versuche es erneut.",
+		aiNoModel:
+			"Es ist kein KI-Modell konfiguriert. Füge eines in den Einstellungen hinzu.",
+		aiOpenSettings: "KI-Einstellungen öffnen",
+		aiNoPatchNotes:
+			"Noch keine Patch-Notes gespeichert. Aktualisiere das Spiel, um seine offiziellen Notes zu laden.",
+		aiBrief: "Briefing",
+		aiSummary: "Zusammenfassung",
+		aiCompare: "Vergleichen",
+		aiBriefHint: "Die Kurzfassung: was sich geändert hat und warum es zählt.",
+		aiSummaryHint:
+			"Eine ausführliche, strukturierte Lesart des neuesten Patches.",
+		aiCompareHint:
+			"Vergleiche den neuesten Patch mit einem früheren deiner Wahl.",
+		aiBaselineLabel: "Vergleichen mit",
+		aiNoEarlier: "Es ist noch kein früherer Patch zum Vergleichen gespeichert.",
+		aiGenerating: "Wird erzeugt…",
+		aiGeneratedAt: "Erzeugt am {{when}}",
+		aiNoEvidence:
+			"Die KI lieferte keine Aussagen, die anhand der zitierten Notes prüfbar sind.",
+		aiHistoryTitle: "Gaming-Verlauf",
+		aiHistoryHint:
+			"Gespeicherte zitierte Analysen auf diesem Gerät. Öffne eine, um Quellen und Vergleichsbasis zu sehen.",
+		aiFilterGame: "Nach Spiel filtern",
+		aiFilterProvider: "Anbieter",
+		aiFilterType: "Typ",
+		aiHistoryError: "Der Gaming-Verlauf konnte nicht geladen werden.",
+		aiHistoryEmpty: "Noch keine Gaming-Analysen",
+		aiHistoryEmptyBody:
+			"Öffne die Patch-Notes eines Spiels und erzeuge ein Briefing, eine Zusammenfassung oder einen Vergleich. Gespeicherte Ergebnisse erscheinen hier.",
+		aiGoToGaming: "Zu Gaming",
+		aiHeadlineFallback: "Patch-Analyse",
+		aiHistoryLatest: "Neuester: {{title}} ({{date}})",
+		aiHistoryBaseline: "Früherer: {{title}} ({{date}})",
+		aiHistoryBack: "Zurück zum Gaming-Verlauf",
+		aiHistoryNotFound: "Diese gespeicherte Analyse wurde nicht gefunden",
+		aiHistoryNotFoundBody:
+			"Vielleicht wurde sie entfernt. Öffne den Gaming-Verlauf und wähle eine andere.",
+		aiLanguage: "KI-Sprache: {{language}}",
+		moreActions: "Weitere Gaming-Aktionen",
+		historyMenu: "Gaming-Verlauf",
+		historyMenuHint:
+			"Gespeicherte zitierte Briefing-, Zusammenfassungs- und Vergleichsergebnisse.",
+		aiOpenCitedPassage: "Zitierte Stelle in {{title}} öffnen",
+		aiCitationActionHint:
+			"Klicken, um die zitierte Stelle im Reader hervorzuheben →",
+		aiCitationUnavailableTitle:
+			"Die genaue Stelle konnte nicht hervorgehoben werden",
+		aiCitationMissingRecord:
+			"Die gespeicherte Analyse konnte nicht erneut geöffnet werden.",
+		aiCitationWrongIdentity:
+			"Dieses Zitat gehört zu einem anderen Spiel oder Patch.",
+		aiCitationMissingCitation:
+			"Die zitierte Stelle ist nicht Teil dieser gespeicherten Analyse.",
+		aiCitationMissingNote: "Diese Patch-Notiz ist nicht mehr im lokalen Cache.",
+		aiCitationMissingSnapshot:
+			"Die Analyse hat keinen Quell-Snapshot für diese Notiz behalten.",
+		aiCitationEdited:
+			"Die gespeicherte Notiz hat sich nach dieser Analyse geändert.",
+		aiCitationMissingAnchor:
+			"Diese Analyse wurde gespeichert, bevor genaue Stellen erfasst wurden.",
+		aiCitationAmbiguous:
+			"Die genaue Stelle konnte nicht eindeutig bestimmt werden.",
+		aiCitationOpenSource: "Original-Steam-Beitrag öffnen",
+		aiCitationArchived: "Archivierte Evidenz aus der gespeicherten Analyse",
+		aiHighlightedPassage: "Hervorgehobene zitierte Stelle",
+		aiCitationLoading: "Zitierte Stelle wird geöffnet…",
+		followingSearchPlaceholder: "Gefolgte Spiele durchsuchen",
+		followingShowing: "{{shown}} von {{total}} werden angezeigt",
+		followingSearchEmpty: "Kein gefolgtes Spiel passt zu dieser Suche.",
+		loadMore: "Mehr laden",
+		localCombinedCount:
+			"{{installed}} installiert · {{account}} weitere in der Steam-Bibliothek — {{shown}} von {{total}} angezeigt",
+		localSearchCombinedPlaceholder:
+			"Installierte Spiele oder Steam-Bibliothek durchsuchen",
+		localOwnedSearchHint:
+			"Nicht installierte Spiele aus deiner Steam-Bibliothek erscheinen ebenfalls in der Suche. Beim Folgen werden die Steam-Shop-Metadaten verwendet (online).",
+		noteImageAlt: "Patch-Notiz-Bild von {{game}}",
+		settingsTitle: "Spiele",
+		settingsHint:
+			"Eine mitgelieferte Systemfunktion — folge Steam-Spielen und lies ihre offiziellen Notizen offline. Kein Schlüssel, kein Entwicklermodus.",
+		settingsEnable: "Spiele anzeigen",
+		settingsEnableHint:
+			"Fügt Spiele zur Seitenleiste hinzu und hält Notizen aktuell. Ausschalten blendet die Seite aus und stoppt Anfragen, behält aber gespeicherte Daten bis zum Löschen.",
+		settingsAutoRefresh: "Im Hintergrund aktualisieren",
+		settingsAutoRefreshHint:
+			"Prüft gefolgte Spiele alle 30 Minuten, solange Spiele aktiv ist. Aus = nur die Aktualisieren-Schaltfläche.",
+		settingsTitleSearch: "Spiele nach Titel finden (Wikidata)",
+		settingsTitleSearchHint:
+			"Ordnet einen Titel über Wikidata der Steam-AppID zu (kein Schlüssel). Aus = nur per AppID hinzufügen.",
+		settingsDisabledNote:
+			"Spiele ist aus. Seite und Seitenleisteneintrag sind ausgeblendet und es gehen keine Anfragen raus. Gespeicherte Notizen bleiben bis zum Löschen.",
+		settingsCache: "Gespeicherte Inhalte",
+		settingsCacheStats:
+			"{{games}} Spiele · {{notes}} Notizen · {{files}} Bilder ({{size}})",
+		settingsRetention:
+			"Notizen bleiben {{days}} Tage; bis zu {{max}} Bilder werden gespeichert, die ältesten zuerst entfernt.",
+		settingsClearCache: "Cache leeren",
+		clearing: "Wird geleert…",
+		settingsClearTitle: "Spiele-Cache leeren?",
+		settingsClearMessage:
+			"Gespeicherte Notizen und Bilder werden von diesem Gerät entfernt. Gefolgte Spiele bleiben und ihre Notizen werden bei der nächsten Aktualisierung erneut geladen.",
 	},
 };

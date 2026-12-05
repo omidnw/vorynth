@@ -22,6 +22,7 @@ export const es: TranslationCatalog = {
 		openSettings: "Abrir ajustes",
 		history: "Historial",
 		openHistory: "Abrir historial",
+		gaming: "Juegos",
 		docsPages: "Páginas",
 		docsTransparency: "Transparencia",
 		docsExpand: "Expandir secciones de documentación",
@@ -1842,5 +1843,388 @@ export const es: TranslationCatalog = {
 		jobFailedTitle: "Trabajo fallido",
 		updateTitle: "Actualización disponible — Vorynth {{version}}",
 		updateBody: "Una versión más nueva está lista para instalar. educación",
+	},
+	gaming: {
+		title: "Juegos",
+		subtitle:
+			"Sigue los juegos que te interesan y lee sus notas de versión, notas de parche y anuncios oficiales — guardados aquí para leerlos sin conexión.",
+		loading: "Cargando…",
+		retry: "Reintentar",
+		refreshAll: "Actualizar todo",
+		refresh: "Actualizar",
+		refreshing: "Actualizando…",
+		searchLabel: "Buscar un juego",
+		searchPlaceholder: "p. ej. Counter-Strike 2",
+		searchHint:
+			"Busca por título en Wikidata y asocia el juego con su Steam AppID. Sin cuenta ni clave.",
+		searchManualHint:
+			"La búsqueda por título está desactivada. Añade el juego por su Steam AppID abajo — siempre funciona.",
+		searchButton: "Buscar",
+		searching: "Buscando en Wikidata…",
+		searchEmpty:
+			"No se encontró un juego coincidente en Wikidata. Revisa la ortografía o añade el AppID abajo.",
+		searchUnavailable:
+			"Wikidata no está disponible ahora. Añade el juego por AppID abajo.",
+		appIdLabel: "Añadir por Steam AppID",
+		appIdPlaceholder: "p. ej. 730",
+		appIdHint:
+			"El número del enlace de la tienda Steam (/app/730/). Añade el juego incluso si la búsqueda falla.",
+		addGame: "Seguir",
+		adding: "Añadiendo…",
+		addError:
+			"No se pudo seguir el juego. Revisa el AppID e inténtalo de nuevo.",
+		followedTitle: "Juegos seguidos",
+		followedCount: "{{count}} seguidos",
+		emptyTitle: "Aún no sigues ningún juego",
+		emptyBody:
+			"Busca un juego arriba o añádelo por su Steam AppID. Vorynth guardará aquí sus notas oficiales.",
+		errorBody: "No se pudieron cargar los juegos seguidos.",
+		notesFor: "Notas de {{game}}",
+		notesError: "No se pudieron cargar estas notas.",
+		noNotes: "Aún no hay notas",
+		noNotesBody:
+			"No hay notas guardadas con este filtro. Actualiza o elige otro filtro.",
+		updated: "Actualizado {{when}}",
+		neverUpdated: "Sin actualizar todavía",
+		filterAll: "Todas",
+		kindPatch: "Notas de parche",
+		kindAnnouncement: "Anuncios",
+		kindExternal: "Otra cobertura",
+		offlineTitle: "Mostrando notas guardadas",
+		offlineBody:
+			"La última actualización no funcionó. Lo guardado sigue disponible sin conexión.",
+		follow: "Seguir",
+		following: "Siguiendo",
+		followAria: "Seguir {{title}}",
+		unfollow: "Dejar de seguir",
+		unfollowAria: "Dejar de seguir {{game}}",
+		unfollowTitle: "¿Dejar de seguir este juego?",
+		unfollowMessage:
+			"{{game}} y sus notas e imágenes guardadas se eliminarán de este dispositivo. Puedes volver a seguirlo después.",
+		artworkFetch: "Obtener ilustración",
+		artworkFetching: "Obteniendo ilustración…",
+		artworkFetchAria: "Obtener la ilustración de Steam de {{game}}",
+		artworkFetchFailed:
+			"No se pudo obtener la ilustración de Steam. Inténtalo de nuevo.",
+		localArtworkNote:
+			"La ilustración no se descarga al importar. Usa «Obtener ilustración» en un juego seguido cuando la quieras (en línea).",
+		artworkAlt: "Imagen de {{game}}",
+		cachedBadge: "Guardado",
+		unknownPublisher: "Editor no indicado",
+		noteCount: "{{count}} notas",
+		openStore: "Tienda de Steam",
+		openOriginal: "Leer en Steam",
+		sourceSteam: "Steam (Valve)",
+		sourceWikidata: "Wikidata",
+		appIdShort: "AppID {{id}}",
+		cacheNote:
+			"Las notas guardadas se conservan hasta {{days}} días en este dispositivo. No se sube nada.",
+		manageCache: "Gestionar la caché de Juegos",
+		localTitle: "Steam en este dispositivo",
+		localHint:
+			"Usa opcionalmente la biblioteca de Steam ya instalada en este dispositivo. Tras aceptar, Vorynth solo lee dos archivos de metadatos conocidos — nunca tu inicio de sesión, la sesión ni la interfaz de Steam.",
+		localDetected: "Steam detectado en este dispositivo.",
+		localNotDetected: "No se detectó Steam en este dispositivo.",
+		localInstallHint:
+			"Instala Steam, inicia sesión allí si hace falta y vuelve. El inicio de sesión ocurre dentro de Steam — Vorynth no lo pide, detecta ni controla.",
+		localInstallLink:
+			"Abrir la página de instalación de Steam (navegador externo)",
+		localUse: "Usar Steam en este dispositivo",
+		localUsing: "Usando la biblioteca de Steam de este dispositivo",
+		localModeBadge: "Modo local",
+		localNote:
+			"El modo local solo busca en tus juegos de Steam instalados. El descubrimiento público y las consultas de metadatos están desactivados, sin retorno silencioso.",
+		localOnlineNotes:
+			"Las notas de los juegos importados aún requieren una petición online a Steam.",
+		localSignInNote:
+			"Iniciar sesión en Steam (si hace falta) ocurre dentro de Steam. Vorynth no lo detecta ni lo controla.",
+		localApps: "{{apps}} juegos instalados en {{libraries}} bibliotecas",
+		localRescan: "Volver a escanear la biblioteca",
+		localDisconnect: "Desconectar Steam",
+		localDisconnectTitle: "¿Desconectar Steam?",
+		localDisconnectMessage:
+			"Gaming vuelve al modo Público. Tus juegos seguidos y notas guardadas permanecen en este dispositivo.",
+		localInstalled: "Instalado",
+		localInstalledNote:
+			"Estos son juegos instalados en este dispositivo, no una lista de compras, propiedad ni de toda la tienda.",
+		localFilterAll: "Todos los instalados",
+		localFilterFollowing: "Siguiendo",
+		localNoFollowing: "No hay juegos seguidos en la lista de instalados.",
+		localDesktopRequired:
+			"Los controles locales de Steam están disponibles en la app de escritorio Vorynth.",
+		recommendationTitle: "Usa Gaming en local con Steam",
+		recommendationBody:
+			"Usa la biblioteca de Steam instalada en este dispositivo para buscar e importar juegos. Las notas de parches siguen disponibles en ambos modos.",
+		recommendationAction: "Configurar Steam en Ajustes",
+		localLibraryTitle: "Importar desde tu biblioteca de Steam",
+		localLibraryHint:
+			"Elige los juegos instalados que quieres seguir. La importación usa solo metadatos locales — sin red, descubrimiento ni descarga de notas.",
+		localSearchPlaceholder: "Buscar juegos instalados",
+		localNoGames:
+			"No se encontraron juegos instalados. Si Steam está en una ubicación no estándar, puede no detectarse.",
+		localSelected: "{{count}} seleccionados",
+		localSelectAll: "Seleccionar todo lo mostrado",
+		localClear: "Limpiar",
+		localImportListAria: "Juegos para importar",
+		localImport: "Importar seleccionados",
+		localImporting: "Importando…",
+		localImported: "Importado",
+		localImportDone: "Importados {{imported}}, omitidos {{skipped}}.",
+		localShowing: "Mostrando {{shown}} de {{total}} — busca para acotar.",
+		localFetchNotes: "Obtener notas (online)",
+		localSearchInSteam: "Buscar en Steam",
+		localSearchInSteamHint:
+			"Abre el cliente real de Steam. Nada se inicia hasta que hagas clic.",
+		localNotEnabled: "El modo local de Steam no está activado.",
+		localSearchEmpty: "Ningún juego coincide en tu biblioteca local.",
+		storeSearchTitle: "Buscar en la tienda de Steam",
+		storeSearchHint:
+			"Busca en Steam por nombre, AppID o enlace de la tienda. Los resultados vienen de la tienda pública de Valve; seguir es una acción aparte.",
+		storeSuggestLabel: "Prueba uno de estos",
+		storeSuggestionFinals: "THE FINALS",
+		storeSuggestionApex: "Apex Legends",
+		storeSuggestAria: "Buscar {{name}} en Steam",
+		storeUrlHint:
+			"También puedes pegar un enlace de la tienda de Steam o un AppID, por ejemplo 730.",
+		storeResultsCount: "{{count}} resultados de la tienda de Steam",
+		followingNavHint: "Selecciona un juego para leer sus notas de parche.",
+		notesPlaceholderTitle: "Selecciona un juego",
+		notesPlaceholderBody:
+			"Elige un juego en Siguiendo para leer aquí sus notas de parche y anuncios oficiales.",
+		libraryExpand: "Importar juegos",
+		libraryHide: "Ocultar importación",
+		libraryInstalledCount: "{{count}} juegos instalados",
+		notesFilterAria: "Filtrar notas por tipo",
+		storeSearchPlaceholder: "Nombre, AppID o enlace de Steam",
+		storeSearchEmpty: "No hay resultados en la tienda de Steam.",
+		storeSearchUnavailable:
+			"La búsqueda de la tienda de Steam no está disponible.",
+		storeOpenInSteam: "Abrir la tienda de Steam",
+		storeSourceSteam: "Tienda de Steam",
+		storeSourceManual: "Alternativa por AppID",
+		inSteamLibrary: "En la biblioteca de Steam",
+		myLibraryTitle: "Mi biblioteca",
+		myLibraryCount: "{{total}} juegos instalados · mostrando {{shown}}",
+		myLibraryShowAll: "Mostrar todo ({{count}})",
+		ownedTitle: "En la biblioteca de Steam (opcional)",
+		ownedHint:
+			"Vorynth detecta la última cuenta de Steam usada en este dispositivo, así que nunca escribes un SteamID64. Valve exige una clave Web API personal gratuita para esta consulta: introdúcela una vez y puede recordarse en este dispositivo. Esto demuestra pertenencia a la biblioteca, no una compra.",
+		ownedAccountLabel: "Cuenta de Steam: {{name}}",
+		ownedAccountId: "SteamID64 {{id}}",
+		ownedNoAccount:
+			"Steam está instalado, pero no se pudo leer ninguna cuenta con sesión iniciada. Introduce los datos manualmente.",
+		ownedUseAdvanced: "Introducir datos manualmente",
+		ownedSavedKey:
+			"Usando la clave de Steam Web API guardada en este dispositivo.",
+		ownedForgetKey: "Olvidar clave guardada",
+		ownedRememberKey: "Recordar esta clave en este dispositivo",
+		ownedRememberHint:
+			"Se guarda solo dentro de la app de escritorio Vorynth en este dispositivo — nunca en la base de datos del motor ni en registros, y se envía solo a GetOwnedGames de Valve.",
+		ownedGetKey: "Obtener una clave de Steam Web API",
+		ownedGetKeyHint:
+			"Valve exige una clave personal gratuita para esta consulta. Abre la página de Valve, crea una y pégala aquí una vez.",
+		ownedAdvanced: "Avanzado",
+		ownedAdvancedHint:
+			"Usa otro SteamID64 o clave. Los valores manuales prevalecen sobre la cuenta detectada.",
+		ownedApiKey: "Clave de Steam Web API",
+		ownedSteamId: "SteamID64 (17 dígitos)",
+		ownedRefresh: "Actualizar biblioteca",
+		ownedCachedHint:
+			"Cargada desde la caché de este dispositivo — Actualizar biblioteca la renueva desde Steam.",
+		ownedCachedAt: "En caché {{date}}",
+		ownedLoad: "Cargar mi biblioteca",
+		ownedLoading: "Cargando…",
+		ownedCount: "{{count}} juegos visibles en esta biblioteca de Steam",
+		ownedClear: "Borrar datos de la biblioteca",
+		ownedNote:
+			"«En la biblioteca de Steam» significa que el juego aparece en la lista de la cuenta; no demuestra un pago.",
+		ownedError:
+			"Steam no devolvió esta biblioteca. Revisa la clave, el SteamID64 y la visibilidad de los detalles del juego.",
+		imagePreviewTitle: "Imagen de la nota de parche",
+		imageSourceLabel: "{{game}} · {{note}}",
+		imagePreviewError: "No se pudo cargar esta imagen desde el CDN de Steam.",
+		imageSaved: "Guardada en este dispositivo",
+		imageSave: "Guardar en Vorynth",
+		imageSaving: "Guardando…",
+		imageRemove: "Quitar imagen guardada",
+		imageSaveError: "No se pudo guardar la imagen ahora.",
+		imageOpenSteam: "Abrir la nota de parche original",
+		imageClose: "Cerrar imagen",
+		imageCloseAction: "Cerrar",
+		imageOpenAria: "Vista previa de la imagen de {{game}}",
+		imageTipTitle: "¿Guardar imágenes de notas de parche?",
+		imageTipBody:
+			"Guarda imágenes en este dispositivo para leerlas sin conexión. No se guarda nada salvo que lo elijas.",
+		imageTipAlways: "Guardar siempre las imágenes",
+		imageTipDismiss: "No volver a mostrar esto",
+		imagesTitle: "Imágenes guardadas",
+		imagesHint:
+			"Imágenes que conservaste de las notas de parche. Cada una muestra su origen y salta a esa nota.",
+		imagesMenu: "Imágenes guardadas",
+		imagesMenuHint: "Imágenes que conservaste, con su nota de parche de origen",
+		imagesCount: "{{count}} imágenes guardadas",
+		imagesEmptyTitle: "No hay imágenes guardadas",
+		imagesEmptyBody:
+			"Abre una nota de parche, elige una imagen y pulsa Guardar en su vista previa. Las imágenes guardadas permanecen en este dispositivo hasta que las quites.",
+		imagesOpenNote: "Abrir la nota de parche",
+		imagesSavedAt: "Guardada el {{date}}",
+		imagesDeleteTitle: "¿Quitar esta imagen guardada?",
+		imagesDeleteMessage:
+			"La imagen se elimina de este dispositivo. La nota de parche en caché se conserva.",
+		imagesDelete: "Quitar imagen",
+		imagesStorageNote:
+			"Las imágenes guardadas son tus datos. Borrar la caché nunca las elimina.",
+		settingsSaveImages: "Guardar automáticamente las imágenes de las notas",
+		settingsSaveImagesHint:
+			"Cuando está activo, las imágenes de las notas refrescadas se descargan a este dispositivo. Desactivado por defecto; guardar una desde su vista previa siempre funciona.",
+		settingsSavedImagesTitle: "Imágenes guardadas",
+		settingsSavedImagesHint:
+			"Se conservan en este dispositivo hasta que las quites — Borrar caché nunca las toca.",
+		settingsOpenSavedImages: "Gestionar imágenes guardadas",
+		settingsResetImageTips: "Mostrar de nuevo los consejos de imágenes",
+		settingsResetImageTipsHint:
+			"Recupera la sugerencia «¿Guardar imágenes de notas de parche?» después de ocultarla.",
+
+		externalLink: {
+			openInSteam: "Abrir en Steam",
+			recommended: "Recomendado",
+			steamFailed: "No se pudo abrir Steam. Usa «Abrir en el navegador».",
+			title: "¿Abrir enlace externo?",
+			body: "Este enlace se abre fuera de Vorynth, en tu navegador predeterminado.",
+			steamVerified: "Fuente de Steam verificada",
+			steamHint: "Es un dominio oficial de Steam, así que es seguro abrirlo.",
+			miscellaneous: "Fuente miscelánea",
+			miscellaneousHint:
+				"No es un dominio de Steam. Ábrelo solo si confías en la dirección.",
+			address: "Dirección",
+			open: "Abrir en el navegador",
+			cancel: "Cancelar",
+		},
+		aiGeneratedNotice:
+			"Análisis generado por IA: puede ser incorrecto. Verifica las notas de parche citadas antes de actuar.",
+		aiEarlierPatch: "Parche anterior",
+		aiLatestPatch: "Último parche",
+		aiOpenCitation: "Abrir fuente: {{title}}",
+		aiChanges: "Antes y después",
+		aiInferredDirection:
+			"La dirección buff/nerf es una interpretación de la IA; los valores y unidades antes/después provienen de las notas citadas.",
+		aiKeyPoints: "Cambios clave",
+		aiImplications: "Build y estilo de juego",
+		aiFixes: "Correcciones, rendimiento y modos",
+		aiSources: "Notas de parche citadas",
+		aiComparison: "Último frente a anterior",
+		aiBefore: "Antes",
+		aiAfter: "Después",
+		aiMissingValue: "valor no indicado en la nota citada",
+		aiDelta: "Cambio",
+		aiDirectionBuff: "Mejora",
+		aiDirectionNerf: "Empeora",
+		aiDirectionMixed: "Mixto",
+		aiDirectionNeutral: "Neutral",
+		aiDirectionUnknown: "Poco claro",
+		aiEvidenceFact: "Documentado",
+		aiEvidenceInference: "Inferencia",
+		aiEvidenceDesign: "Posible intención de diseño",
+		aiPanelTitle: "Análisis de parches con IA",
+		aiPanelHint:
+			"Genera un resumen breve, un resumen detallado o compara dos parches. Nada se ejecuta hasta que elijas; las solicitudes repetidas reabren el mismo resultado guardado.",
+		aiDesktopOnly:
+			"El análisis de parches con IA está disponible en la app de escritorio de Vorynth.",
+		aiError: "No se pudo generar el análisis. Inténtalo de nuevo.",
+		aiNoModel: "No hay un modelo de IA configurado. Añade uno en Ajustes.",
+		aiOpenSettings: "Abrir ajustes de IA",
+		aiNoPatchNotes:
+			"Aún no hay notas de parche guardadas. Actualiza este juego para obtener sus notas oficiales.",
+		aiBrief: "Resumen breve",
+		aiSummary: "Resumen",
+		aiCompare: "Comparar",
+		aiBriefHint: "La versión corta: qué cambió y por qué importa.",
+		aiSummaryHint: "Una lectura detallada y estructurada del último parche.",
+		aiCompareHint: "Compara el último parche con uno anterior que elijas.",
+		aiBaselineLabel: "Comparar con",
+		aiNoEarlier: "Aún no hay un parche anterior guardado para comparar.",
+		aiGenerating: "Generando…",
+		aiGeneratedAt: "Generado el {{when}}",
+		aiNoEvidence:
+			"La IA no devolvió afirmaciones verificables con las notas citadas.",
+		aiHistoryTitle: "Historial de Gaming",
+		aiHistoryHint:
+			"Análisis citados guardados en este dispositivo. Reabre uno para ver sus fuentes y la base de comparación.",
+		aiFilterGame: "Filtrar por juego",
+		aiFilterProvider: "Proveedor",
+		aiFilterType: "Tipo",
+		aiHistoryError: "No se pudo cargar el historial de Gaming.",
+		aiHistoryEmpty: "Aún no hay análisis de Gaming",
+		aiHistoryEmptyBody:
+			"Abre las notas de parche de un juego y genera un resumen breve, un resumen o una comparación. Los resultados guardados aparecen aquí.",
+		aiGoToGaming: "Ir a Gaming",
+		aiHeadlineFallback: "Análisis de parche",
+		aiHistoryLatest: "Último: {{title}} ({{date}})",
+		aiHistoryBaseline: "Anterior: {{title}} ({{date}})",
+		aiHistoryBack: "Volver al historial de Gaming",
+		aiHistoryNotFound: "No se encontró este análisis guardado",
+		aiHistoryNotFoundBody:
+			"Puede que se haya eliminado. Abre el historial de Gaming para elegir otro.",
+		aiLanguage: "Idioma de IA: {{language}}",
+		moreActions: "Más acciones de Gaming",
+		historyMenu: "Historial de Gaming",
+		historyMenuHint:
+			"Resultados guardados y citados de resumen breve, resumen y comparación.",
+		aiOpenCitedPassage: "Abrir el pasaje citado en {{title}}",
+		aiCitationActionHint:
+			"Haz clic para resaltar el pasaje citado en el lector →",
+		aiCitationUnavailableTitle: "No se pudo resaltar el pasaje exacto",
+		aiCitationMissingRecord: "No se pudo reabrir el análisis guardado.",
+		aiCitationWrongIdentity: "Esta cita pertenece a otro juego o parche.",
+		aiCitationMissingCitation:
+			"El pasaje citado no forma parte de este análisis guardado.",
+		aiCitationMissingNote: "Esta nota de parche ya no está en la caché local.",
+		aiCitationMissingSnapshot:
+			"El análisis no conservó una instantánea de origen para esta nota.",
+		aiCitationEdited:
+			"La nota guardada cambió después de generar este análisis.",
+		aiCitationMissingAnchor:
+			"Este análisis se guardó antes de registrar pasajes exactos.",
+		aiCitationAmbiguous:
+			"No se pudo resolver el pasaje exacto de forma inequívoca.",
+		aiCitationOpenSource: "Abrir la publicación original de Steam",
+		aiCitationArchived: "Evidencia archivada del análisis guardado",
+		aiHighlightedPassage: "Pasaje citado resaltado",
+		aiCitationLoading: "Abriendo el pasaje citado…",
+		followingSearchPlaceholder: "Buscar juegos seguidos",
+		followingShowing: "Mostrando {{shown}} de {{total}}",
+		followingSearchEmpty: "Ningún juego seguido coincide con esta búsqueda.",
+		loadMore: "Mostrar más",
+		localCombinedCount:
+			"{{installed}} instalados · {{account}} más en la biblioteca de Steam — mostrando {{shown}} de {{total}}",
+		localSearchCombinedPlaceholder:
+			"Buscar juegos instalados o de la biblioteca de Steam",
+		localOwnedSearchHint:
+			"Los juegos de tu biblioteca de Steam que no están instalados también aparecen en la búsqueda. Seguir uno usa los metadatos de la tienda de Steam (en línea).",
+		noteImageAlt: "Imagen de la nota de parche de {{game}}",
+		settingsTitle: "Juegos",
+		settingsHint:
+			"Una función de sistema incluida — sigue juegos de Steam y lee sus notas oficiales sin conexión. Sin clave ni modo desarrollador.",
+		settingsEnable: "Mostrar Juegos",
+		settingsEnableHint:
+			"Añade Juegos a la barra lateral y mantiene las notas al día. Al desactivarlo se oculta la página y se detienen las peticiones, pero los datos guardados permanecen hasta que los borres.",
+		settingsAutoRefresh: "Actualizar en segundo plano",
+		settingsAutoRefreshHint:
+			"Revisa los juegos seguidos cada 30 minutos mientras Juegos está activo. Desactivado = solo el botón Actualizar.",
+		settingsTitleSearch: "Buscar juegos por título (Wikidata)",
+		settingsTitleSearchHint:
+			"Asocia un título con su Steam AppID mediante Wikidata (sin clave). Desactivado = añadir solo por AppID.",
+		settingsDisabledNote:
+			"Juegos está desactivado. Su página y su entrada en la barra lateral están ocultas y no se envían peticiones. Las notas guardadas permanecen hasta que las borres.",
+		settingsCache: "Contenido guardado",
+		settingsCacheStats:
+			"{{games}} juegos · {{notes}} notas · {{files}} imágenes ({{size}})",
+		settingsRetention:
+			"Las notas se conservan {{days}} días; se guardan hasta {{max}} imágenes y se eliminan primero las más antiguas.",
+		settingsClearCache: "Borrar caché",
+		clearing: "Borrando…",
+		settingsClearTitle: "¿Borrar la caché de Juegos?",
+		settingsClearMessage:
+			"Las notas e imágenes guardadas se eliminan de este dispositivo. Los juegos seguidos permanecen y sus notas se descargan de nuevo en la próxima actualización.",
 	},
 };

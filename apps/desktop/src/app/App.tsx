@@ -5,8 +5,13 @@ import { ShellLayout } from "./ShellLayout.js";
 import { BriefPage } from "@/pages/BriefPage.js";
 import { SourcesPage } from "@/pages/SourcesPage.js";
 import { PluginsPage } from "@/pages/PluginsPage.js";
+import { GamingPage } from "@/pages/GamingPage.js";
+import { GamingHistoryPage } from "@/pages/GamingHistoryPage.js";
+import { GamingImagesPage } from "@/pages/GamingImagesPage.js";
+import { GamingHistoryDetailPage } from "@/pages/GamingHistoryDetailPage.js";
 import { PluginPage } from "@/pages/PluginPage.js";
 import { RequireAdvanced } from "@/components/shell/RequireAdvanced.js";
+import { RequireGaming } from "@/components/shell/RequireGaming.js";
 import { DevOnly } from "@/components/shell/DevOnly.js";
 import { SettingsPage } from "@/pages/SettingsPage.js";
 import { InsightDetailPage } from "@/pages/InsightDetailPage.js";
@@ -118,6 +123,38 @@ export function App() {
 						}
 					/>
 					<Route path="/plugin/:id" element={<PluginPage />} />
+					<Route
+						path="/gaming"
+						element={
+							<RequireGaming>
+								<GamingPage />
+							</RequireGaming>
+						}
+					/>
+					<Route
+						path="/gaming/history"
+						element={
+							<RequireGaming>
+								<GamingHistoryPage />
+							</RequireGaming>
+						}
+					/>
+					<Route
+						path="/gaming/history/:id"
+						element={
+							<RequireGaming>
+								<GamingHistoryDetailPage />
+							</RequireGaming>
+						}
+					/>
+					<Route
+						path="/gaming/images"
+						element={
+							<RequireGaming>
+								<GamingImagesPage />
+							</RequireGaming>
+						}
+					/>
 					<Route path="/media" element={<MediaPage />} />
 					<Route path="/profile" element={<ProfilePage />} />
 					<Route path="/settings" element={<SettingsPage />} />

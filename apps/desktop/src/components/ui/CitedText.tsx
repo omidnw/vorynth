@@ -20,6 +20,9 @@ export function CitedText({
 	citations,
 	className,
 	titleFormatter = (title: string) => `Open: ${title}`,
+	onCitationClick,
+	citationLabelFormatter,
+	citationActionHint,
 }: {
 	text: string;
 	citations: Citation[];
@@ -28,6 +31,13 @@ export function CitedText({
 	 *  `t("search.openCitation", { title })` — the default keeps the English
 	 *  fallback for callers that aren't wired to translations yet. */
 	titleFormatter?: (title: string) => string;
+	/** When provided, a citation is an in-app action (e.g. open the exact
+	 *  cached patch-note passage) instead of an external Steam/article link. */
+	onCitationClick?: (citation: Citation) => void;
+	/** Accessible name for the in-app citation action. */
+	citationLabelFormatter?: (citation: Citation) => string;
+	/** Tooltip action line; defaults to the external-link wording. */
+	citationActionHint?: string;
 }) {
 	const byN = new Map(citations.map((c) => [c.n, c]));
 	const parts = parseCitedText(text, byN);
@@ -47,6 +57,9 @@ export function CitedText({
 						citation={part.citation ?? null}
 						dir={dir}
 						titleFormatter={titleFormatter}
+						onCitationClick={onCitationClick}
+						citationLabelFormatter={citationLabelFormatter}
+						citationActionHint={citationActionHint}
 					/>
 				);
 			})}
@@ -96,11 +109,17 @@ function CitationChip({
 	citation,
 	dir,
 	titleFormatter,
+	onCitationClick,
+	citationLabelFormatter,
+	citationActionHint,
 }: {
 	n: number;
 	citation: Citation | null;
 	dir: "ltr" | "rtl";
 	titleFormatter: (title: string) => string;
+	onCitationClick?: (citation: Citation) => void;
+	citationLabelFormatter?: (citation: Citation) => string;
+	citationActionHint?: string;
 }) {
 	const [hovered, setHovered] = useState(false);
 	const textDir = useTextDirection();
@@ -114,26 +133,49 @@ function CitationChip({
 		);
 	}
 
+	const chipClass =
+		"mx-0.5 inline-flex items-center rounded bg-secondary-container px-1 font-mono text-[10px] font-semibold text-on-secondary-container no-underline transition-colors hover:bg-secondary hover:text-on-secondary";
+	const chipContent = (
+		<>
+			{n}
+			{/* In RTL prose the icon sits LEFT of the number — flip the gap. */}
+			<Icon
+				name="open_in_new"
+				className={cn("text-[10px]", dir === "rtl" ? "mr-0.5" : "ml-0.5")}
+			/>
+		</>
+	);
+	const actionHint = citationActionHint ?? "Click to open source →";
+
 	return (
 		<span
 			className="relative inline-flex"
 			onMouseEnter={() => setHovered(true)}
 			onMouseLeave={() => setHovered(false)}
 		>
-			<a
-				href={citation.url}
-				target="_blank"
-				rel="noreferrer"
-				className="mx-0.5 inline-flex items-center rounded bg-secondary-container px-1 font-mono text-[10px] font-semibold text-on-secondary-container no-underline transition-colors hover:bg-secondary hover:text-on-secondary"
-				title={titleFormatter(citation.title)}
-			>
-				{n}
-				{/* In RTL prose the icon sits LEFT of the number — flip the gap. */}
-				<Icon
-					name="open_in_new"
-					className={cn("text-[10px]", dir === "rtl" ? "mr-0.5" : "ml-0.5")}
-				/>
-			</a>
+			{onCitationClick ? (
+				<button
+					type="button"
+					onClick={() => onCitationClick(citation)}
+					className={chipClass}
+					title={titleFormatter(citation.title)}
+					aria-label={
+						citationLabelFormatter?.(citation) ?? titleFormatter(citation.title)
+					}
+				>
+					{chipContent}
+				</button>
+			) : (
+				<a
+					href={citation.url}
+					target="_blank"
+					rel="noreferrer"
+					className={chipClass}
+					title={titleFormatter(citation.title)}
+				>
+					{chipContent}
+				</a>
+			)}
 
 			{hovered ? (
 				<span
@@ -155,7 +197,7 @@ function CitationChip({
 						</span>
 					) : null}
 					<span className="mt-2 block font-mono text-[10px] uppercase tracking-widest text-primary">
-						Click to open source →
+						{actionHint}
 					</span>
 				</span>
 			) : null}

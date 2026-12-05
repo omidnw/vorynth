@@ -22,6 +22,7 @@ import { TrashSection } from "@/features/settings/TrashSection.js";
 import { SourceListsSection } from "@/features/settings/SourceListsSection.js";
 import { SummaryLanguageSection } from "@/features/settings/SummaryLanguageSection.js";
 import { MediaSettingsSection } from "@/features/settings/MediaSettingsSection.js";
+import { GamingSection } from "@/features/settings/GamingSection.js";
 import { LaunchSection } from "@/features/settings/LaunchSection.js";
 import { AdvancedSection } from "@/features/settings/AdvancedSection.js";
 import { DeveloperSection } from "@/features/settings/DeveloperSection.js";
@@ -104,6 +105,11 @@ export function SettingsPage() {
 						id: "appearance",
 						search:
 							"appearance theme light dark colors font fonts text size custom theme",
+					},
+					{
+						id: "gaming",
+						search:
+							"gaming steam games patch notes release notes followed cache",
 					},
 					{
 						id: "language",
@@ -506,6 +512,12 @@ export function SettingsPage() {
 								<HeaderLabelsToggle />
 							</div>
 						</GhostCard>
+
+						{/* v1.8.4 — Gaming (bundled System Plugin): on/off, refresh
+						    behavior, search source, bounded cache controls. */}
+						<div data-search-id="gaming" className={hit("gaming")}>
+							<GamingSection />
+						</div>
 
 						{/* Welcome & Setup — re-open or skip the onboarding flow */}
 						<div data-search-id="welcome" className={hit("welcome")}>

@@ -1,4 +1,5 @@
 import { apiFetch, initCoreBaseUrl } from "@/lib/api/config";
+import { getLocalCapability } from "@/lib/api/local-capability";
 
 export interface BackupInfo {
 	name: string;
@@ -54,7 +55,13 @@ export async function deleteAllData(): Promise<{
  */
 export async function downloadBackup(name: string): Promise<void> {
 	const base = await initCoreBaseUrl();
-	const res = await fetch(`${base}/backup/${encodeURIComponent(name)}/file`);
+	const capability = getLocalCapability();
+	// Raw blob fetch must carry the same trusted-desktop proof as apiFetch;
+	// no-store keeps the private snapshot out of browser/shared caches.
+	const res = await fetch(`${base}/backup/${encodeURIComponent(name)}/file`, {
+		cache: "no-store",
+		headers: capability ? { "X-Vorynth-Local-Capability": capability } : {},
+	});
 	if (!res.ok) throw new Error(`download failed (HTTP ${res.status})`);
 	const blob = await res.blob();
 	const url = URL.createObjectURL(blob);

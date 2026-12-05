@@ -27,6 +27,7 @@ vi.mock("@/components/shell/ArchiveNavGroup.js", () => ({
 const mocks = vi.hoisted(() => ({
 	fetchProfile: vi.fn(),
 	fetchSettings: vi.fn(),
+	gamingEnabled: true,
 }));
 
 vi.mock("@/features/profile/profile-api.js", () => ({
@@ -34,6 +35,12 @@ vi.mock("@/features/profile/profile-api.js", () => ({
 }));
 vi.mock("@/features/history/history-api.js", () => ({
 	fetchSettings: mocks.fetchSettings,
+}));
+vi.mock("@/features/gaming/use-gaming-enabled.js", () => ({
+	useGamingEnabled: () => ({
+		enabled: mocks.gamingEnabled,
+		loading: false,
+	}),
 }));
 
 function renderShell() {
@@ -57,6 +64,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.fetchProfile.mockResolvedValue({});
 	mocks.fetchSettings.mockResolvedValue({});
+	mocks.gamingEnabled = true;
 });
 
 afterEach(async () => {
@@ -83,6 +91,23 @@ describe("ShellLayout — Plugins nav gated behind advanced features (v1.8.0)", 
 		// so there are two matches — at least one must exist.
 		const links = await screen.findAllByRole("link", { name: /Plugins/ });
 		expect(links.length).toBeGreaterThan(0);
+	});
+});
+
+describe("ShellLayout — Gaming plugin nav (v1.8.4)", () => {
+	it("shows the Gaming sidebar item while the plugin is enabled", async () => {
+		renderShell();
+		const links = await screen.findAllByRole("link", { name: /Gaming/ });
+		expect(links.length).toBeGreaterThan(0);
+	});
+
+	it("hides the Gaming sidebar item when the plugin is switched off", async () => {
+		mocks.gamingEnabled = false;
+		renderShell();
+		expect(await screen.findByText("Sources")).toBeInTheDocument();
+		expect(
+			screen.queryByRole("link", { name: /Gaming/ }),
+		).not.toBeInTheDocument();
 	});
 });
 

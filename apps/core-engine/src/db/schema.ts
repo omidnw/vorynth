@@ -8,9 +8,11 @@ import {
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import type {
+	GamingNoteImage,
 	PluginSecurityReport,
 	SourceConfiguration,
 	SourceStructureAnalysis,
+	SteamOwnedGame,
 	StoryRendererManifest,
 } from "@vorynth/types";
 
@@ -537,6 +539,175 @@ export const storyViews = sqliteTable("story_views", {
 		.default(sql`(unixepoch() * 1000)`),
 });
 
+// ── Gaming (v1.8.4) ────────────────────────────────────────────────────────
+// The bundled Gaming plugin's local cache. Games are user-owned follows
+// (AppID identity), notes are cached provider content keyed by the provider's
+// own stable id (Steam `gid`), and artwork rows point at bounded files on
+// disk. Nothing here is redistributed: the cache stays on the user's device
+// and can be cleared from Settings → Gaming (bounded retention).
+
+export const gamingGames = sqliteTable("gaming_games", {
+	/** `${provider}:${appId}` — one follow per game. */
+	id: text("id").primaryKey(),
+	provider: text("provider").notNull().default("steam"),
+	/** Stable provider identity (Steam AppID, numeric string). */
+	appId: text("app_id").notNull(),
+	title: text("title").notNull(),
+	publisher: text("publisher"),
+	developer: text("developer"),
+	/** Original store page — never rewritten or proxied. */
+	storeUrl: text("store_url").notNull(),
+	/** Provider artwork URL used for the last successful cache fill. */
+	artworkUrl: text("artwork_url"),
+	releaseDate: text("release_date"),
+	/**
+	 * Provenance (v1.8.4): "public" follows came from public discovery;
+	 * "local" follows were imported from this device's Steam library. Local
+	 * provenance is private — public HTTP never sees or mutates these rows.
+	 */
+	source: text("source", { enum: ["public", "local"] })
+		.notNull()
+		.default("public"),
+	followedAt: integer("followed_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+	lastRefreshedAt: integer("last_refreshed_at", { mode: "timestamp_ms" }),
+	/** Last refresh failure (shown, then cleared on success). */
+	lastError: text("last_error"),
+});
+
+export const gamingNotes = sqliteTable("gaming_notes", {
+	/** `${provider}:${providerItemId}` — stable provider dedup, never title/date. */
+	id: text("id").primaryKey(),
+	provider: text("provider").notNull().default("steam"),
+	appId: text("app_id").notNull(),
+	/** The provider's own item id (Steam `gid`). */
+	providerItemId: text("provider_item_id").notNull(),
+	title: text("title").notNull(),
+	url: text("url").notNull(),
+	author: text("author"),
+	feedName: text("feed_name"),
+	feedType: integer("feed_type"),
+	/** Provider tags verbatim (e.g. ["patchnotes"]). */
+	tags: text("tags", { mode: "json" })
+		.$type<string[]>()
+		.notNull()
+		.default(sql`'[]'`),
+	/** Only provider signals decide this — "patch" | "announcement" | "external". */
+	kind: text("kind", {
+		enum: ["patch", "announcement", "external"],
+	}).notNull(),
+	publishedAt: integer("published_at", { mode: "timestamp_ms" }).notNull(),
+	/** Sanitized plain text, readable offline. */
+	contentText: text("content_text").notNull(),
+	/** Validated Steam-CDN images with their position in `content_text`. */
+	images: text("images", { mode: "json" })
+		.$type<GamingNoteImage[]>()
+		.notNull()
+		.default(sql`'[]'`),
+	/** Publisher/feed credit ("Community Announcements", "PC Gamer", …). */
+	sourceLabel: text("source_label").notNull().default(""),
+	fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+});
+
+export const gamingArtwork = sqliteTable("gaming_artwork", {
+	appId: text("app_id").primaryKey(),
+	sourceUrl: text("source_url").notNull(),
+	/** File name inside the gaming artwork cache dir. */
+	fileName: text("file_name").notNull(),
+	contentType: text("content_type").notNull(),
+	bytes: integer("bytes").notNull(),
+	fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+	/** Bounded refresh: past this instant the image is re-fetched on demand. */
+	expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+});
+
+/**
+ * Cached account-library list (v1.8.4). GetOwnedGames needs a user key, so the
+ * successful result is cached by SteamID64 and served locally on later opens;
+ * an explicit Refresh replaces it. The key itself is never stored here.
+ */
+export const gamingOwnedCache = sqliteTable("gaming_owned_cache", {
+	/** 17-digit SteamID64 the list belongs to. */
+	steamId: text("steam_id").primaryKey(),
+	games: text("games", { mode: "json" })
+		.$type<SteamOwnedGame[]>()
+		.notNull()
+		.default(sql`'[]'`),
+	gameCount: integer("game_count").notNull().default(0),
+	fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+});
+
+/**
+ * User-kept note images (v1.8.4). Unlike the automatic artwork cache, these are
+ * explicit user ownership: an image is stored only after the user saves it (or
+ * after they enable the auto-save setting), and deleting one is permanent.
+ * Kept out of the note/artwork cache so "Clear cache" never destroys them.
+ */
+export const gamingSavedImages = sqliteTable("gaming_saved_images", {
+	/** `${noteId}:${sha256(url)}` — deterministic, so saving twice is idempotent. */
+	id: text("id").primaryKey(),
+	appId: text("app_id").notNull(),
+	noteId: text("note_id").notNull(),
+	gameTitle: text("game_title").notNull(),
+	noteTitle: text("note_title").notNull(),
+	noteUrl: text("note_url").notNull(),
+	sourceUrl: text("source_url").notNull(),
+	/** File name inside the gaming images dir. */
+	fileName: text("file_name").notNull(),
+	contentType: text("content_type").notNull(),
+	bytes: integer("bytes").notNull(),
+	savedAt: integer("saved_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+});
+
+/**
+ * Dedicated Gaming intelligence history (v1.8.4) — explicit, cited AI
+ * Brief/Summary/Compare results over cached patch notes. Deliberately separate
+ * from `brief_history`/`search_history`/`generated_history` so News, Archive
+ * and FTS never see or enumerate Gaming records (and vice versa). The
+ * `input_hash` unique index is the coalescing/cache key; one row per
+ * game + input versions + kind + locale.
+ */
+export const gamingIntelligence = sqliteTable("gaming_intelligence", {
+	id: text("id").primaryKey(),
+	/** Fixed plugin identity — not a generic News/Archive kind. */
+	sourcePlugin: text("source_plugin").notNull().default("gaming"),
+	provider: text("provider").notNull().default("steam"),
+	providerAppId: text("provider_app_id").notNull(),
+	gameTitle: text("game_title").notNull(),
+	kind: text("kind", {
+		enum: ["brief", "summary", "compare"],
+	}).notNull(),
+	language: text("language").notNull(),
+	/** sha256(game + input versions + kind + locale) — cache/coalesce key. */
+	inputHash: text("input_hash").notNull(),
+	latestNoteId: text("latest_note_id").notNull(),
+	latestPublishedAt: integer("latest_published_at", {
+		mode: "timestamp_ms",
+	}).notNull(),
+	baselineNoteId: text("baseline_note_id"),
+	baselinePublishedAt: integer("baseline_published_at", {
+		mode: "timestamp_ms",
+	}),
+	/** Validated GamingIntelligencePayload JSON. */
+	payload: text("payload", { mode: "json" }).$type<unknown>().notNull(),
+	tokensUsed: integer("tokens_used").notNull().default(0),
+	createdAt: integer("created_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+	updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+		.notNull()
+		.default(sql`(unixepoch() * 1000)`),
+});
+
 // ── App settings (key/value) ────────────────────────────────────────────────
 // Extensible store for user preferences that must sync across views (e.g.
 // whether keyword/AI searches are recorded into history). Seeded on migrate.
@@ -765,3 +936,9 @@ export type TagRow = typeof tags.$inferSelect;
 export type ContentItemTagRow = typeof contentItemTags.$inferSelect;
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type JobRow = typeof jobs.$inferSelect;
+export type GamingGameRow = typeof gamingGames.$inferSelect;
+export type GamingNoteRow = typeof gamingNotes.$inferSelect;
+export type GamingArtworkRow = typeof gamingArtwork.$inferSelect;
+export type GamingSavedImageRow = typeof gamingSavedImages.$inferSelect;
+export type GamingOwnedCacheRow = typeof gamingOwnedCache.$inferSelect;
+export type GamingIntelligenceRow = typeof gamingIntelligence.$inferSelect;

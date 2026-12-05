@@ -411,6 +411,45 @@ fn main() {
 /// process — and the shell probes for a free one).
 struct EnginePort(u16);
 
+/// Trusted-desktop capability (v1.8.4): the engine writes a mode-0600 handoff
+/// file at bootstrap; this IPC command reads it once, deletes it, and caches it
+/// in native memory. The value never appears in an HTTP endpoint or a log.
+struct LocalCapability(std::sync::Mutex<Option<String>>);
+
+fn local_capability_path() -> PathBuf {
+    let dir = std::env::var_os("VORYNTH_DATA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(default_data_dir);
+    dir.join(".local-capability")
+}
+
+#[tauri::command]
+fn local_capability(state: tauri::State<'_, LocalCapability>) -> Result<String, String> {
+    {
+        let guard = state.0.lock().unwrap_or_else(|err| err.into_inner());
+        if let Some(token) = guard.as_ref() {
+            return Ok(token.clone());
+        }
+    }
+
+    // The engine writes the handoff before it starts listening; wait briefly
+    // for the file so a fast first paint can't race the bootstrap.
+    let path = local_capability_path();
+    for _ in 0..100 {
+        if let Ok(raw) = std::fs::read_to_string(&path) {
+            let token = raw.trim().to_string();
+            if !token.is_empty() {
+                let _ = std::fs::remove_file(&path);
+                let mut guard = state.0.lock().unwrap_or_else(|err| err.into_inner());
+                *guard = Some(token.clone());
+                return Ok(token);
+            }
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    Err("local capability unavailable".into())
+}
+
 #[tauri::command]
 fn engine_port(port: tauri::State<'_, EnginePort>) -> u16 {
     port.0
@@ -599,7 +638,9 @@ fn run_tauri(port: u16, mut child: Option<Child>, start_hidden: bool) {
         .invoke_handler(tauri::generate_handler![
             shell_ops::open_plugins_folder,
             shell_ops::open_plugins_folder_in_terminal,
+            shell_ops::open_steam_uri,
             engine_port,
+            local_capability,
             set_background_mode,
             set_autostart,
             app_packaged,
@@ -610,6 +651,7 @@ fn run_tauri(port: u16, mut child: Option<Child>, start_hidden: bool) {
             // authoritative path (init-script/URL-param fallbacks are kept for
             // safety but the shell always tells the UI the real port).
             app.manage(EnginePort(port));
+            app.manage(LocalCapability(std::sync::Mutex::new(None)));
             app.manage(BackgroundMode(std::sync::atomic::AtomicBool::new(false)));
 
             let window =

@@ -91,6 +91,8 @@ async function findEnginePort(): Promise<number> {
 	return FIXED_PORT;
 }
 
+import { getLocalCapability } from "./local-capability.js";
+
 export const CORE_HOST = import.meta.env.VITE_CORE_HOST ?? "127.0.0.1";
 
 /** Sync base URL — correct in dev; upgraded to the discovered port in the
@@ -134,10 +136,12 @@ export async function apiFetch<T>(
 	init?: RequestInit,
 ): Promise<T> {
 	const base = await initCoreBaseUrl();
+	const capability = getLocalCapability();
 	const res = await fetch(`${base}${path}`, {
 		...init,
 		headers: {
 			...(init?.body ? { "Content-Type": "application/json" } : {}),
+			...(capability ? { "X-Vorynth-Local-Capability": capability } : {}),
 			...(init?.headers ?? {}),
 		},
 	});

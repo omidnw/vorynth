@@ -74,3 +74,33 @@ export function resolveDirFor(
 	mkdirSync(dir, { recursive: true });
 	return dir;
 }
+
+/**
+ * Gaming cache dir (v1.8.4) — bounded local artwork/notes cache for the
+ * bundled Gaming plugin. Sits under the data dir so it travels with backups
+ * and stays fully user-owned: deleting this folder (or Settings → Gaming →
+ * Clear cache) removes every cached image without touching followed games.
+ */
+export function resolveGamingDir(env: NodeJS.ProcessEnv = process.env): string {
+	const dir = join(resolveDataDir(env), "gaming");
+	mkdirSync(dir, { recursive: true });
+	return dir;
+}
+
+/** Artwork files for followed games (bounded; one file per app id). */
+export function resolveGamingArtworkDir(
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	const dir = join(resolveGamingDir(env), "artwork");
+	mkdirSync(dir, { recursive: true });
+	return dir;
+}
+
+/** User-kept patch-note images (explicit save, never the cache). */
+export function resolveGamingImagesDir(
+	env: NodeJS.ProcessEnv = process.env,
+): string {
+	const dir = join(resolveGamingDir(env), "images");
+	mkdirSync(dir, { recursive: true });
+	return dir;
+}

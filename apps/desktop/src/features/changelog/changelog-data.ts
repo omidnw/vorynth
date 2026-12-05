@@ -38,6 +38,149 @@ export interface Release {
 
 export const RELEASES: Release[] = [
 	{
+		version: "1.8.4",
+		codename: "Level The Signal",
+		date: "2026-12-05",
+		summary:
+			"Vorynth now follows the games you care about. Gaming is a bundled system feature, on by default: search a game by title (resolved through Wikidata's public, keyless catalogue) or add it by its Steam AppID, and its official release notes, patch notes and update announcements appear in one place — cached on your device so they read offline. Notes are labelled only from Steam's own signals (its 'patchnotes' tag and official announcement feeds), so Vorynth never guesses a version or invents a change. Everything is bounded and yours: artwork and note text have a retention window and a size cap, Settings shows the exact footprint, and Clear cache removes it. Turn Gaming off in Settings and the page disappears and its requests stop — nothing is deleted until you say so. This release adds no account, no API key, and nothing to configure in Developer Mode. If Steam is installed, an optional local mode can list and import your installed games with no network at all — opt-in, review, and disconnect whenever you like.",
+		changes: [
+			{
+				type: "new",
+				text: "Gaming — follow a Steam game by title search or by its AppID and read its official release notes, patch notes and update announcements in one place. Every note keeps its original publish date, author credit and a link to the original Steam post, and the game card links to its Steam store page.",
+			},
+			{
+				type: "new",
+				text: "Optional local Steam mode — if Steam is installed, Settings offers 'Use Steam on this device'. After you opt in, Vorynth lists your installed Steam games (across multiple libraries), lets you review and import the ones you want, and searches them locally. Importing adds no network requests at all. It reads only libraryfolders.vdf and appmanifest_*.acf after opt-in; before that it checks Steam's presence only. Your Steam login is never requested, read, or controlled — signing in (if needed) happens inside Steam.",
+			},
+			{
+				type: "new",
+				text: "Open games in Steam — Steam has no supported local search API, so when a Steam client is detected each game card's store action opens the real Steam client at that game through a strict steam:// link. Nothing launches until you click. When Steam is not installed (or outside the desktop app), the same action stays an ordinary external link to the Steam store page instead of a button that does nothing.",
+			},
+			{
+				type: "improved",
+				text: "Local mode keeps its own boundaries: Store Search remains an explicit separate action, imported games keep any existing notes and artwork, and fetching notes stays a clearly labelled online action. Disconnecting returns to Public mode explicitly and never deletes your games or notes. The local list is labelled 'Installed' (and 'Following' for what you follow) — never a purchase or ownership claim — with a full-library search before the three-row limit.",
+			},
+			{
+				type: "improved",
+				text: "No Steam account connection is offered in this release. Valve publishes no supported QR-login API for third-party apps, and client-protocol tokens are broader than read-only, so Vorynth does not ask for a password or Steam Guard code, read tokens from the Steam client, or show a Connect flow it cannot support safely. Local mode uses installed-game metadata only; prices are not shown because no permitted provider is configured (no scraping, no invented prices).",
+			},
+			{
+				type: "improved",
+				text: "Adding a game by Steam AppID now loads its real name, publisher and artwork too (resolved through Wikidata) instead of leaving a bare 'Steam app 730' label. If no matching item exists, the neutral AppID label remains.",
+			},
+			{
+				type: "improved",
+				text: "Notes read cleanly: Steam's own formatting is converted to plain text the way it was meant to look — section headers like MAPS stand alone, each list item becomes its own bullet, and leftover markup such as [/*] or [/p] never appears in the text.",
+			},
+			{
+				type: "new",
+				text: "Offline notes — note text is sanitized and stored locally, so a game's announcements stay readable with no connection. When a refresh fails, the page keeps showing what is already saved and says the refresh did not go through.",
+			},
+			{
+				type: "new",
+				text: "Reliable classification — a note is called 'Patch notes' only when Steam tags it that way, 'Announcement' when it comes from the game's official Steam feed, and 'Other coverage' otherwise. Vorynth never infers a version or a change from prose.",
+			},
+			{
+				type: "new",
+				text: "A bounded, clearable cache — artwork and notes have a retention window and a size cap, with the oldest artwork removed first. Settings → General → Gaming shows exactly what is stored (games, notes, images, size) and clears it after a confirmation.",
+			},
+			{
+				type: "improved",
+				text: "Gaming ships On and is switched in ordinary Settings, like any preference — no Developer Mode. Turning it off hides its page and sidebar entry and stops its background requests, while cached notes stay on the device until you clear them.",
+			},
+			{
+				type: "improved",
+				text: "No key, no account, no scraping: title search uses Wikidata's public, documented, keyless lookup (the P1733 Steam application ID property) and can be turned off, in which case adding a game by AppID always works. A same-named DLC, film, series, or bundle is never silently matched as the game. Nothing is uploaded, and the cache is never bundled or reshared.",
+			},
+		],
+		technical: [
+			{
+				type: "new",
+				text: "New Gaming engine module: title discovery through a dedicated Wikidata adapter (wbsearchentities → batch wbgetentities → P1733, with a bounded cache, request coalescing, Wikimedia User-Agent identification, serial spacing, daily cap, and backoff) and a separate Steam notes provider using the documented keyless ISteamNews/GetNewsForApp v2. Only items that are instances of video game are offered. No Steam store search, no appdetails metadata endpoint, no HTML scraping, no Web API key embedded, requested, or stored; IStoreService/GetAppList (key-required) is not used. Explicit AppID/store-link entry remains the fallback for unmatched titles.",
+			},
+			{
+				type: "new",
+				text: "Steam Store Search is now prominent and always available, even with Local Library enabled. Search by game name, AppID, or Steam store URL for real Valve store results; Follow is explicit and works for games that are not installed. Results are labeled Steam Store (or AppID fallback), deduplicated by AppID, and attributed to Valve.",
+			},
+			{
+				type: "new",
+				text: "My Library is a separate installed-games flow: three rows initially, the full total, search across the entire library before limiting, Show all, checkboxes that preserve selection across searches, and explicit single/multi import. Installed, Following, and In Steam Library are independent verified badges.",
+			},
+			{
+				type: "new",
+				text: "Optional In Steam Library lookup via Valve's documented GetOwnedGames without typing a SteamID64: Vorynth reads the last-used local Steam account (id and persona name only) and shows it as Steam account. Valve requires a personal Web API key, so the first use is a one-step activation; tick 'Remember this key on this device' and later loads are one click. The key is stored only inside the desktop webview on this device — never in the engine database or settings API, never logged — and Forget saved key removes it. Manual SteamID64 and key entry stays under Advanced. The result proves library membership, not payment.",
+			},
+			{
+				type: "improved",
+				text: "My Library search now covers both installed games and, after the optional GetOwnedGames lookup, games visible in the Steam library that are not installed. Those rows say In Steam Library (never Purchased); following one is an explicit Steam Store metadata action.",
+			},
+			{
+				type: "improved",
+				text: "The account-library list is cached on this device after the first successful load, keyed by SteamID64, so My Library shows it immediately on later visits — no Web API key and no Valve request. Refresh library fetches it again and updates the cache; Clear library data removes the cached list. The key itself is still never stored in the engine.",
+			},
+			{
+				type: "improved",
+				text: "Enabling Local Library alone no longer hides or implies Store Search, and makes no public background calls. The Gaming page now has a clear hierarchy: Store Search on top with idle examples, Following as a searchable card grid above the reader, Patch Notes as the primary reading panel below it, and My Library as a compact, collapsed-by-default import band that keeps three initial rows, full-library search, and persistent selection.",
+			},
+			{
+				type: "improved",
+				text: "Following now shows the first 10 followed games as cards with a search above them; Load More reveals the rest, and selecting a card shows its Patch Notes below.",
+			},
+			{
+				type: "improved",
+				text: "Imported local games now show their real state: import stays fully offline, artwork is not downloaded automatically, and a followed game offers an explicit Fetch artwork action that only uses Steam's CDN. Cached artwork appears in Following and the Patch Notes reader through the authorized desktop fetch; local artwork is not exposed to browser or LAN clients.",
+			},
+			{
+				type: "new",
+				text: "Gaming patch intelligence: explicit, cited AI Brief, Summary and Compare (latest vs a selectable earlier patch) with inline source links, documented/inference/design-intent labels, source-validated citations and values, derived before/after deltas, and a dedicated Gaming history (game/provider/type filters) reopened from the Gaming overflow menu. Clicking any citation opens the exact cached patch note and highlights the verified passage, with identity/passage checks and an explicit fallback when the note changed or the passage is missing/ambiguous — including reopened history and both sides of a comparison. Nothing runs automatically; identical requests are cached/coalesced by game, input versions, type and language.",
+			},
+			{
+				type: "improved",
+				text: "Gaming intelligence is isolated from News, Archive and FTS: it has its own database table and routes, only the sanitized cached notes required for the request reach the configured provider, every route requires the desktop capability, and each record retains the exact source snapshots/baseline so a stored Brief, Summary or Compare reopens with its citations intact.",
+			},
+			{
+				type: "improved",
+				text: "Patch-note images now appear inline at the position where they belong, loaded lazily from Steam's CDN (fastly) with a placeholder while loading and broken images hidden. Clicking an image opens a Vorynth preview modal — never a raw browser tab — showing the full image and its source. Saving is opt-in: Save to Vorynth for one image, or enable auto-save in Settings; a first-run suggestion explains it and 'Don't show me this again' hides it until you reset image tips. A new Saved images view (Gaming overflow menu) lists everything you kept with its game and patch-note source, jumps back to that note, and removes copies you no longer want. Saved images are separate from the cache, so Clear cache never deletes them. Videos and other embeds are still omitted; the cached text remains clean plain text. Existing cached notes gain inline positions on the next Refresh.",
+			},
+			{
+				type: "new",
+				text: "Leaving Vorynth is now a deliberate step: bare URLs in patch notes — and the note title, Read on Steam, and an image's source link — open a themed confirmation dialog first, showing the exact address and whether it is a verified Steam domain (store.steampowered.com, steamcommunity.com, …) or a miscellaneous external source. Only Open in browser launches the system browser. When a Steam client is detected, verified Steam links also get an Open in Steam action marked Recommended, next to the browser action, which opens the page in Steam's own browser; if Steam cannot be launched, the dialog reports it and the browser stays available. Steam links with query parameters such as ?l=english are recognized by host.",
+			},
+			{
+				type: "improved",
+				text: "A compact Steam setup recommendation now appears above Gaming's public discovery while local mode is off — whether Steam is installed or not. It opens Settings → Gaming and moves keyboard focus to the local Steam card with a visible ring; it never shows while status is loading, in a browser, or after local mode is enabled.",
+			},
+			{
+				type: "new",
+				text: "Backup privacy: every backup route now requires the same trusted-desktop capability as local Steam. Fresh exports, listing, restore/delete-all, and downloads of previously saved snapshots are denied to unauthenticated HTTP/LAN callers; backup list/download responses are no-store, and the desktop raw blob download sends the capability header. Authorized Settings backup flows are unchanged.",
+			},
+			{
+				type: "new",
+				text: "Trusted-desktop privacy boundary for local Steam (v1.8.4): the engine generates a per-process 32-byte capability, hands it off through a mode-0600 file that only the Tauri IPC command local_capability reads and deletes, and the webview sends it as a private header. Local Steam status/consent/library/import/cache routes and local-source followed-game/notes/artwork reads fail closed (403/404) without it — CORS, Origin, Host, loopback, and network mode are never treated as authorization. gaming_games.source separates public follows from private local imports so unauthenticated status/games responses are redacted/filtered.",
+			},
+			{
+				type: "new",
+				text: "Optional local Steam client mode: presence-only detection via known platform roots; after explicit opt-in, a bounded reader parses steamapps/libraryfolders.vdf and appmanifest_*.acf (size/count/depth/token caps, legacy + current library formats, multi-library dedup by validated AppID). Settings are app_settings keys (gaming.mode, gaming.localOptIn) — no schema change. Import and local search never call Wikidata, the provider, or artwork downloads. The desktop adds a strict steam:// Tauri command (validated numeric AppID, store/details shapes only) for the click-only Search in Steam action.",
+			},
+			{
+				type: "new",
+				text: "Additive-only schema: gaming_games (AppID identity), gaming_notes (provider item id + unique index for dedup, provider tags, sanitized text), gaming_artwork (bounded files under <data>/gaming/artwork). No shipped table is altered.",
+			},
+			{
+				type: "new",
+				text: "Bounded ingestion: per-request spacing, a daily cap, exponential backoff after failures, retention and per-game note caps, artwork host allowlist (*.steamstatic.com), content-type/size/magic-byte validation, and oldest-first eviction. The scheduled refresh checks the plugin's enabled state before any request.",
+			},
+			{
+				type: "new",
+				text: "Gaming registered as a built-in, trusted, non-locked System Plugin (id 'gaming', core, enabled by default). Routes refuse while disabled (GAMING_DISABLED); Clear cache remains available so an opt-out never traps data. RequireGaming guards /gaming; the sidebar entry and Settings card follow the same plugin state.",
+			},
+			{
+				type: "new",
+				text: "Tests: engine Jest coverage for follow/AppID identity, provider-signal classification, provider-id dedup, sanitization, artwork validation/expiry, offline/expiry/failure behavior, backoff, search modes, defaults and the disabled gate; desktop Vitest coverage for the page's states, filters, follow/unfollow, fallback artwork, offline banner, plus Settings toggle/cache and sidebar gating.",
+			},
+		],
+	},
+	{
 		version: "1.8.3",
 		codename: "Surface The Signal",
 		date: "2026-08-13",

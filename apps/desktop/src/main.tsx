@@ -8,6 +8,7 @@ import { PluginHostProvider } from "./plugins/PluginHostProvider.js";
 import { initTheme } from "./lib/theme/theme-store.js";
 import { initLocale } from "./i18n/locale-store.js";
 import { initCoreBaseUrl } from "./lib/api/config.js";
+import { initLocalCapability } from "./lib/api/local-capability.js";
 // Side-effect import: initializes the i18next instance (registers English).
 import "./i18n/instance.js";
 // Order matters: theme tokens must load before globals reference them.
@@ -33,6 +34,9 @@ const queryClient = new QueryClient({
 // request must target that port from the very first render.
 async function bootstrap() {
 	await initCoreBaseUrl();
+	// Must complete before the first render so private Gaming requests carry
+	// the trusted-desktop capability; failure leaves it null (fail closed).
+	await initLocalCapability();
 	createRoot(document.getElementById("root")!).render(
 		<StrictMode>
 			<QueryClientProvider client={queryClient}>

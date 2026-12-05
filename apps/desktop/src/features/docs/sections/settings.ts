@@ -168,7 +168,7 @@ export const settingsSection: DocsSection = {
 				{
 					icon: "storage",
 					label: "Data ownership",
-					text: "Backup the whole database to a .vorynth-backup file, restore from one, or delete all data — your data stays on your machine, and you decide.",
+					text: "Backup the whole database to a .vorynth-backup file, restore from one, or delete all data — your data stays on your machine, and you decide. Backup creation, listing, downloads (including previously saved snapshots), restore and delete-all require the Vorynth desktop app's trusted capability; other pages or LAN clients are refused.",
 				},
 			],
 		},

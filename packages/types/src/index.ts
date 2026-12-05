@@ -1343,7 +1343,7 @@ export interface TodaysBrief {
  * `/status` endpoint, the Settings page, the Changelog) reads this same
  * constant so they never drift.
  */
-export const VORYNTH_VERSION = "1.8.3";
+export const VORYNTH_VERSION = "1.8.4";
 
 /** Engine status surfaced to the UI (e.g. onboarding, settings). */
 export interface EngineStatus {
@@ -1899,6 +1899,35 @@ export type AppSettings = Record<string, unknown> & {
 	 */
 	"network.accessMode"?: "local" | "all" | "custom";
 	/**
+	 * v1.8.4 — Gaming plugin: refresh followed games in the background. When
+	 * false, nothing is fetched periodically; opening the Gaming page still
+	 * refreshes on demand (with the same rate limits).
+	 */
+	"gaming.autoRefresh"?: boolean;
+	/**
+	 * v1.8.4 — Gaming plugin: resolve a typed title to a Steam AppID through
+	 * Wikidata (documented, keyless, CC0). Turn it off to add games by AppID
+	 * only (the always-available path).
+	 */
+	"gaming.titleSearch"?: boolean;
+	/**
+	 * v1.8.4 — Gaming mode. "public" (default) discovers through Wikidata;
+	 * "local" searches only the opted-in local Steam library and never falls
+	 * back to public discovery. Switching back to "public" is manual.
+	 */
+	"gaming.mode"?: "public" | "local";
+	/**
+	 * v1.8.4 — explicit local Steam library opt-in. Set only after the user
+	 * reviews the explanation; presence is checked before this is ever true.
+	 */
+	"gaming.localOptIn"?: boolean;
+	/** v1.8.4 — how long cached notes/announcements are kept, in days. */
+	"gaming.retentionDays"?: number;
+	/** v1.8.4 — how long a cached artwork file is reused before re-fetch, days. */
+	"gaming.artworkCacheDays"?: number;
+	/** v1.8.4 — cached notes kept per followed game (newest first). */
+	"gaming.maxNotesPerGame"?: number;
+	/**
 	 * v1.8.1 — comma-separated IPs allowed alongside 127.0.0.1 when
 	 * `network.accessMode` is "custom" (e.g. "192.168.9.160,10.0.0.5").
 	 */
@@ -2156,4 +2185,511 @@ export interface AdvancedSearchQuery {
 	sources?: string[];
 	hasInsight?: boolean;
 	limit?: number;
+}
+
+// ── Gaming (v1.8.4) ─────────────────────────────────────────────────────────
+// A bundled System Plugin: follow a game by Steam AppID, read its official
+// release/patch notes and related announcements offline. Only Steam ships; the
+// provider interface is deliberately small so GOG/Epic/other permitted sources
+// can be added later without touching the UI.
+
+/** Provider id for a game source. Only "steam" ships in v1.8.4. */
+export type GamingProviderId = "steam";
+
+/**
+ * How a note was classified. Only provider-supplied signals are used —
+ * Steam's own `patchnotes` tag, its official-announcement feed, and the
+ * external-feed flag. Vorynth never infers a version or a change.
+ */
+export type GamingNoteKind = "patch" | "announcement" | "external";
+
+/** One game returned by a title search (not yet followed). */
+export interface GamingSearchResult {
+	provider: GamingProviderId;
+	/** Steam AppID — the stable identity of a game (Wikidata P1733). */
+	appId: string;
+	title: string;
+	/** Remote artwork URL from the provider (the engine caches it on follow). */
+	imageUrl?: string;
+	platforms?: string[];
+	/**
+	 * Wikidata item id (Q…). Discovery is cited and used to re-verify the
+	 * game's identity when following (v1.8.4).
+	 */
+	entityId?: string;
+	/** Wikidata short description, e.g. "2023 video game" — disambiguation. */
+	description?: string;
+	/** Publisher/developer labels from Wikidata (may be absent). */
+	publisher?: string | null;
+	developer?: string | null;
+}
+
+/** A followed game, as stored locally. */
+export interface GamingGame {
+	provider: GamingProviderId;
+	appId: string;
+	title: string;
+	publisher: string | null;
+	developer: string | null;
+	/** Original store page. Always the provider's own URL. */
+	storeUrl: string;
+	/**
+	 * Artwork to display: a site-relative engine path when the bounded local
+	 * cache holds the image, otherwise the provider's remote URL. Null when
+	 * neither is available (the UI then draws its initials fallback).
+	 */
+	artworkUrl: string | null;
+	/** True when `artworkUrl` points at the local bounded cache. */
+	artworkCached: boolean;
+	/**
+	 * Derived, never stored (v1.8.4): true when the game is present in the
+	 * currently scanned local Steam library. Null when unknown (public mode).
+	 * This means "installed", never a purchase/ownership claim.
+	 */
+	installed?: boolean | null;
+	releaseDate: string | null;
+	followedAt: number;
+	lastRefreshedAt: number | null;
+	lastError: string | null;
+	noteCount: number;
+}
+
+/** One validated image inside a cached note. */
+export interface GamingNoteImage {
+	/** https Steam-CDN image URL (validated). */
+	url: string;
+	/**
+	 * Index in `contentText` where the image appeared, or `null` for notes
+	 * cached before positions were recorded (rendered after the text).
+	 */
+	offset: number | null;
+}
+
+/** One cached note/announcement for a followed game. */
+export interface GamingNote {
+	id: string;
+	provider: GamingProviderId;
+	appId: string;
+	/** Stable provider identity (Steam's `gid`) — the dedup key. */
+	providerItemId: string;
+	title: string;
+	/** Original provider link — never rewritten. */
+	url: string;
+	author: string | null;
+	feedName: string | null;
+	feedType: number | null;
+	/** Provider tags verbatim (e.g. "patchnotes"). */
+	tags: string[];
+	kind: GamingNoteKind;
+	/** Epoch milliseconds. */
+	publishedAt: number;
+	/** Sanitized plain text — safe to render, readable offline. */
+	contentText: string;
+	/** Validated Steam-CDN images with their position in `contentText`. */
+	images: GamingNoteImage[];
+	/** Publisher/feed credit shown with the note ("Community Announcements"). */
+	sourceLabel: string;
+	fetchedAt: number;
+}
+
+/** One note image the user explicitly kept on this device. */
+export interface GamingSavedImage {
+	/** Deterministic `${noteId}:${sha256(url)}` identity. */
+	id: string;
+	appId: string;
+	noteId: string;
+	gameTitle: string;
+	noteTitle: string;
+	/** Original note permalink — the source of the image. */
+	noteUrl: string;
+	/** Validated Steam-CDN URL the image came from. */
+	sourceUrl: string;
+	contentType: string;
+	bytes: number;
+	savedAt: number;
+	/** Authorized desktop blob path. */
+	fileUrl: string;
+}
+
+/** `POST /gaming/images` — keep one image from a cached note. */
+export interface GamingSaveImageInput {
+	noteId: string;
+	/** Must be one of that note's validated Steam-CDN images. */
+	url: string;
+}
+
+/** Local cache footprint, surfaced in Settings so the user can clear it. */
+export interface GamingCacheStats {
+	games: number;
+	notes: number;
+	artworkFiles: number;
+	artworkBytes: number;
+}
+
+/** Retention/refresh bounds (documented in Settings → Gaming). */
+export interface GamingLimits {
+	/** Automatic refresh interval, minutes. */
+	refreshMinutes: number;
+	/** Cached notes older than this are pruned, days. */
+	retentionDays: number;
+	maxNotesPerGame: number;
+	maxArtworkFiles: number;
+	maxArtworkBytes: number;
+}
+
+// ── Gaming: optional local Steam client mode (v1.8.4) ──────────────────────
+// Presence is checked before opt-in; library metadata is read only after an
+// explicit opt-in. Imported games never trigger public discovery or metadata
+// lookups. Steam notes remain a separate, explicitly online action.
+
+/** Which discovery/import source the Gaming page uses. */
+export type GamingMode = "public" | "local";
+
+/** One installed game found in a local Steam library. */
+export interface SteamLocalApp {
+	appId: string;
+	name: string;
+	/** Install folder from the ACF manifest (not a full path). */
+	installdir: string;
+	/** Library root it came from — review/debugging only. */
+	library: string;
+	/** Already followed in Vorynth. */
+	imported: boolean;
+}
+
+/**
+ * Last-used local Steam account (v1.8.4). Read from Steam's own
+ * `config/loginusers.vdf` so the optional account-library lookup does not ask a
+ * non-technical user to type a SteamID64. Metadata only — never a password,
+ * session, cookie, or token. Only returned to the trusted desktop.
+ */
+export interface SteamLocalAccount {
+	/** 17-digit SteamID64. */
+	steamId64: string;
+	/** Steam persona (display) name. */
+	personaName: string;
+}
+
+/** `GET /gaming/steam/status` — presence + opt-in + last scan summary. */
+export interface SteamLocalStatus {
+	/** Steam installation detected (presence only before opt-in). */
+	detected: boolean;
+	optedIn: boolean;
+	mode: GamingMode;
+	libraries: number;
+	apps: number;
+	scannedAt: number | null;
+	/** Last-used local account, when one can be read. Authorized desktop only. */
+	account?: SteamLocalAccount | null;
+}
+
+/** `POST /gaming/steam/import` result. */
+export interface SteamLocalImportResult {
+	imported: number;
+	/** Already followed (left untouched, including notes/artwork). */
+	skipped: number;
+	/** Requested AppIDs that are not in the local library now. */
+	invalid: string[];
+}
+
+/** `GET /gaming/status` — the plugin's whole surface in one payload. */
+export interface GamingStatus {
+	/** Effective plugin enable state (Settings toggle). */
+	enabled: boolean;
+	provider: GamingProviderId;
+	/** Attribution line the UI must show with provider content. */
+	attribution: string;
+	/**
+	 * How title search resolves. "wikidata" = the documented, keyless Wikidata
+	 * lookup (P1733 → Steam AppID); "manual" = the user adds AppIDs only;
+	 * "local" = search the opted-in local Steam library (no network).
+	 */
+	searchMode: "wikidata" | "manual" | "local";
+	/** Active mode; "local" never falls back to public discovery. */
+	mode: GamingMode;
+	/** Presence/opt-in/scan summary for the local Steam mode. */
+	steam: Omit<SteamLocalStatus, "mode">;
+	/** Discovery citation — separate from the notes provider. */
+	discovery: {
+		id: "wikidata";
+		label: string;
+		attribution: string;
+	};
+	cache: GamingCacheStats;
+	limits: GamingLimits;
+	lastRefreshAt: number | null;
+	nextRefreshAt: number | null;
+}
+
+/** One Steam Store search result (public store page). */
+export interface SteamStoreSearchResult {
+	provider: "steam";
+	appId: string;
+	title: string;
+	/** Remote store capsule URL (Steam CDN only). */
+	imageUrl: string | null;
+	storeUrl: string;
+	/** "steam-store" for parsed store results; "manual" for AppID fallback. */
+	source: "steam-store" | "manual";
+}
+
+/** `GET /gaming/store/search?q=` — explicit public store query. */
+export interface SteamStoreSearchResponse {
+	query: string;
+	results: SteamStoreSearchResult[];
+	source: "steam-store";
+	/** True when Valve's store page could not be reached/parsed. */
+	unavailable: boolean;
+	attribution: string;
+}
+
+/** Body for the optional documented GetOwnedGames lookup. */
+export interface SteamOwnedGamesInput {
+	/** Steam Web API key supplied by the user for this request only. */
+	apiKey: string;
+	/** 17-digit SteamID64. */
+	steamId: string;
+}
+
+/** One game visible in the account's Steam library (names for local search). */
+export interface SteamOwnedGame {
+	appId: string;
+	name: string;
+	/** Minutes played, when Valve returns it. */
+	playtimeForever: number | null;
+}
+
+/** `POST /gaming/steam/owned` — library membership only, never payment. */
+export interface SteamOwnedGamesResult {
+	appIds: string[];
+	/** Account-library games with names so My Library can search them too. */
+	games: SteamOwnedGame[];
+	count: number;
+	source: "steam-web-api";
+	/** Explains that this proves library membership, not a purchase. */
+	note: string;
+	/** When Valve last returned this list, epoch ms. */
+	fetchedAt?: number;
+	/** True when served from the local cache (no Valve request was made). */
+	fromCache?: boolean;
+}
+
+/** Body for following a game. Use an AppID, or paste a Steam store URL. */
+export interface FollowGamingGameInput {
+	appId?: string;
+	storeUrl?: string;
+	/**
+	 * Explicit source. "store" follows a Steam Store result (allowed even in
+	 * local mode); omitting it preserves the library-only behavior in local mode.
+	 */
+	source?: "store" | "library";
+	/** Store result title (Steam-provided; sanitized by the engine). */
+	title?: string;
+	/** Store result capsule URL (Steam CDN; validated before caching). */
+	imageUrl?: string;
+	/**
+	 * Wikidata item id from a discovery result (v1.8.4). When present, the game
+	 * is re-verified from Wikidata (P1733 must match the AppID) instead of
+	 * trusting the UI payload.
+	 */
+	entityId?: string;
+}
+
+/** `GET /gaming/search?q=` — public discovery results plus mode. */
+export interface GamingSearchResponse {
+	/** "local" means the local library was searched (no network). */
+	mode: "wikidata" | "manual" | "local";
+	results: GamingSearchResult[];
+	/** True when discovery could not be reached (as opposed to no matches). */
+	unavailable?: boolean;
+}
+
+/**
+ * `GET /gaming/games/:appId/notes` — cached notes plus freshness. Cached
+ * content is always returned when a live refresh fails, so notes stay
+ * readable offline.
+ */
+export interface GamingNotesResponse {
+	appId: string;
+	title: string;
+	notes: GamingNote[];
+	lastRefreshedAt: number | null;
+	/** True when the cache is older than the refresh interval. */
+	stale: boolean;
+	/** Last refresh failure, if the newest attempt did not succeed. */
+	error: string | null;
+}
+
+// ── Gaming intelligence (v1.8.4) ───────────────────────────────────────────
+// Dedicated, user-triggered AI analysis of a game's cached patch notes. This is
+// NOT News intelligence: it has its own table, endpoints, prompts and history,
+// and never touches the News brief pipeline, Archive or FTS. Every record keeps
+// the exact sanitized snapshots it was generated from so it can be reopened.
+
+/** AI generation kinds for a game's cached patch notes. */
+export type GamingIntelligenceKind = "brief" | "summary" | "compare";
+
+/** How strongly the cited notes support a statement. */
+export type GamingEvidenceKind = "fact" | "inference" | "design-intent";
+
+/** Direction of a before/after change — an interpretation, never a source fact. */
+export type GamingChangeDirection =
+	"buff" | "nerf" | "mixed" | "neutral" | "unknown";
+
+/** One stored, cited source snapshot (latest or comparison baseline). */
+export interface GamingPatchSnapshot {
+	/** Stable cached-note id (`steam:<gid>`), never the title/date. */
+	id: string;
+	title: string;
+	url: string;
+	publishedAt: number;
+	sourceLabel: string;
+	kind: GamingNoteKind;
+	/** Sanitized cached text used for this generation (bounded). */
+	contentText: string;
+	/** Hash of the sanitized version; part of the generation identity. */
+	contentHash: string;
+	role: "latest" | "baseline";
+}
+
+/** A verified passage inside the cited sanitized patch note. */
+export interface GamingCitationAnchor {
+	/** Exact substring copied from the sanitized cached note. */
+	quote: string;
+	/** Sanitized note hash captured at generation time (edit detection). */
+	contentHash: string;
+	/** 0-based occurrence of `quote` in that sanitized note. */
+	occurrence: number;
+	/** Verified short context immediately before/after the quote. */
+	before: string;
+	after: string;
+}
+
+/** One inline `[N]` citation, resolved to a supplied snapshot. */
+export interface GamingCitation {
+	n: number;
+	noteId: string;
+	title: string;
+	url: string;
+	publishedAt: number;
+	sourceLabel: string;
+	kind: GamingNoteKind;
+	role: "latest" | "baseline";
+	/** Verified passage anchor, or null when the model gave none/ambiguous. */
+	anchor: GamingCitationAnchor | null;
+}
+
+/** A cited claim, tagged by how strongly the notes support it. */
+export interface GamingIntelligencePoint {
+	text: string;
+	evidence: GamingEvidenceKind;
+	/** `[N]` numbers referenced in `text` and validated by the engine. */
+	citations: number[];
+}
+
+/** One sourced before/after value, with a derived (never invented) delta. */
+export interface GamingChange {
+	metric: string;
+	before: string | null;
+	after: string | null;
+	unit: string | null;
+	direction: GamingChangeDirection;
+	evidence: GamingEvidenceKind;
+	/** Derived absolute change when both values are numeric; else null. */
+	delta: string | null;
+	/** Derived percent change when `before` is numeric and non-zero; else null. */
+	deltaPercent: number | null;
+	text: string;
+	citations: number[];
+}
+
+/** Validated AI payload stored with a Gaming history record. */
+export interface GamingIntelligencePayload {
+	kind: GamingIntelligenceKind;
+	/** Empty when no validly cited headline survived validation. */
+	headline: string;
+	summary: string;
+	points: GamingIntelligencePoint[];
+	changes: GamingChange[];
+	implications: GamingIntelligencePoint[];
+	fixes: GamingIntelligencePoint[];
+	citations: GamingCitation[];
+	/** Every supplied snapshot (latest + baseline for compare). */
+	sources: GamingPatchSnapshot[];
+	comparison: {
+		latestNoteId: string;
+		baselineNoteId: string | null;
+		latestPublishedAt: number;
+		baselinePublishedAt: number | null;
+	} | null;
+	language: string;
+	generatedAt: number;
+	/** Always true — the UI must show the AI-generated warning. */
+	aiGenerated: true;
+}
+
+/** One stored Gaming analysis (the dedicated Gaming history record). */
+export interface GamingIntelligenceRecord {
+	id: string;
+	/** Fixed plugin identity — keeps Gaming separate from News/Archive. */
+	sourcePlugin: "gaming";
+	provider: string;
+	providerAppId: string;
+	gameTitle: string;
+	kind: GamingIntelligenceKind;
+	language: string;
+	/** Hash of game + input versions + kind + locale (cache/coalesce key). */
+	inputHash: string;
+	latest: GamingPatchSnapshot;
+	baseline: GamingPatchSnapshot | null;
+	payload: GamingIntelligencePayload;
+	tokensUsed: number;
+	createdAt: number;
+	updatedAt: number;
+}
+
+/** Lightweight row for the dedicated Gaming history list. */
+export interface GamingIntelligenceListItem {
+	id: string;
+	kind: GamingIntelligenceKind;
+	provider: string;
+	providerAppId: string;
+	gameTitle: string;
+	language: string;
+	headline: string;
+	latest: GamingPatchSnapshot;
+	baseline: GamingPatchSnapshot | null;
+	tokensUsed: number;
+	createdAt: number;
+}
+
+export interface GamingIntelligenceList {
+	items: GamingIntelligenceListItem[];
+	/** Distinct providers present in Gaming history (for the filter). */
+	providers: string[];
+	kinds: GamingIntelligenceKind[];
+}
+
+/** Model availability + configured AI output language for the controls. */
+export interface GamingIntelligenceStatus {
+	/** True when Intelligence mode has a usable provider. */
+	available: boolean;
+	/** The user's configured AI output language. */
+	language: string;
+}
+
+/** Body for an explicit Gaming analysis request. */
+export interface GenerateGamingIntelligenceInput {
+	kind: GamingIntelligenceKind;
+	/** Required for `compare`; must be an earlier cached patch note. */
+	baselineNoteId?: string;
+}
+
+/** Result of a manual/automatic refresh pass. */
+export interface GamingRefreshResult {
+	refreshed: number;
+	failed: number;
+	/** True when the plugin was disabled or nothing was due. */
+	skipped: boolean;
+	errors: string[];
 }

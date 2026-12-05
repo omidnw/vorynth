@@ -336,6 +336,113 @@ CREATE TABLE IF NOT EXISTS jobs (
   updated_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_updated_at ON jobs(updated_at);
+
+-- ── Gaming (v1.8.4) ────────────────────────────────────────────────────────
+-- The bundled Gaming plugin's bounded local cache. Followed games, provider
+-- notes (deduped by the provider's own stable id), and artwork metadata —
+-- bytes live under <data>/gaming/artwork and are never redistributed.
+CREATE TABLE IF NOT EXISTS gaming_games (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT 'steam',
+  app_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  publisher TEXT,
+  developer TEXT,
+  store_url TEXT NOT NULL,
+  artwork_url TEXT,
+  release_date TEXT,
+  source TEXT NOT NULL DEFAULT 'public',
+  followed_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+  last_refreshed_at INTEGER,
+  last_error TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_gaming_games_provider_app ON gaming_games(provider, app_id);
+
+CREATE TABLE IF NOT EXISTS gaming_notes (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT 'steam',
+  app_id TEXT NOT NULL,
+  provider_item_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  url TEXT NOT NULL,
+  author TEXT,
+  feed_name TEXT,
+  feed_type INTEGER,
+  tags TEXT NOT NULL DEFAULT '[]',
+  kind TEXT NOT NULL CHECK (kind IN ('patch', 'announcement', 'external')),
+  published_at INTEGER NOT NULL,
+  content_text TEXT NOT NULL,
+  images TEXT NOT NULL DEFAULT '[]',
+  source_label TEXT NOT NULL DEFAULT '',
+  fetched_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_gaming_notes_provider_item ON gaming_notes(provider, provider_item_id);
+CREATE INDEX IF NOT EXISTS idx_gaming_notes_app_published ON gaming_notes(app_id, published_at);
+
+CREATE TABLE IF NOT EXISTS gaming_artwork (
+  app_id TEXT PRIMARY KEY,
+  source_url TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  fetched_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+  expires_at INTEGER NOT NULL
+);
+
+-- Cached account-library result (v1.8.4). GetOwnedGames needs a user key, so a
+-- successful response is cached by SteamID64 and served locally on later opens;
+-- Refresh replaces it. The key itself is never stored.
+CREATE TABLE IF NOT EXISTS gaming_owned_cache (
+  steam_id TEXT PRIMARY KEY,
+  games TEXT NOT NULL DEFAULT '[]',
+  game_count INTEGER NOT NULL DEFAULT 0,
+  fetched_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+);
+
+-- User-kept note images (v1.8.4): explicit ownership, not a cache. Kept apart
+-- from gaming_artwork so Clear cache never removes them. Bytes live under
+-- <data>/gaming/images and are served only to the trusted desktop.
+CREATE TABLE IF NOT EXISTS gaming_saved_images (
+  id TEXT PRIMARY KEY,
+  app_id TEXT NOT NULL,
+  note_id TEXT NOT NULL,
+  game_title TEXT NOT NULL,
+  note_title TEXT NOT NULL,
+  note_url TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  file_name TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  bytes INTEGER NOT NULL,
+  saved_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+);
+CREATE INDEX IF NOT EXISTS idx_gaming_saved_images_saved ON gaming_saved_images(saved_at);
+CREATE INDEX IF NOT EXISTS idx_gaming_saved_images_note ON gaming_saved_images(note_id);
+
+-- Dedicated Gaming intelligence history (v1.8.4): explicit, cited
+-- Brief/Summary/Compare results over cached patch notes. Separate from News
+-- history/Archive/FTS. input_hash is the cache/coalesce key.
+CREATE TABLE IF NOT EXISTS gaming_intelligence (
+  id TEXT PRIMARY KEY,
+  source_plugin TEXT NOT NULL DEFAULT 'gaming',
+  provider TEXT NOT NULL DEFAULT 'steam',
+  provider_app_id TEXT NOT NULL,
+  game_title TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('brief', 'summary', 'compare')),
+  language TEXT NOT NULL,
+  input_hash TEXT NOT NULL,
+  latest_note_id TEXT NOT NULL,
+  latest_published_at INTEGER NOT NULL,
+  baseline_note_id TEXT,
+  baseline_published_at INTEGER,
+  payload TEXT NOT NULL,
+  tokens_used INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000),
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_gaming_intelligence_hash ON gaming_intelligence(input_hash);
+CREATE INDEX IF NOT EXISTS idx_gaming_intelligence_game ON gaming_intelligence(provider, provider_app_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_gaming_intelligence_kind ON gaming_intelligence(kind, created_at);
+CREATE INDEX IF NOT EXISTS idx_gaming_intelligence_plugin ON gaming_intelligence(source_plugin, created_at);
 `;
 
 /**
@@ -431,6 +538,11 @@ export const ADDITIVE_DDLS = [
 	// v1.8.3 — installed plugins may declare a Story Renderer contribution in
 	// plugin.json (name/description/sourceTypes for the source-form picker).
 	"ALTER TABLE installed_plugins ADD COLUMN renderer TEXT",
+	// v1.8.4 — Gaming provenance. Local Steam imports are private; public HTTP
+	// must be able to distinguish and exclude them without exposing metadata.
+	"ALTER TABLE gaming_games ADD COLUMN source TEXT NOT NULL DEFAULT 'public'",
+	// v1.8.4 — validated Steam-CDN note images (shown beside the plain text).
+	"ALTER TABLE gaming_notes ADD COLUMN images TEXT NOT NULL DEFAULT '[]'",
 ];
 
 /** Seed defaults the freshly migrated database needs to operate. */
@@ -512,6 +624,22 @@ export function seedDefaults(db: Database.Database): void {
 		// v1.8.1 — Archive sub-pages live in a sidebar submenu by default;
 		// "inpage" restores the old in-page tab row (Settings → General → Nav).
 		"ui.archiveNavMode": "sidebar",
+		// v1.8.4 — Gaming (bundled System Plugin). Auto-refresh followed games
+		// in the background; title search resolves through Wikidata (documented,
+		// keyless, CC0); bounded local cache.
+		"gaming.autoRefresh": true,
+		"gaming.titleSearch": true,
+		// v1.8.4 — optional local Steam client mode. Public discovery stays the
+		// default; local is only entered by an explicit opt-in and never falls
+		// back to public discovery on its own.
+		"gaming.mode": "public",
+		"gaming.localOptIn": false,
+		"gaming.retentionDays": 90,
+		"gaming.artworkCacheDays": 30,
+		"gaming.maxNotesPerGame": 40,
+		// v1.8.4 — note images are never saved by default. The user can save one
+		// from the preview, or opt into auto-saving every patch-note image here.
+		"gaming.saveNoteImages": false,
 		// v1.9.0 — story-card footer actions (Settings → General → Story card
 		// actions): the full order + which ones sit behind the More ⋮ menu.
 		// v1.8.1 — Save (bookmark) is the card's quick action; "Mark read"

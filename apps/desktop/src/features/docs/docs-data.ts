@@ -12,6 +12,7 @@ import { bookmarksSection } from "./sections/bookmarks.js";
 import { briefSection } from "./sections/brief.js";
 import { collectionsSection } from "./sections/collections.js";
 import { docsSection } from "./sections/docs.js";
+import { gamingSection } from "./sections/gaming.js";
 import { historySection } from "./sections/history.js";
 import { mediaSection } from "./sections/media.js";
 import { pluginsSection } from "./sections/plugins.js";
@@ -26,6 +27,7 @@ export const DOCS_SECTIONS = [
 	briefSection,
 	sourcesSection,
 	pluginsSection,
+	gamingSection,
 	archiveSection,
 	collectionsSection,
 	bookmarksSection,

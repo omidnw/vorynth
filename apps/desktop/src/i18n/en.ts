@@ -33,6 +33,7 @@ export const en = {
 		openSettings: "Open settings",
 		history: "History",
 		openHistory: "Open history",
+		gaming: "Gaming",
 		docsPages: "Pages",
 		docsTransparency: "Transparency",
 		docsExpand: "Expand Docs sections",
@@ -1903,6 +1904,384 @@ export const en = {
 		jobFailedTitle: "Job failed",
 		updateTitle: "Update available — Vorynth {{version}}",
 		updateBody: "A newer version is ready to install.",
+	},
+	// v1.8.4 — Gaming (bundled System Plugin).
+	gaming: {
+		title: "Gaming",
+		subtitle:
+			"Follow the games you care about and read their official release notes, patch notes and update announcements — cached here for offline reading.",
+		loading: "Loading…",
+		retry: "Try again",
+		refreshAll: "Refresh all",
+		refresh: "Refresh",
+		refreshing: "Refreshing…",
+		searchLabel: "Find a game",
+		searchPlaceholder: "e.g. Counter-Strike 2",
+		searchHint:
+			"Searches Wikidata by title and maps the game to its Steam AppID. No account or key needed.",
+		searchManualHint:
+			"Title search is off. Add a game by its Steam AppID below — that always works.",
+		searchButton: "Search",
+		searching: "Searching Wikidata…",
+		searchEmpty:
+			"No matching game found on Wikidata. Check the spelling or add the AppID below.",
+		searchUnavailable:
+			"Wikidata is unavailable right now. Add the game by AppID below.",
+		appIdLabel: "Add by Steam AppID",
+		appIdPlaceholder: "e.g. 730",
+		appIdHint:
+			"The number in a Steam store link (/app/730/). Follows the game even when search fails.",
+		addGame: "Follow",
+		adding: "Following…",
+		addError: "That game could not be followed. Check the AppID and try again.",
+		followedTitle: "Followed games",
+		followedCount: "{{count}} followed",
+		emptyTitle: "No games followed yet",
+		emptyBody:
+			"Search for a game above, or add one by its Steam AppID. Vorynth will cache its official notes here.",
+		errorBody: "The followed games could not be loaded.",
+		notesFor: "Notes for {{game}}",
+		notesError: "These notes could not be loaded.",
+		noNotes: "No notes yet",
+		noNotesBody:
+			"This game has no cached notes in this filter. Refresh, or choose another filter.",
+		updated: "Updated {{when}}",
+		neverUpdated: "Not refreshed yet",
+		filterAll: "All",
+		kindPatch: "Patch notes",
+		kindAnnouncement: "Announcements",
+		kindExternal: "Other coverage",
+		offlineTitle: "Showing cached notes",
+		offlineBody:
+			"The last refresh did not succeed. What is already saved still works offline.",
+		follow: "Follow",
+		following: "Following",
+		followAria: "Follow {{title}}",
+		unfollow: "Unfollow",
+		unfollowAria: "Unfollow {{game}}",
+		unfollowTitle: "Unfollow this game?",
+		unfollowMessage:
+			"{{game}} and its cached notes and artwork will be removed from this device. You can follow it again later.",
+		artworkFetch: "Fetch artwork",
+		artworkFetching: "Fetching artwork…",
+		artworkFetchAria: "Fetch Steam artwork for {{game}}",
+		artworkFetchFailed: "Steam artwork could not be fetched. Try again.",
+		localArtworkNote:
+			"Artwork is not downloaded on import. Use Fetch artwork on a followed game when you want it (online).",
+		artworkAlt: "Artwork for {{game}}",
+		cachedBadge: "Saved",
+		unknownPublisher: "Publisher not listed",
+		noteCount: "{{count}} notes",
+		openStore: "Steam store",
+		openOriginal: "Read on Steam",
+		sourceSteam: "Steam (Valve)",
+		sourceWikidata: "Wikidata",
+		appIdShort: "AppID {{id}}",
+		cacheNote:
+			"Cached notes are kept for up to {{days}} days on this device. Nothing is uploaded.",
+		manageCache: "Manage the Gaming cache",
+		localTitle: "Steam on this device",
+		localHint:
+			"Optionally use the Steam library already installed on this device. After you opt in, Vorynth reads only two known metadata files — never your login, session, or the Steam UI.",
+		localDetected: "Steam detected on this device.",
+		localNotDetected: "Steam was not detected on this device.",
+		localInstallHint:
+			"Install Steam, sign in there if needed, then come back. Sign-in happens inside Steam — Vorynth never asks for, detects, or controls it.",
+		localInstallLink: "Open Steam's install page (external browser)",
+		localUse: "Use Steam on this device",
+		localUsing: "Using this device's Steam library",
+		localModeBadge: "Local mode",
+		localNote:
+			"Local mode searches only your installed Steam games. Public discovery and metadata lookups are off, with no silent fallback.",
+		localOnlineNotes:
+			"Notes for imported games still need an online Steam request.",
+		localSignInNote:
+			"Signing in to Steam (if needed) happens inside Steam. Vorynth does not detect or control it.",
+		localApps: "{{apps}} installed games in {{libraries}} libraries",
+		localRescan: "Rescan library",
+		localDisconnect: "Disconnect Steam",
+		localDisconnectTitle: "Disconnect Steam?",
+		localDisconnectMessage:
+			"Gaming returns to Public mode. Your followed games and cached notes stay on this device.",
+		localInstalled: "Installed",
+		localInstalledNote:
+			"These are games installed on this device — not a purchase, ownership, or full-store list.",
+		localFilterAll: "All installed",
+		localFilterFollowing: "Following",
+		localNoFollowing: "No followed games in the installed list.",
+		localDesktopRequired:
+			"Local Steam controls are available in the Vorynth desktop app.",
+		recommendationTitle: "Make Gaming local with Steam",
+		recommendationBody:
+			"Use the Steam library installed on this device to find and import games. Patch notes stay available either way.",
+		recommendationAction: "Set up Steam in Settings",
+		localLibraryTitle: "Import from your Steam library",
+		localLibraryHint:
+			"Pick the installed games you want to follow. Importing uses local metadata only — no network, discovery, or notes download.",
+		localSearchPlaceholder: "Search installed games",
+		localNoGames:
+			"No installed games found. If Steam is installed in a non-standard location, it may not be discovered.",
+		localSelected: "{{count}} selected",
+		localSelectAll: "Select all shown",
+		localClear: "Clear",
+		localImportListAria: "Games to import",
+		localImport: "Import selected",
+		localImporting: "Importing…",
+		localImported: "Imported",
+		localImportDone: "Imported {{imported}}, skipped {{skipped}}.",
+		localShowing: "Showing {{shown}} of {{total}} — search to narrow.",
+		localFetchNotes: "Fetch notes (online)",
+		localSearchInSteam: "Search in Steam",
+		localSearchInSteamHint:
+			"Opens the real Steam client. Nothing launches until you click.",
+		localNotEnabled: "Local Steam mode is not enabled.",
+		localSearchEmpty: "No matching game in your local library.",
+		storeSearchTitle: "Steam Store Search",
+		storeSearchHint:
+			"Search Steam by game name, AppID, or Steam store URL. Results come from Valve's public store; choosing Follow is separate.",
+		storeSuggestLabel: "Try one of these",
+		storeSuggestionFinals: "THE FINALS",
+		storeSuggestionApex: "Apex Legends",
+		storeSuggestAria: "Search Steam for {{name}}",
+		storeUrlHint: "A Steam store URL or an AppID works too — for example, 730.",
+		storeResultsCount: "{{count}} Steam Store results",
+		followingNavHint: "Select a game to read its patch notes.",
+		notesPlaceholderTitle: "Select a game",
+		notesPlaceholderBody:
+			"Choose a game from Following to read its official patch notes and announcements here.",
+		libraryExpand: "Import games",
+		libraryHide: "Hide import",
+		libraryInstalledCount: "{{count}} installed games",
+		notesFilterAria: "Filter notes by type",
+		storeSearchPlaceholder: "Game name, AppID, or Steam URL",
+		storeSearchEmpty: "No Steam Store results.",
+		storeSearchUnavailable: "Steam Store search is unavailable right now.",
+		storeOpenInSteam: "Open Steam Store",
+		storeSourceSteam: "Steam Store",
+		storeSourceManual: "AppID fallback",
+		inSteamLibrary: "In Steam Library",
+		myLibraryTitle: "My Library",
+		myLibraryCount: "{{total}} installed games · showing {{shown}}",
+		myLibraryShowAll: "Show all ({{count}})",
+		ownedTitle: "In Steam Library (optional)",
+		ownedHint:
+			"Vorynth detects the last Steam account used on this device, so you never type a SteamID64. Valve requires a free personal Web API key for this lookup: enter it once and it can be remembered on this device. This proves library membership, not a purchase.",
+		ownedAccountLabel: "Steam account: {{name}}",
+		ownedAccountId: "SteamID64 {{id}}",
+		ownedNoAccount:
+			"Steam is installed, but no signed-in account could be read. Enter the details manually.",
+		ownedUseAdvanced: "Enter details manually",
+		ownedSavedKey: "Using the Steam Web API key saved on this device.",
+		ownedForgetKey: "Forget saved key",
+		ownedRememberKey: "Remember this key on this device",
+		ownedRememberHint:
+			"Saved only inside the Vorynth desktop app on this device — never in the engine database, never logged, and sent only to Valve's GetOwnedGames.",
+		ownedGetKey: "Get a Steam Web API key",
+		ownedGetKeyHint:
+			"Valve requires a free personal key for this lookup. Open Valve's page, create one, and paste it here once.",
+		ownedAdvanced: "Advanced",
+		ownedAdvancedHint:
+			"Use a different SteamID64 or key. Manual values override the detected account.",
+		ownedApiKey: "Steam Web API key",
+		ownedSteamId: "SteamID64 (17 digits)",
+		ownedRefresh: "Refresh library",
+		ownedCachedHint:
+			"Loaded from this device's cache — Refresh library updates it from Steam.",
+		ownedCachedAt: "Cached {{date}}",
+		ownedLoad: "Load my library",
+		ownedLoading: "Loading…",
+		ownedCount: "{{count}} games visible in this Steam library",
+		ownedClear: "Clear library data",
+		ownedNote:
+			"In Steam Library means the game appears in the account's game list; it does not prove payment.",
+		ownedError:
+			"Steam did not return this library. Check the key, the SteamID64, and public game details.",
+		imagePreviewTitle: "Patch note image",
+		imageSourceLabel: "{{game}} · {{note}}",
+		imagePreviewError: "This image could not be loaded from Steam's CDN.",
+		imageSaved: "Saved on this device",
+		imageSave: "Save to Vorynth",
+		imageSaving: "Saving…",
+		imageRemove: "Remove saved image",
+		imageSaveError: "The image could not be saved right now.",
+		imageOpenSteam: "Open the original patch note",
+		imageClose: "Close image",
+		imageCloseAction: "Close",
+		imageOpenAria: "Preview image from {{game}}",
+		imageTipTitle: "Keep patch-note images?",
+		imageTipBody:
+			"Save images on this device to read them offline. Nothing is saved unless you choose it.",
+		imageTipAlways: "Always save images",
+		imageTipDismiss: "Don't show me this again",
+		imagesTitle: "Saved images",
+		imagesHint:
+			"Images you kept from patch notes. Each one shows its source and jumps to that note.",
+		imagesMenu: "Saved images",
+		imagesMenuHint: "Images you kept, with their source patch notes",
+		imagesCount: "{{count}} saved images",
+		imagesEmptyTitle: "No saved images",
+		imagesEmptyBody:
+			"Open a patch note, choose an image, and press Save in its preview. Saved images stay on this device until you remove them.",
+		imagesOpenNote: "Open the patch note",
+		imagesSavedAt: "Saved {{date}}",
+		imagesDeleteTitle: "Remove this saved image?",
+		imagesDeleteMessage:
+			"The image is deleted from this device. The cached patch note is kept.",
+		imagesDelete: "Remove image",
+		imagesStorageNote:
+			"Saved images are your own data. Clear cache never deletes them.",
+		settingsSaveImages: "Save patch-note images automatically",
+		settingsSaveImagesHint:
+			"When on, images in refreshed patch notes are downloaded to this device. Off by default; saving one from its preview always works.",
+		settingsSavedImagesTitle: "Saved images",
+		settingsSavedImagesHint:
+			"Kept on this device until you remove them — Clear cache never touches them.",
+		settingsOpenSavedImages: "Manage saved images",
+		settingsResetImageTips: "Show image tips again",
+		settingsResetImageTipsHint:
+			"Brings back the 'Keep patch-note images?' suggestion after you chose not to see it again.",
+
+		externalLink: {
+			openInSteam: "Open in Steam",
+			recommended: "Recommended",
+			steamFailed: "Steam could not be opened. Use Open in browser instead.",
+			title: "Open external link?",
+			body: "This link opens outside Vorynth in your default browser.",
+			steamVerified: "Verified Steam source",
+			steamHint:
+				"This is an official Steam domain, so the link is safe to open.",
+			miscellaneous: "Miscellaneous source",
+			miscellaneousHint:
+				"This is not a Steam domain. Open it only if you trust the address.",
+			address: "Address",
+			open: "Open in browser",
+			cancel: "Cancel",
+		},
+		aiGeneratedNotice:
+			"AI-generated analysis — it may be wrong. Check the cited patch notes before acting on it.",
+		aiEarlierPatch: "Earlier patch",
+		aiLatestPatch: "Latest patch",
+		aiOpenCitation: "Open source: {{title}}",
+		aiChanges: "Before & after",
+		aiInferredDirection:
+			"Buff/nerf direction is an AI interpretation; the before/after values and units come from the cited notes.",
+		aiKeyPoints: "Key changes",
+		aiImplications: "Build & playstyle",
+		aiFixes: "Fixes, performance & modes",
+		aiSources: "Cited patch notes",
+		aiComparison: "Latest vs earlier",
+		aiBefore: "Before",
+		aiAfter: "After",
+		aiMissingValue: "value not stated in the cited note",
+		aiDelta: "Change",
+		aiDirectionBuff: "Buff",
+		aiDirectionNerf: "Nerf",
+		aiDirectionMixed: "Mixed",
+		aiDirectionNeutral: "Neutral",
+		aiDirectionUnknown: "Unclear",
+		aiEvidenceFact: "Documented",
+		aiEvidenceInference: "Inference",
+		aiEvidenceDesign: "Possible design intent",
+		aiPanelTitle: "AI patch analysis",
+		aiPanelHint:
+			"Generate a cited Brief, a detailed Summary, or Compare two patches. Nothing runs until you choose one; repeated requests reopen the same stored result.",
+		aiDesktopOnly: "AI patch analysis is available in the Vorynth desktop app.",
+		aiError: "The analysis could not be generated. Try again.",
+		aiNoModel:
+			"No AI model is configured. Add one in Settings to generate analysis.",
+		aiOpenSettings: "Open AI settings",
+		aiNoPatchNotes:
+			"No cached patch notes yet. Refresh this game to fetch its official notes.",
+		aiBrief: "Brief",
+		aiSummary: "Summary",
+		aiCompare: "Compare",
+		aiBriefHint: "The short version: what changed and why it matters.",
+		aiSummaryHint: "A detailed, structured read of the latest patch.",
+		aiCompareHint: "Compare the latest patch with an earlier one you choose.",
+		aiBaselineLabel: "Compare against",
+		aiNoEarlier: "No earlier patch is cached to compare with yet.",
+		aiGenerating: "Generating…",
+		aiGeneratedAt: "Generated {{when}}",
+		aiNoEvidence:
+			"The AI returned no claims that could be verified against the cited notes.",
+		aiHistoryTitle: "Gaming history",
+		aiHistoryHint:
+			"Stored cited analyses for this device. Reopen one to see its sources and comparison baseline.",
+		aiFilterGame: "Filter by game",
+		aiFilterProvider: "Provider",
+		aiFilterType: "Type",
+		aiHistoryError: "Gaming history could not be loaded.",
+		aiHistoryEmpty: "No Gaming analyses yet",
+		aiHistoryEmptyBody:
+			"Open a game's patch notes and generate a Brief, Summary or Compare. Stored results appear here.",
+		aiGoToGaming: "Go to Gaming",
+		aiHeadlineFallback: "Patch analysis",
+		aiHistoryLatest: "Latest: {{title}} ({{date}})",
+		aiHistoryBaseline: "Earlier: {{title}} ({{date}})",
+		aiHistoryBack: "Back to Gaming history",
+		aiHistoryNotFound: "This stored analysis was not found",
+		aiHistoryNotFoundBody:
+			"It may have been removed. Open Gaming history to choose another.",
+		aiLanguage: "AI language: {{language}}",
+		moreActions: "More Gaming actions",
+		historyMenu: "Gaming history",
+		historyMenuHint: "Stored cited Brief, Summary and Compare results.",
+		aiOpenCitedPassage: "Open cited passage in {{title}}",
+		aiCitationActionHint:
+			"Click to highlight the cited passage in the reader →",
+		aiCitationUnavailableTitle: "The exact passage could not be highlighted",
+		aiCitationMissingRecord: "The stored analysis could not be reopened.",
+		aiCitationWrongIdentity:
+			"This citation belongs to a different game or patch.",
+		aiCitationMissingCitation:
+			"The cited passage is not part of this stored analysis.",
+		aiCitationMissingNote: "This patch note is no longer in the local cache.",
+		aiCitationMissingSnapshot:
+			"The analysis did not retain a source snapshot for this note.",
+		aiCitationEdited:
+			"The cached note changed after this analysis was generated.",
+		aiCitationMissingAnchor:
+			"This analysis was stored before exact passages were recorded.",
+		aiCitationAmbiguous:
+			"The exact passage could not be resolved unambiguously.",
+		aiCitationOpenSource: "Open the original Steam post",
+		aiCitationArchived: "Archived evidence from the stored analysis",
+		aiHighlightedPassage: "Highlighted cited passage",
+		aiCitationLoading: "Opening the cited passage…",
+		followingSearchPlaceholder: "Search followed games",
+		followingShowing: "Showing {{shown}} of {{total}}",
+		followingSearchEmpty: "No followed game matches this search.",
+		loadMore: "Load More",
+		localCombinedCount:
+			"{{installed}} installed · {{account}} more in Steam Library — showing {{shown}} of {{total}}",
+		localSearchCombinedPlaceholder: "Search installed or Steam Library games",
+		localOwnedSearchHint:
+			"Games from your Steam Library that are not installed are included in the search above. Following one uses the Steam Store metadata (online).",
+		noteImageAlt: "Patch note image from {{game}}",
+		settingsTitle: "Gaming",
+		settingsHint:
+			"A bundled system feature — follow Steam games and read their official notes offline. No key or Developer Mode needed.",
+		settingsEnable: "Show Gaming",
+		settingsEnableHint:
+			"Adds Gaming to the sidebar and keeps its notes fresh. Turning it off hides the page and stops its requests, but keeps cached data until you clear it.",
+		settingsAutoRefresh: "Refresh in the background",
+		settingsAutoRefreshHint:
+			"Checks followed games every 30 minutes while Gaming is on. Off = only the Refresh button fetches.",
+		settingsTitleSearch: "Find games by title (Wikidata)",
+		settingsTitleSearchHint:
+			"Maps a typed title to its Steam AppID through Wikidata (no key). Off = add games by AppID only.",
+		settingsDisabledNote:
+			"Gaming is off. Its page and sidebar entry are hidden, and no requests go out. Cached notes stay on this device until you clear them.",
+		settingsCache: "Cached content",
+		settingsCacheStats:
+			"{{games}} games · {{notes}} notes · {{files}} images ({{size}})",
+		settingsRetention:
+			"Notes are kept for {{days}} days; up to {{max}} artwork images are cached, oldest removed first.",
+		settingsClearCache: "Clear cache",
+		clearing: "Clearing…",
+		settingsClearTitle: "Clear the Gaming cache?",
+		settingsClearMessage:
+			"Cached notes and artwork are removed from this device. Followed games stay, and their notes are downloaded again on the next refresh.",
 	},
 };
 

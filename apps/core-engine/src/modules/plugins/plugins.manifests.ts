@@ -55,7 +55,12 @@ export interface AdapterManifest {
 	kind: PluginKind;
 	/** The source type this plugin serves (adapters); UI-plugin ids otherwise. */
 	type:
-		SourceType | "reference" | "icons" | "story-renderer" | "media-copyright";
+		| SourceType
+		| "reference"
+		| "icons"
+		| "story-renderer"
+		| "media-copyright"
+		| "gaming";
 	core?: boolean;
 	/** Trust tier (v1.8.0): "official" = Vorynth-built + live-tested. Built-in
 	 *  core adapters carry no tier. */
@@ -295,6 +300,20 @@ export const ADAPTER_MANIFESTS: AdapterManifest[] = [
 		enabledByDefault: true,
 		locked: true,
 		contributions: ["copyright"],
+		configFields: [],
+	},
+	{
+		id: "gaming",
+		name: "Gaming",
+		description:
+			"Follow the games you care about by Steam AppID and read their official release notes, patch notes and update announcements in one place — cached on this device for offline reading. Steam (Valve) data; only permitted metadata and links are shown. Turn it off to hide Gaming and stop its requests; cached notes stay until you clear them.",
+		version: VORYNTH_VERSION,
+		kind: "ui",
+		type: "gaming",
+		icon: "sports_esports",
+		core: true,
+		enabledByDefault: true,
+		contributions: ["page", "cache"],
 		configFields: [],
 	},
 ];
