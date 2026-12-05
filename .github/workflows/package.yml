@@ -255,7 +255,7 @@ jobs:
         if: matrix.is-harmonyos == true
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
-          path: ${{ runner.home }}/ohos-sdk
+          path: ~/ohos-sdk
           key: ohos-sdk-6.0-Release
 
       - name: Setup Rust & NDK for HarmonyOS
@@ -322,7 +322,19 @@ jobs:
           cache-on-failure: true
 
       - name: Install
+        if: matrix.target != 'aarch64-pc-windows-msvc'
         run: pnpm install --frozen-lockfile
+
+      - name: Install on Windows ARM64
+        if: matrix.target == 'aarch64-pc-windows-msvc'
+        shell: bash
+        run: |
+          # pnpm 10.29.3 bundles node-gyp 11, which cannot detect VS 2026.
+          # The pinned Node distribution ships npm with a VS 2026-aware node-gyp.
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm rebuild esbuild
+          npm run --prefix apps/core-engine/node_modules/better-sqlite3 build-release
+          pnpm --filter @vorynth/core-engine exec node -e "const db = require('better-sqlite3')(':memory:'); db.prepare('SELECT 1').get(); db.close()"
 
       # v1.8.1 — CI optimization: the web + engine JS bundle were built once in
       # `verify` and are shared here, so this job skips vite + ncc entirely.
@@ -366,7 +378,8 @@ jobs:
               GLIBC_2.2*|GLIBC_2.3[0-5]*) echo "OK — runs on glibc 2.35 (AppImage base)";;
               *) echo "FAIL — built binary needs $FLOOR but the AppImage base is 2.35"; exit 1;;
             esac
-          else
+          elif [ "${{ matrix.target }}" != "aarch64-pc-windows-msvc" ]; then
+            # The ARM64 Windows install already compiled and loaded the addon.
             pnpm rebuild better-sqlite3
           fi
 
@@ -494,6 +507,21 @@ jobs:
           updaterJsonPreferNsis: true
           args: --target ${{ matrix.target }}
 
+      # A manual run on a branch builds the same native installers without
+      # signing updater assets or creating a GitHub Release/tag.
+      - name: Configure unsigned preview
+        if: matrix.is-harmonyos == false && !startsWith(github.ref, 'refs/tags/')
+        working-directory: apps/desktop
+        run: |
+          node -e "require('node:fs').writeFileSync('tauri.preview.json', JSON.stringify({ bundle: { createUpdaterArtifacts: false } }))"
+
+      - name: Build preview Tauri app
+        if: matrix.is-harmonyos == false && !startsWith(github.ref, 'refs/tags/')
+        uses: tauri-apps/tauri-action@fce9c6108b31ea247710505d3aaaa893ee6768d4
+        with:
+          projectPath: apps/desktop
+          args: --target ${{ matrix.target }} --config tauri.preview.json
+
       # ── Smoke tests (desktop builds) ──────────────────────────────────────────
       # Stage 3a verification: the packaged app's shell must find and spawn its
       # bundled engine. A regression here (v1.8.0 shipped with the engine
@@ -507,8 +535,15 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get install -y -qq xvfb >/dev/null
-          APPIMAGE="$(find "apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/appimage" -name '*.AppImage' | head -1)"
-          test -n "$APPIMAGE" || { echo "no AppImage produced"; exit 1; }
+          # ARM64 keeps linuxdeploy*.AppImage under tools/. Only test the
+          # actual Vorynth installer at the top level, and reject ambiguity.
+          shopt -s nullglob
+          APPIMAGES=("apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/appimage"/Vorynth_*.AppImage)
+          if [ "${#APPIMAGES[@]}" -ne 1 ]; then
+            echo "Expected exactly one Vorynth AppImage; found ${#APPIMAGES[@]}" >&2
+            exit 1
+          fi
+          APPIMAGE="${APPIMAGES[0]}"
           echo "Smoke-testing: $APPIMAGE"
           cd "$(dirname "$APPIMAGE")"
           BASE="$(basename "$APPIMAGE")"
@@ -642,7 +677,7 @@ jobs:
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.app
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.deb
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.rpm
-            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.AppImage
+            apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/appimage/Vorynth_*.AppImage
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.msi
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.exe
             apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/**/*.tar.gz
@@ -665,7 +700,7 @@ jobs:
       # for this tag (created by tauri-action) or creates it if this job
       # finishes first.
       - name: Attach HarmonyOS bundle to release
-        if: matrix.is-harmonyos == true
+        if: matrix.is-harmonyos == true && startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -708,13 +743,11 @@ jobs:
               enabled: yes
             }' > /usr/local/etc/pkg/repos/FreeBSD.conf
             pkg update -f
-            pkg install -y node npm python3 rust pkgconf
-            # List available webkit packages so we know what's available
-            pkg search webkit2 || true
-            # Install webkit — Tauri v2 needs webkit2gtk-4.1.
-            # On FreeBSD this package is called webkit2-gtk_41.
-            pkg install -y gtk3 librsvg2 libxcb
-            pkg install -y webkit2-gtk_41
+            # Refresh the packages already on the VM as well. A partial upgrade
+            # left the VM's GLib 2.86 installed with GTK built against GLib >= 2.88.
+            pkg upgrade -y
+            pkg install -y node npm python3 rust pkgconf glib gtk3 librsvg2 libxcb webkit2-gtk_41
+            pkg-config --print-errors --exists gdk-3.0 webkit2gtk-4.1
 
           run: |
             # pnpm is not available on FreeBSD pkg, use npm to install it
@@ -786,6 +819,7 @@ jobs:
           retention-days: 14
 
       - name: Attach FreeBSD tarball to release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
