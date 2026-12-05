@@ -457,17 +457,24 @@ function isAllowedImage(url: string): boolean {
 	}
 }
 
-function matchMeta(html: string, property: string): string | null {
-	const re = new RegExp(
-		`<meta[^>]+(?:property|name)=["']${property}["'][^>]+content=["']([^"']+)["']`,
-		"i",
-	);
-	const reversed = new RegExp(
-		`<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${property}["']`,
-		"i",
-	);
-	const match = re.exec(html) ?? reversed.exec(html);
-	return match?.[1]?.trim() || null;
+function matchMeta(
+	html: string,
+	property: "og:title" | "og:image",
+): string | null {
+	for (const tag of html.matchAll(/<meta\b[^>]{0,4096}>/gi)) {
+		let foundProperty: string | undefined;
+		let content: string | undefined;
+		for (const attr of tag[0].matchAll(
+			/\s+(property|name|content)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+		)) {
+			const key = attr[1]?.toLowerCase();
+			const value = attr[2] ?? attr[3];
+			if (key === "content") content ??= value;
+			else foundProperty ??= value?.toLowerCase();
+		}
+		if (foundProperty === property && content?.trim()) return content.trim();
+	}
+	return null;
 }
 
 function matchTitle(html: string): string | null {

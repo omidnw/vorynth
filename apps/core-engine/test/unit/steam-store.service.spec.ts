@@ -84,6 +84,23 @@ describe("Steam store search", () => {
 		expect(byUrl.results[0]?.appId).toBe("400");
 	});
 
+	it("reads Steam metadata independent of attribute order and ignores unrelated tags", async () => {
+		const html = `
+<meta property="og:description" content="Unrelated">
+<meta content='Portal on Steam' name='og:title'>
+<meta content="https://shared.fastly.steamstatic.com/steam/apps/400/header.jpg" property="og:image">
+<title>Fallback title</title>`;
+		const { fetchImpl } = fetchStub(() => new Response(html, { status: 200 }));
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		expect((await service.search("400")).results[0]).toMatchObject({
+			title: "Portal",
+			imageUrl:
+				"https://shared.fastly.steamstatic.com/steam/apps/400/header.jpg",
+		});
+	});
+
 	it("labels an unavailable store clearly and keeps an AppID fallback", async () => {
 		const { fetchImpl } = fetchStub(
 			() => new Response("down", { status: 503 }),
