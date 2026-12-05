@@ -533,7 +533,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get install -y -qq xvfb >/dev/null
+          sudo apt-get install -y -qq xvfb squashfs-tools >/dev/null
           # ARM64 keeps linuxdeploy*.AppImage under tools/. Only test the
           # actual Vorynth installer at the top level, and reject ambiguity.
           shopt -s nullglob
@@ -543,6 +543,8 @@ jobs:
             exit 1
           fi
           APPIMAGE="${APPIMAGES[0]}"
+          # The catalog runs the packaged launcher as a different user.
+          python3 scripts/check-appimage-permissions.py "$APPIMAGE"
           echo "Smoke-testing: $APPIMAGE"
           cd "$(dirname "$APPIMAGE")"
           BASE="$(basename "$APPIMAGE")"
