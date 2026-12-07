@@ -24,10 +24,11 @@ const VORYNTH_VERSION = (() => {
 	}
 })();
 
-const SITE_URL = "https://omidnw.github.io/vorynth";
+const SITE_URL = "https://vorynth.omidrezakeshtkar.dev";
 const SEO_PAGES = [
 	{ path: "", changefreq: "weekly", priority: "1.0" },
 	{ path: "personal-intelligence/", changefreq: "monthly", priority: "0.9" },
+	{ path: "gaming-plugin/", changefreq: "monthly", priority: "0.8" },
 	{ path: "ai-news-reader/", changefreq: "monthly", priority: "0.8" },
 	{ path: "local-first/", changefreq: "monthly", priority: "0.8" },
 	{ path: "rss-reader/", changefreq: "monthly", priority: "0.8" },
@@ -98,6 +99,9 @@ export default defineConfig({
 				home: fileURLToPath(new URL("./index.html", import.meta.url)),
 				"personal-intelligence": fileURLToPath(
 					new URL("./personal-intelligence/index.html", import.meta.url),
+				),
+				"gaming-plugin": fileURLToPath(
+					new URL("./gaming-plugin/index.html", import.meta.url),
 				),
 				"ai-news-reader": fileURLToPath(
 					new URL("./ai-news-reader/index.html", import.meta.url),

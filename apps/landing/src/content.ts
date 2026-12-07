@@ -45,6 +45,11 @@ export const FEATURES: Feature[] = [
 		body: "Blazing-fast full-text search across every collected article \u2014 Persian-safe, instant, and never locked in a cloud cache.",
 	},
 	{
+		icon: "sports_esports",
+		title: "Gaming patch notes",
+		body: "Follow a Steam game and read its official notes in a roomy, cited reader \u2014 inline images, exact citations, and optional AI context.",
+	},
+	{
 		icon: "shield",
 		title: "Private by design",
 		body: "A local database, no cloud account, no telemetry \u2014 with one-click backup and restore whenever you want peace of mind.",
@@ -508,9 +513,102 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
 				note: "MIT licensed, on GitHub",
 			},
 			{
+				href: "gaming-plugin/",
+				label: "Gaming Patch Notes Reader",
+				note: "official Steam notes, read properly",
+			},
+			{
 				href: "sources/developer/",
 				label: "24 Developer RSS Feeds",
 				note: "the official starter list",
+			},
+			{ href: "", label: "Back to the home page" },
+		],
+	},
+	"gaming-plugin": {
+		slug: "gaming-plugin",
+		label: "Gaming plugin",
+		title: "Gaming Patch Notes Reader",
+		sub: "Follow the games you play and read their official Steam patch notes in a quiet, cited reader — inline images, exact citations, and optional AI context, on your device.",
+		intro:
+			"Gaming is a bundled System Plugin in Vorynth, the local-first personal intelligence engine. It searches the Steam Store, follows a game, and keeps its official patch notes and announcements in a local cache. Reading is treated as the feature, not an afterthought: a roomy reader, images where they belong, citations that resolve to the exact passage, and no surprise tabs.",
+		sections: [
+			{
+				heading: "A reader, not another feed",
+				body: "The Gaming page is built around one task: reading what actually changed. A searchable card grid of followed games sits above a roomy Patch Notes panel, with the selected game's official posts in one scrollable column. Type filters — All, Patch notes, Announcements, Other coverage — narrow the list without hiding the source. Every note keeps its publish date, author/feed credit, and a link to the original Steam post.",
+				bullets: [
+					"Followed games are cards with verified badges only: Following, Installed, In Steam Library",
+					"Ten cards at a time with Load More, plus a search above them",
+					"The reader is the primary panel — not a sidebar or a modal",
+				],
+			},
+			{
+				heading: "Images where they belong",
+				body: "Patch notes are full of screenshots, and dumping them at the end breaks the text. Vorynth extracts validated Steam-CDN images and places each one inline at the position it occupied in the original note. Images load lazily from Steam's CDN as they enter the viewport, with a placeholder while loading and broken images hidden — so the text stays readable even when the CDN is slow.",
+				bullets: [
+					"Click an image to open a themed Vorynth preview with its source",
+					"Save one image, or enable auto-save in Settings → Gaming",
+					"A Saved images view lists everything you kept with its game and patch note, and jumps back to that note",
+					"Saved images are your data: Clear cache never deletes them",
+				],
+			},
+			{
+				heading: "Cited AI, on demand",
+				body: "When a model is configured, the reader can generate a Brief, Summary, or Compare of the selected notes. These are explicit click-only actions — nothing is generated on mount, on a timer, or on an import. Every result cites the notes it used, and citation clicks stay inside the reader: they select the right game and note, highlight the exact verified passage, and focus it for keyboard and screen-reader users.",
+				bullets: [
+					"Brief, Summary, and Compare, each stored in a dedicated Gaming history",
+					"Citations and before/after values are validated against the cached note text",
+					"A missing baseline is reported, never guessed",
+					"Reading and notes work with no AI key at all",
+				],
+			},
+			{
+				heading: "Nothing leaves the app by accident",
+				body: "Links in patch notes do not open a browser the moment you click them. A Vorynth dialog shows the exact address and labels the source: a verified Steam domain, or a miscellaneous external site. Only Open in browser launches the system browser. When a Steam client is detected, verified Steam links also offer Open in Steam — marked Recommended — which opens the page inside Steam's own browser. Read on Steam uses the same path.",
+			},
+			{
+				heading: "Your library, on your terms",
+				body: "Store search is always available, even with local mode off. If Steam is installed, an optional local mode lists the games installed on this device — opt-in, review, and import with no network at all. The separate optional account-library lookup uses Valve's documented GetOwnedGames with your own Web API key; it proves library membership, never a purchase, and the key is kept only for that request. A successful list is cached on this device so later visits need no key, with Refresh library to update it.",
+				bullets: [
+					"The last-used Steam account is detected locally — no SteamID64 typing",
+					"Installed, Following, and In Steam Library are independent verified badges",
+					"Vorynth never asks for, reads, or controls your Steam password, session, or Steam Guard",
+				],
+			},
+			{
+				heading: "Read it offline, keep what matters",
+				body: "Notes are cached as sanitized plain text with a retention window, so the reader renders the same offline as online. Steam's formatting is converted rather than shown — section headers stand alone and list items become clean bullets. Images from the CDN hide when unreachable; images you saved are local and stay readable. Settings shows the cache footprint and lets you clear it, while saved images remain until you remove them.",
+			},
+			{
+				heading: "Facts from Steam, not guesses",
+				body: "A note is called Patch notes only when Steam tags it that way, an Announcement when it comes from the game's official feed, and Other coverage otherwise. Vorynth never invents a version number or infers a change from prose. Artwork and images come only from Steam's own CDN, and the engine's Gaming routes for local data, saved images, and account lookups are authorized only by the Vorynth desktop shell.",
+			},
+		],
+		related: [
+			{
+				href: "personal-intelligence/",
+				label: "Personal Intelligence Engine",
+				note: "the flagship: information → understanding",
+			},
+			{
+				href: "ai-news-reader/",
+				label: "AI News Reader",
+				note: "the same reading approach for news",
+			},
+			{
+				href: "local-first/",
+				label: "Local-First News Reader",
+				note: "your data stays on your device",
+			},
+			{
+				href: "screenshots/",
+				label: "Screenshots",
+				note: "the real app screens",
+			},
+			{
+				href: "changelog/",
+				label: "Changelog",
+				note: "what shipped in each release",
 			},
 			{ href: "", label: "Back to the home page" },
 		],

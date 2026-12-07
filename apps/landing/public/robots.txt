@@ -1,8 +1,8 @@
-# Vorynth landing — omidnw.github.io/vorynth/
+# Vorynth landing — vorynth.omidrezakeshtkar.dev
 User-agent: *
 Allow: /
 
 # The repo README is deployed as a raw markdown file — not worth indexing.
-Disallow: /vorynth/README.md
+Disallow: /README.md
 
-Sitemap: https://omidnw.github.io/vorynth/sitemap.xml
+Sitemap: https://vorynth.omidrezakeshtkar.dev/sitemap.xml

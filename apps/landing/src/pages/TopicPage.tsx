@@ -3,10 +3,10 @@ import { DocsHeader } from "./DocsHeader";
 import { TOPIC_PAGES, type TopicPageData } from "../content";
 
 /**
- * Keyword landing page — one of /ai-news-reader/, /local-first/, /rss-reader/,
- * /open-source/. Content comes from TOPIC_PAGES in content.ts and is strictly
- * factual (real product capabilities, no opinions). The slug is read from the
- * URL path, or passed as a prop in tests.
+ * Keyword landing page — one of /ai-news-reader/, /gaming-plugin/,
+ * /local-first/, /rss-reader/, /open-source/. Content comes from TOPIC_PAGES in
+ * content.ts and is strictly factual (real product capabilities, no opinions).
+ * The slug is read from the URL path, or passed as a prop in tests.
  */
 function slugFromPath(): string {
 	const match = window.location.pathname.match(/\/([^/]+)\/?$/);

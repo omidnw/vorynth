@@ -28,6 +28,7 @@ describe("TopicPage", () => {
 	it("renders every topic page with its own keyword h1", () => {
 		const cases = [
 			{ slug: "personal-intelligence", h1: /^personal intelligence engine$/i },
+			{ slug: "gaming-plugin", h1: /^gaming patch notes reader$/i },
 			{ slug: "local-first", h1: /^local-first news reader$/i },
 			{ slug: "rss-reader", h1: /^rss reader & news aggregator$/i },
 			{ slug: "open-source", h1: /^open source news reader$/i },
@@ -38,6 +39,28 @@ describe("TopicPage", () => {
 			expect(screen.getByRole("heading", { name: h1 })).toBeInTheDocument();
 			unmount();
 		}
+	});
+
+	it("describes the Gaming plugin's reading experience", () => {
+		render(<TopicPage slug="gaming-plugin" />);
+
+		expect(
+			screen.getByRole("heading", { name: /^gaming patch notes reader$/i }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("heading", { name: /^images where they belong$/i }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("heading", { name: /^cited ai, on demand$/i }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("heading", {
+				name: /^nothing leaves the app by accident$/i,
+			}),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("link", { name: /personal intelligence engine/i }),
+		).toHaveAttribute("href", "/personal-intelligence/");
 	});
 
 	it("renders the explore fallback for an unknown slug", () => {

@@ -531,6 +531,11 @@ export function Footer() {
 					icon: "psychology",
 					label: "Personal Intelligence",
 				},
+				{
+					href: `${base}gaming-plugin/`,
+					icon: "sports_esports",
+					label: "Gaming Patch Notes",
+				},
 				{ href: `${base}open-source/`, icon: "code", label: "Open Source" },
 				{ href: `${base}local-first/`, icon: "shield", label: "Local-First" },
 			],
