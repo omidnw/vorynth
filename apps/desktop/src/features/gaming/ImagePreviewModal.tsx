@@ -12,7 +12,13 @@ import {
 	saveGamingImage,
 } from "@/features/gaming/gaming-api.js";
 import { openSteamNote } from "@/features/gaming/steam-launch.js";
-import { useGamingArtwork } from "@/features/gaming/use-gaming-artwork.js";
+import { downloadGamingImage } from "@/features/gaming/download-image.js";
+import { useGamingImage } from "@/features/gaming/use-gaming-image.js";
+import {
+	imageProgressLabel,
+	imageProgressPercent,
+} from "@/features/gaming/image-progress.js";
+import type { ByteProgress } from "@/features/gaming/read-response-bytes.js";
 import {
 	fetchSettings,
 	patchSettings,
@@ -43,27 +49,37 @@ export function ImagePreviewModal({
 	target,
 	onClose,
 	steamAvailable = false,
+	allowSave = true,
+	title,
+	openLabel,
 }: {
 	/** Null closes the modal. */
 	target: ImagePreviewTarget | null;
 	onClose: () => void;
 	/** Offer the note link inside the Steam client when it is available. */
 	steamAvailable?: boolean;
+	/** Screenshots can be previewed/downloaded but are not note images. */
+	allowSave?: boolean;
+	/** Override the header title (e.g. "Screenshots"). */
+	title?: string;
+	/** Label for the external source link (e.g. "Steam store"). */
+	openLabel?: string;
 }) {
 	const { t } = useTranslation();
 	const textDir = useTextDirection();
 	const queryClient = useQueryClient();
 	const closeRef = useRef<HTMLButtonElement>(null);
-	const [loaded, setLoaded] = useState(false);
-	const [broken, setBroken] = useState(false);
 	const [externalUrl, setExternalUrl] = useState<string | null>(null);
+	const [downloading, setDownloading] = useState(false);
+	const [downloadFailed, setDownloadFailed] = useState(false);
+	const [downloadProgress, setDownloadProgress] = useState<ByteProgress | null>(
+		null,
+	);
 
 	useBodyScrollLock(Boolean(target));
 
 	useEffect(() => {
 		if (!target) return;
-		setLoaded(false);
-		setBroken(false);
 		closeRef.current?.focus({ preventScroll: true });
 	}, [target?.noteId, target?.url]);
 
@@ -79,7 +95,7 @@ export function ImagePreviewModal({
 	const savedImages = useQuery({
 		queryKey: ["gaming-images"],
 		queryFn: fetchGamingImages,
-		enabled: Boolean(target),
+		enabled: Boolean(target) && allowSave,
 	});
 	const settings = useQuery({
 		queryKey: ["app-settings"],
@@ -92,12 +108,11 @@ export function ImagePreviewModal({
 				image.noteId === target?.noteId && image.sourceUrl === target?.url,
 		) ?? null;
 	// Prefer the local copy when the image is already kept: faster and offline.
-	const previewSrc = useGamingArtwork(saved?.fileUrl ?? target?.url ?? null);
-
-	useEffect(() => {
-		setLoaded(false);
-		setBroken(false);
-	}, [previewSrc]);
+	const preview = useGamingImage(
+		saved?.fileUrl ?? target?.url ?? null,
+		Boolean(target),
+	);
+	const broken = preview.state === "error";
 
 	const invalidateSaved = () =>
 		queryClient.invalidateQueries({ queryKey: ["gaming-images"] });
@@ -123,6 +138,7 @@ export function ImagePreviewModal({
 		(settings.data?.["ui.tipsDismissed"] as string[] | undefined) ?? [];
 	const autoSave = settings.data?.["gaming.saveNoteImages"] === true;
 	const showTip =
+		allowSave &&
 		Boolean(target) &&
 		!autoSave &&
 		!dismissed.includes(IMAGE_SAVE_TIP_ID) &&
@@ -133,6 +149,27 @@ export function ImagePreviewModal({
 	const alwaysSave = () => {
 		patchSettingsMutation.mutate({ "gaming.saveNoteImages": true });
 		if (!saved && !save.isPending) save.mutate();
+	};
+	const download = async () => {
+		if (!target || downloading) return;
+		setDownloading(true);
+		setDownloadFailed(false);
+		setDownloadProgress({ loaded: 0, total: null });
+		try {
+			await downloadGamingImage({
+				url: target.url,
+				gameTitle: target.gameTitle,
+				noteTitle: target.noteTitle,
+				sourceLabel: `${t("attribution.source")}${t("gaming.sourceSteam")}`,
+				dateLabel: `${t("media.viaVorynth")} · ${new Date().toLocaleDateString()}`,
+				onProgress: setDownloadProgress,
+			});
+		} catch {
+			setDownloadFailed(true);
+		} finally {
+			setDownloading(false);
+			setDownloadProgress(null);
+		}
 	};
 	const dismissTip = () => {
 		patchSettingsMutation.mutate({
@@ -160,7 +197,7 @@ export function ImagePreviewModal({
 							id="gaming-image-preview-title"
 							className="font-headline text-headline-sm text-on-surface"
 						>
-							{t("gaming.imagePreviewTitle")}
+							{title ?? t("gaming.imagePreviewTitle")}
 						</h2>
 						<p
 							className="mt-0.5 truncate font-body text-body-sm text-on-surface-variant"
@@ -183,31 +220,65 @@ export function ImagePreviewModal({
 					</button>
 				</header>
 
+				<p className="border-b border-outline-variant bg-surface-container-low px-5 py-2 font-body text-body-sm text-on-surface-variant">
+					{t("gaming.imageCreditLine", {
+						game: target.gameTitle,
+						note: target.noteTitle,
+					})}
+				</p>
 				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface-container-lowest p-3 sm:p-4">
 					<div className="relative flex min-h-[12rem] items-center justify-center overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
-						{!loaded && !broken ? (
-							<span
-								aria-hidden
-								className="pointer-events-none absolute inset-0 animate-pulse bg-surface-container-high"
-							/>
-						) : null}
-						{broken ? (
-							<p className="m-6 font-body text-body-md text-error">
-								{t("gaming.imagePreviewError")}
-							</p>
-						) : previewSrc ? (
+						{preview.state === "loading" || preview.state === "idle" ? (
+							<>
+								<span
+									aria-hidden
+									className="pointer-events-none absolute inset-0 animate-pulse bg-surface-container-high"
+								/>
+								<span className="relative flex flex-col items-center gap-2 p-4 text-center">
+									<span className="font-mono text-[11px] text-on-surface-variant">
+										{imageProgressLabel(preview.loaded, preview.total, t)}
+									</span>
+									{imageProgressPercent(preview.loaded, preview.total) !==
+									null ? (
+										<span className="h-1 w-40 overflow-hidden rounded-full bg-surface-container-high">
+											<span
+												className="block h-full rounded-full bg-primary transition-[width]"
+												style={{
+													width: `${imageProgressPercent(
+														preview.loaded,
+														preview.total,
+													)}%`,
+												}}
+											/>
+										</span>
+									) : null}
+								</span>
+							</>
+						) : broken ? (
+							<div className="m-6 flex flex-col items-center gap-2 text-center">
+								<Icon
+									name="broken_image"
+									className="text-[24px] text-on-tertiary-container"
+								/>
+								<p className="font-body text-body-md text-error">
+									{t("gaming.imagePreviewError")}
+								</p>
+								<Button
+									variant="secondary"
+									size="sm"
+									icon="refresh"
+									onClick={preview.reload}
+								>
+									{t("gaming.imageReload")}
+								</Button>
+							</div>
+						) : preview.src ? (
 							<img
-								src={previewSrc}
+								src={preview.src}
 								alt={t("gaming.noteImageAlt", { game: target.noteTitle })}
 								referrerPolicy="no-referrer"
 								decoding="async"
-								className={
-									loaded
-										? "block max-h-[68vh] w-auto max-w-full object-contain"
-										: "max-h-[68vh] w-auto max-w-full opacity-0"
-								}
-								onLoad={() => setLoaded(true)}
-								onError={() => setBroken(true)}
+								className="block max-h-[68vh] w-auto max-w-full object-contain"
 							/>
 						) : null}
 					</div>
@@ -249,35 +320,46 @@ export function ImagePreviewModal({
 
 				<footer className="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant px-5 py-4">
 					<div className="flex flex-wrap items-center gap-2">
-						{saved ? (
-							<>
-								<span className="flex items-center gap-1.5 font-label text-label-sm text-primary">
-									<Icon name="check_circle" className="text-[16px]" />
-									{t("gaming.imageSaved")}
-								</span>
+						<Button
+							variant="secondary"
+							size="sm"
+							icon={downloading ? "hourglass_top" : "download"}
+							onClick={download}
+							disabled={downloading || broken}
+						>
+							{t("media.download")}
+						</Button>
+						{allowSave ? (
+							saved ? (
+								<>
+									<span className="flex items-center gap-1.5 font-label text-label-sm text-primary">
+										<Icon name="check_circle" className="text-[16px]" />
+										{t("gaming.imageSaved")}
+									</span>
+									<Button
+										variant="ghost"
+										size="sm"
+										icon="delete"
+										onClick={() => remove.mutate(saved.id)}
+										disabled={remove.isPending}
+									>
+										{t("gaming.imageRemove")}
+									</Button>
+								</>
+							) : (
 								<Button
-									variant="ghost"
+									variant="secondary"
 									size="sm"
-									icon="delete"
-									onClick={() => remove.mutate(saved.id)}
-									disabled={remove.isPending}
+									icon="bookmark_add"
+									onClick={() => save.mutate()}
+									disabled={save.isPending || broken}
 								>
-									{t("gaming.imageRemove")}
+									{save.isPending
+										? t("gaming.imageSaving")
+										: t("gaming.imageSave")}
 								</Button>
-							</>
-						) : (
-							<Button
-								variant="secondary"
-								size="sm"
-								icon="bookmark_add"
-								onClick={() => save.mutate()}
-								disabled={save.isPending || broken}
-							>
-								{save.isPending
-									? t("gaming.imageSaving")
-									: t("gaming.imageSave")}
-							</Button>
-						)}
+							)
+						) : null}
 						<a
 							href={target.noteUrl}
 							onClick={(event) => {
@@ -287,7 +369,7 @@ export function ImagePreviewModal({
 							className="inline-flex items-center gap-1 font-label text-label-sm text-primary underline"
 						>
 							<Icon name="open_in_new" className="text-[16px]" />
-							{t("gaming.imageOpenSteam")}
+							{openLabel ?? t("gaming.imageOpenSteam")}
 						</a>
 					</div>
 					<Button variant="ghost" size="sm" onClick={onClose}>
@@ -295,12 +377,42 @@ export function ImagePreviewModal({
 					</Button>
 				</footer>
 
-				{save.isError || remove.isError ? (
+				{downloading && downloadProgress ? (
+					<div className="border-t border-outline-variant bg-surface-container-low px-5 py-2">
+						<p className="font-mono text-[11px] text-on-surface-variant">
+							{imageProgressLabel(
+								downloadProgress.loaded,
+								downloadProgress.total,
+								t,
+							)}
+						</p>
+						{imageProgressPercent(
+							downloadProgress.loaded,
+							downloadProgress.total,
+						) !== null ? (
+							<span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+								<span
+									className="block h-full rounded-full bg-primary transition-[width]"
+									style={{
+										width: `${imageProgressPercent(
+											downloadProgress.loaded,
+											downloadProgress.total,
+										)}%`,
+									}}
+								/>
+							</span>
+						) : null}
+					</div>
+				) : null}
+
+				{downloadFailed || save.isError || remove.isError ? (
 					<p
 						role="alert"
 						className="border-t border-outline-variant px-5 py-3 font-body text-body-sm text-error"
 					>
-						{t("gaming.imageSaveError")}
+						{downloadFailed
+							? t("media.downloadFailed")
+							: t("gaming.imageSaveError")}
 					</p>
 				) : null}
 			</div>

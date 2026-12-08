@@ -114,6 +114,12 @@ export class LlmController {
 		return { ok, providerKind: this.llm.activeKind };
 	}
 
+	/** v1.8.5 — live model catalog for one saved provider (Settings picker). */
+	@Get("llm/providers/:id/models")
+	async models(@Param("id") id: string) {
+		return this.llm.listModels(id);
+	}
+
 	@Get("llm/usage")
 	async usage() {
 		return this.usageSvc.summary();

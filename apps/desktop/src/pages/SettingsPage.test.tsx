@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 	fetchMode: vi.fn(),
 	fetchStatus: vi.fn(),
 	saveProvider: vi.fn(),
+	fetchProviderModels: vi.fn(),
 	deleteProvider: vi.fn(),
 	activateProvider: vi.fn(),
 	setMode: vi.fn(),
@@ -46,6 +47,7 @@ vi.mock("@/features/llm/llm-api.js", () => ({
 	fetchMode: mocks.fetchMode,
 	fetchStatus: mocks.fetchStatus,
 	saveProvider: mocks.saveProvider,
+	fetchProviderModels: mocks.fetchProviderModels,
 	deleteProvider: mocks.deleteProvider,
 	activateProvider: mocks.activateProvider,
 	setMode: mocks.setMode,
@@ -135,6 +137,35 @@ beforeEach(() => {
 	mocks.fetchUsage.mockResolvedValue(EMPTY_USAGE);
 	mocks.resetUsage.mockResolvedValue(undefined);
 	mocks.saveProvider.mockResolvedValue({});
+	mocks.fetchProviderModels.mockResolvedValue({
+		providerId: "p1",
+		kind: "gemini",
+		source: "api",
+		models: [
+			{
+				id: "gemini-2.0-flash",
+				label: "Gemini 2.0 Flash",
+				description: "Fast model",
+				textGeneration: true,
+				tags: ["fast", "vision"],
+				contextWindow: 1000,
+				maxOutputTokens: 100,
+				deprecated: false,
+			},
+			{
+				id: "text-embedding-004",
+				label: "Embedding",
+				description: null,
+				textGeneration: false,
+				tags: ["embedding"],
+				contextWindow: null,
+				maxOutputTokens: null,
+				deprecated: false,
+			},
+		],
+		fetchedAt: 1,
+		error: null,
+	});
 	mocks.deleteProvider.mockResolvedValue(undefined);
 	mocks.activateProvider.mockResolvedValue(undefined);
 	mocks.setMode.mockResolvedValue(undefined);
@@ -358,5 +389,52 @@ describe("SettingsPage — LLM provider form (v1.8.1)", () => {
 		// SAME http://ip:port address as the backend (not tauri://…).
 		expect(screen.getAllByText("http://127.0.0.1:34117")).toHaveLength(2);
 		expect(screen.getByText("Frontend URL")).toBeInTheDocument();
+	});
+});
+
+describe("SettingsPage — edit a saved provider model (v1.8.5)", () => {
+	it("opens the saved provider, lists its models with tags, and saves the edit", async () => {
+		const user = userEvent.setup();
+		mocks.fetchProviders.mockResolvedValue([
+			{
+				id: "p1",
+				kind: "gemini",
+				label: "Google",
+				apiKeyStored: true,
+				keyStatus: "ok",
+				defaultModel: "gemini-2.0-flash",
+				baseUrl: null,
+				enabled: true,
+			},
+		]);
+		renderSettingsPage();
+
+		await user.click(
+			await screen.findByRole("button", { name: "Edit Google" }),
+		);
+		expect(screen.getByText("Edit provider")).toBeInTheDocument();
+		const modelInput = screen.getByPlaceholderText(/gemini-2.0-flash/);
+		expect(modelInput).toHaveValue("gemini-2.0-flash");
+
+		await user.click(screen.getByRole("button", { name: "Browse models" }));
+		expect(mocks.fetchProviderModels).toHaveBeenCalledWith("p1");
+		expect(
+			await screen.findByText("2 models · 1 generate text"),
+		).toBeInTheDocument();
+		// The saved model's metadata is shown from the provider catalog.
+		expect(screen.getByText("Text generation")).toBeInTheDocument();
+		expect(screen.getByText("fast")).toBeInTheDocument();
+
+		await user.clear(modelInput);
+		await user.type(modelInput, "gemini-2.5-flash");
+		await user.click(screen.getByRole("button", { name: "Save changes" }));
+		expect(mocks.saveProvider).toHaveBeenCalledWith(
+			expect.objectContaining({
+				id: "p1",
+				kind: "gemini",
+				label: "Google",
+				defaultModel: "gemini-2.5-flash",
+			}),
+		);
 	});
 });

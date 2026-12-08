@@ -1,3 +1,5 @@
+import type { LlmModelInfo } from "@vorynth/types";
+
 export type LlmProviderKind = "gemini" | "openai" | "anthropic" | "ollama";
 
 /** Settings a concrete provider needs to be constructed. */
@@ -5,6 +7,29 @@ export interface ProviderConstructorOpts {
 	apiKey?: string;
 	model?: string;
 	baseUrl?: string;
+}
+
+/**
+ * Normalize a model response's content into plain text (v1.8.5).
+ *
+ * LangChain returns a string for most providers, but some models return an
+ * array of content blocks. `String(content)` on that array produced
+ * "[object Object]" and every JSON consumer failed with a generic error.
+ */
+export function extractModelText(content: unknown): string {
+	if (typeof content === "string") return content;
+	if (Array.isArray(content)) {
+		return content
+			.map((part) => extractModelText(part))
+			.join("")
+			.trim();
+	}
+	if (content && typeof content === "object") {
+		const record = content as { text?: unknown; content?: unknown };
+		if (typeof record.text === "string") return record.text;
+		if (record.content !== undefined) return extractModelText(record.content);
+	}
+	return "";
 }
 
 /**
@@ -19,6 +44,13 @@ export interface LlmProvider {
 
 	/** Quick reachability check used by onboarding "verify connection". */
 	verify(): Promise<boolean>;
+
+	/**
+	 * Live model catalog from the provider's own API (v1.8.5). Optional so a
+	 * test double or an older provider can omit it; the settings picker then
+	 * falls back to manual entry.
+	 */
+	listModels?(): Promise<LlmModelInfo[]>;
 
 	/**
 	 * Generate an intelligence insight for one article's content.
@@ -123,4 +155,9 @@ export interface GenerateInput {
 	user: string;
 	outputLanguage: string;
 	customInstruction?: string;
+	/**
+	 * v1.8.5 — hard per-call timeout. Background Gaming analyses use a shorter
+	 * bound so a slow provider can't hold a job open indefinitely.
+	 */
+	timeoutMs?: number;
 }

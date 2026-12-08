@@ -15,10 +15,18 @@ import type {
 const mocks = vi.hoisted(() => ({
 	fetchGamingHistory: vi.fn(),
 	fetchGamingHistoryEntry: vi.fn(),
+	startGamingIntelligenceJob: vi.fn(),
+	fetchJob: vi.fn(),
 }));
 
 vi.mock("@/features/gaming/gaming-api.js", () => ({
-	...mocks,
+	fetchGamingHistory: mocks.fetchGamingHistory,
+	fetchGamingHistoryEntry: mocks.fetchGamingHistoryEntry,
+	startGamingIntelligenceJob: mocks.startGamingIntelligenceJob,
+}));
+
+vi.mock("@/features/jobs/jobs-api.js", () => ({
+	fetchJob: mocks.fetchJob,
 }));
 
 const LATEST: GamingPatchSnapshot = {
@@ -186,6 +194,30 @@ beforeEach(() => {
 		kinds: ["brief", "summary", "compare"],
 	});
 	mocks.fetchGamingHistoryEntry.mockResolvedValue(RECORD);
+	mocks.startGamingIntelligenceJob.mockResolvedValue({
+		id: "job-regenerate",
+		kind: "gaming",
+		label: "Gaming comparison",
+		status: "queued",
+		progress: { message: "Reading cached notes…", fraction: 0.1 },
+		startedAt: new Date().toISOString(),
+		finishedAt: null,
+		durationMs: null,
+		error: null,
+		result: null,
+	});
+	mocks.fetchJob.mockResolvedValue({
+		id: "job-regenerate",
+		kind: "gaming",
+		label: "Gaming comparison",
+		status: "done",
+		progress: { message: "Done", fraction: 1 },
+		startedAt: new Date().toISOString(),
+		finishedAt: new Date().toISOString(),
+		durationMs: 10,
+		error: null,
+		result: { recordId: "record-regenerated" },
+	});
 });
 
 describe("GamingHistoryPage", () => {
@@ -267,6 +299,30 @@ describe("GamingHistoryPage", () => {
 		const location = screen.getByLabelText("Location").textContent ?? "";
 		expect(location).toContain("note=steam%3Agid-2");
 		expect(location).toContain("cite=2");
+	});
+
+	it("regenerates a stored analysis and opens the new history entry", async () => {
+		const user = userEvent.setup();
+		renderDetail("record-compare");
+		await screen.findByText("Damage is up [1][2].");
+
+		await user.click(screen.getByRole("button", { name: "Regenerate" }));
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenCalledWith(
+			"774171",
+			{
+				kind: "compare",
+				noteKind: "all",
+				latestNoteId: "steam:gid-3",
+				baselineNoteId: "steam:gid-2",
+				regenerate: true,
+			},
+			"steam",
+		);
+		await waitFor(() =>
+			expect(mocks.fetchGamingHistoryEntry).toHaveBeenCalledWith(
+				"record-regenerated",
+			),
+		);
 	});
 
 	it("shows a not-found state for a missing stored record", async () => {

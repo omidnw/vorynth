@@ -472,6 +472,35 @@ export const ru: TranslationCatalog = {
 		ollamaCloudHint:
 			"Облачный сервис Ollama — большие модели без локального GPU. Требуется ключ API с ollama.com/settings/keys.",
 		removeAria: "Удалить",
+
+		editTitle: "Изменить провайдера",
+		editModel: "Изменить модель",
+		editAria: "Изменить {{label}}",
+		apiKeyKeep: "Оставьте пустым, чтобы сохранить текущий ключ",
+		saveChanges: "Сохранить изменения",
+		browseModels: "Список моделей",
+		browseModelsHint: "Загрузить список моделей провайдера",
+		browseModelsSaveFirst:
+			"Сначала сохраните провайдера, затем откройте список моделей.",
+		loadingModels: "Загрузка…",
+		hideModels: "Скрыть модели",
+		modelHintLabel: "Пример:",
+		modelsUnavailable:
+			"Не удалось загрузить список моделей. Введите id вручную.",
+		modelCatalog: "{{count}} моделей · {{text}} генерируют текст",
+		refreshModels: "Обновить",
+		modelsFallback:
+			"Живой список недоступен — показаны известные стабильные модели. Можно ввести любой id.",
+		pickModel: "Выберите модель",
+		modelSearch: "Поиск моделей",
+		modelSearchEmpty: "Нет подходящих моделей",
+		pickModelHint: "Выберите модель, чтобы увидеть теги и лимиты.",
+		textGenerationYes: "Генерация текста",
+		textGenerationNo: "Без генерации текста",
+		deprecatedModel: "Устарела",
+		contextWindow: "Контекст {{tokens}} токенов",
+		maxOutput: "Макс. вывод {{tokens}} токенов",
+		noTextGeneration: "без текста",
 		modelRequired: "Введите название модели.",
 		geminiDocs: "Модели Gemini: ",
 		geminiFreeTip:
@@ -1806,6 +1835,10 @@ export const ru: TranslationCatalog = {
 		unreachable:
 			"Не удалось связаться с ИИ-провайдером. Проверьте подключение и попробуйте снова.",
 		error: "ИИ-запрос не выполнен. Попробуйте снова.",
+		overloaded:
+			"Провайдер ИИ сейчас перегружен. Подождите немного и повторите попытку.",
+		timeout:
+			"Провайдер ИИ слишком долго не отвечает. Возможно, он перегружен — повторите попытку.",
 	},
 	// v1.8.0 — глобальный баннер обновлений.
 	updates: {
@@ -1918,7 +1951,7 @@ export const ru: TranslationCatalog = {
 		localUsing: "Используется библиотека Steam этого устройства",
 		localModeBadge: "Локальный режим",
 		localNote:
-			"Локальный режим ищет только среди установленных игр Steam. Публичный поиск и запросы метаданных отключены, без тихого отката.",
+			"Локальный режим ищет только установленные игры Steam. Публичный поиск выключен. При включённом «Обновлять в фоне» Vorynth по-прежнему кэширует официальные данные магазина Steam (жанры, дату выхода) для сортировки и фильтров — выключите переключатель, чтобы не было фоновых запросов.",
 		localOnlineNotes:
 			"Заметки импортированных игр по-прежнему требуют онлайн-запроса к Steam.",
 		localSignInNote:
@@ -1930,6 +1963,9 @@ export const ru: TranslationCatalog = {
 		localDisconnectMessage:
 			"Игры вернутся в публичный режим. Отслеживаемые игры и сохранённые заметки останутся на устройстве.",
 		localInstalled: "Установлено",
+
+		badgeTest: "Тест",
+		badgeDemo: "Демо",
 		localInstalledNote:
 			"Это игры, установленные на устройстве, а не список покупок, владения или всего магазина.",
 		localFilterAll: "Все установленные",
@@ -1944,7 +1980,8 @@ export const ru: TranslationCatalog = {
 		localLibraryTitle: "Импорт из библиотеки Steam",
 		localLibraryHint:
 			"Выберите установленные игры для отслеживания. Импорт использует только локальные метаданные — без сети, поиска и загрузки заметок.",
-		localSearchPlaceholder: "Поиск установленных игр",
+		localSearchPlaceholder:
+			"Поиск установленных игр — название, издатель или разработчик",
 		localNoGames:
 			"Установленные игры не найдены. Если Steam установлен в нестандартном месте, он может не обнаружиться.",
 		localSelected: "Выбрано: {{count}}",
@@ -2027,6 +2064,15 @@ export const ru: TranslationCatalog = {
 		imagePreviewTitle: "Изображение из патч-заметки",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "Не удалось загрузить это изображение с CDN Steam.",
+
+		imageLoading: "Загрузка изображения…",
+		imageSizeProgress: "{{loaded}} из {{total}} · {{percent}} %",
+		imageSizeUnknown: "Загружено {{loaded}}",
+		imageRemaining: "Осталось {{remaining}}",
+		imageLoadFailed: "Изображение не загрузилось.",
+		imageReload: "Перезагрузить",
+		imageCreditLine:
+			"{{game}} · {{note}} — источник: Steam (Valve) · сохранено в Vorynth",
 		imageSaved: "Сохранено на этом устройстве",
 		imageSave: "Сохранить в Vorynth",
 		imageSaving: "Сохранение…",
@@ -2051,6 +2097,8 @@ export const ru: TranslationCatalog = {
 		imagesEmptyBody:
 			"Откройте патч-заметку, выберите изображение и нажмите «Сохранить» в предпросмотре. Изображения остаются на устройстве, пока вы их не удалите.",
 		imagesOpenNote: "Открыть патч-заметку",
+
+		imagesPreviewAria: "Посмотреть сохранённое изображение {{game}}",
 		imagesSavedAt: "Сохранено {{date}}",
 		imagesDeleteTitle: "Удалить это сохранённое изображение?",
 		imagesDeleteMessage:
@@ -2124,11 +2172,26 @@ export const ru: TranslationCatalog = {
 		aiCompare: "Сравнить",
 		aiBriefHint: "Короткая версия: что изменилось и почему это важно.",
 		aiSummaryHint: "Подробный структурированный разбор последнего патча.",
-		aiCompareHint: "Сравните последний патч с выбранным более ранним.",
+		aiCompareHint:
+			"Сравните две сохранённые заметки в выбранном диапазоне; обе стороны выбираете вы.",
+		aiCompareSides: "Сравнить две заметки",
+		aiLatestLabel: "Первая заметка",
 		aiBaselineLabel: "Сравнить с",
-		aiNoEarlier: "Более ранний патч для сравнения ещё не сохранён.",
+		aiNoEarlier:
+			"Для сравнения нужна вторая сохранённая заметка в этом диапазоне. Обновите игру или выберите другой диапазон.",
+		aiCompareMixedTip:
+			"Здесь можно сравнить заметку о патче с анонсом, но это редко имеет смысл — выберите две заметки одного типа для полезного сравнения.",
+		aiInvalidSelection:
+			"Выберите сохранённые заметки этой игры в выбранном диапазоне.",
 		aiGenerating: "Создание…",
 		aiGeneratedAt: "Создано {{when}}",
+
+		aiRegenerate: "Сгенерировать заново",
+		aiRegenerating: "Повторная генерация…",
+		aiRegenerateHint:
+			"Повторно запустить ИИ на этих же заметках и сохранить новую запись в истории.",
+		aiRegenerateFailed:
+			"Не удалось повторно сгенерировать анализ. Попробуйте ещё раз.",
 		aiNoEvidence:
 			"ИИ не вернул утверждений, которые можно проверить по цитируемым заметкам.",
 		aiHistoryTitle: "История Gaming",
@@ -2172,15 +2235,34 @@ export const ru: TranslationCatalog = {
 		aiCitationArchived: "Архивные доказательства из сохранённого анализа",
 		aiHighlightedPassage: "Подсвеченный цитируемый фрагмент",
 		aiCitationLoading: "Открытие цитируемого фрагмента…",
-		followingSearchPlaceholder: "Поиск отслеживаемых игр",
+		followingSearchPlaceholder:
+			"Поиск по названию, AppID, издателю или разработчику",
 		followingShowing: "Показано {{shown}} из {{total}}",
+
+		favorites: "Избранное",
+		favoritesOnly: "Только избранное",
+		favoritesEmpty:
+			"Избранного пока нет. Нажмите звёздочку на игре, чтобы закрепить её здесь.",
+		favoriteFilterOn: "Показать только {{game}}",
+		favoriteFilterOff: "Перестать показывать только {{game}}",
+		favoriteFilterActive:
+			"Показана только {{game}}. Нажмите избранное ещё раз или сбросьте фильтры, чтобы увидеть все игры.",
+		favoriteFilterHint:
+			"Нажмите на избранное, чтобы показать только эту игру; нажмите ещё раз, чтобы показать все.",
+		favoriteFilterNoMatch:
+			"Выбранное избранное скрыто текущим поиском или фильтрами.",
+		favoritesNoMatch:
+			"Ни одно избранное не совпадает с текущим поиском или фильтрами.",
+		favoritesShowAll: "Показать все игры",
+		favoriteAdd: "Добавить {{game}} в избранное",
+		favoriteRemove: "Убрать {{game}} из избранного",
 		followingSearchEmpty:
 			"Нет отслеживаемых игр, соответствующих этому поиску.",
 		loadMore: "Показать ещё",
 		localCombinedCount:
 			"Установлено {{installed}} · ещё {{account}} в библиотеке Steam — показано {{shown}} из {{total}}",
 		localSearchCombinedPlaceholder:
-			"Поиск установленных игр или игр библиотеки Steam",
+			"Поиск установленных игр или игр из библиотеки Steam — название, издатель или разработчик",
 		localOwnedSearchHint:
 			"Неустановленные игры из библиотеки Steam также появляются в поиске выше. При отслеживании используются метаданные магазина Steam (онлайн).",
 		noteImageAlt: "Изображение из патч-заметки {{game}}",
@@ -2192,7 +2274,7 @@ export const ru: TranslationCatalog = {
 			"Добавляет «Игры» в боковую панель и поддерживает заметки свежими. Выключение скрывает страницу и останавливает запросы, но сохраняет данные до очистки.",
 		settingsAutoRefresh: "Обновлять в фоне",
 		settingsAutoRefreshHint:
-			"Проверяет отслеживаемые игры каждые 30 минут, пока «Игры» включены. Выключено = только кнопка «Обновить».",
+			"Проверяет отслеживаемые игры каждые 30 секунд в фоне; каждая игра обновляется не чаще раза в 30 минут, а данные Steam кэшируются для фильтров и сортировки. Выкл. = данные загружает только кнопка «Обновить».",
 		settingsTitleSearch: "Поиск игр по названию (Wikidata)",
 		settingsTitleSearchHint:
 			"Сопоставляет название со Steam AppID через Wikidata (без ключа). Выключено = только по AppID.",
@@ -2208,5 +2290,130 @@ export const ru: TranslationCatalog = {
 		settingsClearTitle: "Очистить кеш игр?",
 		settingsClearMessage:
 			"Сохранённые заметки и изображения будут удалены с этого устройства. Отслеживаемые игры останутся, а заметки скачаются снова при следующем обновлении.",
+		navGamingExpand: "Открыть меню игр",
+		navGamingCollapse: "Свернуть меню игр",
+		tabGaming: "Игры",
+		titleGaming: "История игр",
+		fromGaming: "из раздела «Игры»",
+		tipDismiss: "Больше не показывать",
+		detailsTitle: "Подробности",
+		detailsHint: "Публичная информация магазина Steam об этой игре.",
+		detailsShow: "Показать подробности",
+		detailsHide: "Скрыть подробности",
+		detailsLoading: "Загрузка данных Steam…",
+		detailsError:
+			"Данные Steam сейчас недоступны. Повторите попытку чуть позже.",
+		detailsTipTitle: "Откуда эти данные",
+		detailsTipBody:
+			"Подробности загружаются с публичной страницы магазина Steam только при открытии этой панели. Аккаунт и ключ не нужны.",
+		detailsType: "Тип",
+		detailsReleased: "Дата выхода",
+		detailsComingSoon: "Скоро",
+		detailsDevelopers: "Разработчик",
+		detailsPublishers: "Издатель",
+		detailsGenres: "Жанры",
+		detailsCategories: "Возможности",
+		detailsPlatforms: "Платформы",
+		detailsPrice: "Цена",
+		detailsFree: "Бесплатно",
+		detailsLanguages: "Языки",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Отзывы Steam",
+		detailsWebsite: "Официальный сайт",
+		detailsScreenshots: "Скриншоты",
+		detailsScreenshotAlt: "Скриншот из {{game}}",
+
+		detailsScreenshotOpen: "Посмотреть скриншот {{game}}",
+		detailsAbout: "Об этой игре",
+		detailsFetched: "Получено {{when}}",
+		detailsSource: "Источник: магазин Steam (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "Анализ выполняется в фоне",
+		aiJobTipBody:
+			"Бриф, Сводка и Сравнение запускают задачу игр, чтобы вы могли продолжать читать. Результат сохраняется в истории игр вместе с источниками.",
+		aiScope: "Охват: {{scope}}",
+
+		aiCoversLabel: "Охватывает",
+		aiScopeNewest: "Самая новая заметка",
+		aiWillAnalyze: "Будет проанализировано: {{title}} · {{date}}",
+		aiBriefScoped: "Бриф ({{scope}})",
+		aiSummaryScoped: "Сводка ({{scope}})",
+		aiScopeEmpty:
+			"Пока нет сохранённых заметок этого типа. Выберите другой фильтр или обновите.",
+		aiInvalid:
+			"Ответ ИИ оказался неполным. Нажмите «Повторить» — со второй попытки обычно получается.",
+		sortLabel: "Сортировка игр",
+		sortTitleAsc: "Название А → Я",
+		sortTitleDesc: "Название Я → А",
+		sortReleaseNew: "Самый новый релиз",
+		sortReleaseOld: "Самый старый релиз",
+		sortFollowedNew: "Недавно добавленные",
+		sortNotesDesc: "Больше всего заметок",
+		sortPublisherAsc: "Издатель А → Я",
+
+		sortInstalledFirst: "Сначала установленные",
+		sortMostPlayed: "Больше всего сыграно",
+		sortGenreLabel: "Фильтр по жанру",
+		sortGenreAll: "Все жанры",
+
+		filtersTitle: "Фильтры",
+		filtersActive: "{{count}} активных",
+		filtersClear: "Сбросить фильтры",
+		filtersMissingMeta:
+			"У {{count}} игр пока нет сохранённых данных; они скрыты, пока включены фильтры метаданных.",
+		filtersSearch: "Поиск значений",
+
+		filtersFree: "Бесплатно",
+		filtersPaid: "Платно",
+		filtersRelease2y: "Вышли за последние 2 года",
+		filtersRelease5y: "Вышли за последние 5 лет",
+		filtersRelease10y: "Вышли за последние 10 лет",
+		sortTipTitle: "Сортируйте и фильтруйте игры",
+		sortTipBody:
+			"Сортируйте по названию, дате выхода или числу заметок и ограничивайте по жанру, если Steam его знает.",
+		libraryFirstThreeTitle: "Показаны только первые три",
+		libraryFirstThreeBody:
+			"В вашей библиотеке здесь {{total}} игр. Выберите видимые или нажмите «Показать все», чтобы увидеть весь список.",
+		localImportAll: "Импортировать все ({{count}})",
+		localImportAllTitle: "Импортировать все установленные игры?",
+		localImportAllMessage:
+			"{{count}} игр, на которые вы ещё не подписаны, будут добавлены в Игры. Установленные используют локальные данные; игры из библиотеки аккаунта Steam добавляются через магазин Steam (онлайн).",
+		localImportFollowed: "{{count}} добавлено из библиотеки Steam.",
+		localImportAllConfirm: "Импортировать {{count}} игр",
+		steamLibraryTipTitle: "Чтобы загрузить всю библиотеку",
+		steamLibraryTipBody:
+			"Vorynth может показать все игры вашего аккаунта Steam, а не только установленные, но для этого нужен бесплатный личный ключ Steam Web API от Valve.",
+		ownedExplain:
+			"Загружает всю библиотеку аккаунта Steam, чтобы находить игры, не установленные здесь.",
+		ownedValveBold:
+			"Для этого запроса Valve требует бесплатный личный ключ Steam Web API.",
+		settingsDataTitle: "Данные игр",
+		settingsDataHint:
+			"Отпишитесь от всех игр или удаляйте один тип данных игр за раз. Удаление необратимо.",
+		settingsUnfollowAll: "Отписаться от всех игр",
+		settingsUnfollowAllTitle: "Отписаться от всех игр?",
+		settingsUnfollowAllMessage:
+			"Все отслеживаемые игры, их заметки и изображения будут удалены с устройства. Сохранённые изображения и история игр останутся, пока вы их не удалите.",
+		settingsDeleteHistory: "Удалить историю анализа",
+		settingsDeleteImages: "Удалить сохранённые изображения",
+		settingsDeleteOwned: "Удалить загруженную библиотеку Steam",
+		settingsDeleteAll: "Удалить все данные игр",
+		settingsDeleteTitle: "Удалить эти данные игр?",
+		settingsDeleteConfirm: "Удалить",
+		settingsDeleteMessage_history:
+			"Сохранённые анализы (бриф, сводка, сравнение) будут удалены с устройства.",
+		settingsDeleteMessage_images:
+			"Все сохранённые изображения заметок к патчам будут удалены с устройства.",
+		settingsDeleteMessage_owned:
+			"Сохранённый список игр аккаунта Steam будет удалён. Отслеживаемые игры останутся.",
+		settingsDeleteAllTitle: "Удалить все данные игр?",
+		settingsDeleteAllMessage:
+			"Все отслеживаемые игры, заметки, изображения, анализы и список библиотеки Steam будут удалены с устройства. Отменить нельзя.",
+		settingsDeleteDone: "Удалено. Данные игр удалены с устройства.",
+		settingsDeleteFailed:
+			"Не удалось удалить эти данные игр. Повторите попытку.",
+		settingsResetTips: "Снова показывать советы по играм",
 	},
 };

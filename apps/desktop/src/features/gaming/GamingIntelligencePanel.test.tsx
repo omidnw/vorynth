@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+	cleanup,
+	render,
+	screen,
+	waitFor,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -14,11 +20,19 @@ import type {
 
 const mocks = vi.hoisted(() => ({
 	fetchGamingIntelligenceStatus: vi.fn(),
-	generateGamingIntelligence: vi.fn(),
+	startGamingIntelligenceJob: vi.fn(),
+	fetchGamingHistoryEntry: vi.fn(),
+	fetchJob: vi.fn(),
 }));
 
 vi.mock("@/features/gaming/gaming-api.js", () => ({
-	...mocks,
+	fetchGamingIntelligenceStatus: mocks.fetchGamingIntelligenceStatus,
+	startGamingIntelligenceJob: mocks.startGamingIntelligenceJob,
+	fetchGamingHistoryEntry: mocks.fetchGamingHistoryEntry,
+}));
+
+vi.mock("@/features/jobs/jobs-api.js", () => ({
+	fetchJob: mocks.fetchJob,
 }));
 
 const GAME: GamingGame = {
@@ -30,6 +44,7 @@ const GAME: GamingGame = {
 	storeUrl: "https://store.steampowered.com/app/774171/",
 	artworkUrl: null,
 	artworkCached: false,
+	favorite: false,
 	releaseDate: null,
 	followedAt: 1,
 	lastRefreshedAt: 2,
@@ -42,6 +57,7 @@ function note(
 	title: string,
 	publishedAt: number,
 	contentText: string,
+	kind: "patch" | "announcement" | "external" = "patch",
 ): GamingNote {
 	return {
 		id,
@@ -53,8 +69,8 @@ function note(
 		author: null,
 		feedName: "steam_community_announcements",
 		feedType: 1,
-		tags: ["patchnotes"],
-		kind: "patch",
+		tags: kind === "patch" ? ["patchnotes"] : [],
+		kind,
 		publishedAt,
 		contentText,
 		images: [],
@@ -214,7 +230,7 @@ function LocationCapture() {
 	);
 }
 
-function renderPanel(notes: GamingNote[]) {
+function renderPanel(notes: GamingNote[], focusRecordId?: string) {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false } },
 	});
@@ -225,6 +241,8 @@ function renderPanel(notes: GamingNote[]) {
 					appId={GAME.appId}
 					provider={GAME.provider}
 					notes={notes}
+					scope="all"
+					focusRecordId={focusRecordId}
 					onRefresh={() => undefined}
 				/>
 				<LocationCapture />
@@ -233,14 +251,46 @@ function renderPanel(notes: GamingNote[]) {
 	);
 }
 
+let lastKind: "brief" | "summary" | "compare" = "brief";
+
+function doneJob() {
+	return {
+		id: "job-1",
+		kind: "gaming",
+		label: "Gaming brief",
+		status: "done",
+		progress: { message: "Done", fraction: 1, itemsDone: 1, itemsTotal: 1 },
+		startedAt: new Date().toISOString(),
+		finishedAt: new Date().toISOString(),
+		durationMs: 10,
+		error: null,
+		result: { recordId: `record-${lastKind}` },
+	};
+}
+
 beforeEach(() => {
 	vi.clearAllMocks();
 	cleanup();
+	lastKind = "brief";
 	mocks.fetchGamingIntelligenceStatus.mockResolvedValue({
 		available: true,
 		language: "en",
 	});
-	mocks.generateGamingIntelligence.mockResolvedValue(record("brief", null));
+	mocks.startGamingIntelligenceJob.mockImplementation(
+		async (
+			_appId: string,
+			input: { kind: "brief" | "summary" | "compare" },
+		) => {
+			lastKind = input.kind;
+			return doneJob();
+		},
+	);
+	mocks.fetchJob.mockImplementation(async () => doneJob());
+	mocks.fetchGamingHistoryEntry.mockImplementation(async (id: string) => {
+		const kind = (id.replace("record-", "") || "brief") as
+			"brief" | "summary" | "compare";
+		return record(kind, kind === "compare" ? EARLIER : null);
+	});
 });
 
 afterEach(async () => {
@@ -251,13 +301,15 @@ describe("GamingIntelligencePanel", () => {
 	it("does not call the model on mount and generates a brief only on click", async () => {
 		const user = userEvent.setup();
 		renderPanel([LATEST, EARLIER, OLDER]);
-		await screen.findByRole("button", { name: "Brief" });
-		expect(mocks.generateGamingIntelligence).not.toHaveBeenCalled();
+		await screen.findByRole("button", { name: "Brief (Newest note)" });
+		expect(mocks.startGamingIntelligenceJob).not.toHaveBeenCalled();
 
-		await user.click(screen.getByRole("button", { name: "Brief" }));
-		expect(mocks.generateGamingIntelligence).toHaveBeenCalledWith(
+		await user.click(
+			screen.getByRole("button", { name: "Brief (Newest note)" }),
+		);
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenCalledWith(
 			"774171",
-			{ kind: "brief" },
+			{ kind: "brief", noteKind: "all" },
 			"steam",
 		);
 		expect(await screen.findByText(/Damage is up/)).toBeInTheDocument();
@@ -272,7 +324,9 @@ describe("GamingIntelligencePanel", () => {
 	it("navigates from a Brief citation to the exact stored record and note", async () => {
 		const user = userEvent.setup();
 		renderPanel([LATEST, EARLIER, OLDER]);
-		await user.click(await screen.findByRole("button", { name: "Brief" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Brief (Newest note)" }),
+		);
 		const citations = await screen.findAllByRole("button", {
 			name: /Open cited passage in Muse Dash 3.2/,
 		});
@@ -286,9 +340,10 @@ describe("GamingIntelligencePanel", () => {
 
 	it("navigates from a Summary citation with the summary record id", async () => {
 		const user = userEvent.setup();
-		mocks.generateGamingIntelligence.mockResolvedValue(record("summary", null));
 		renderPanel([LATEST, EARLIER]);
-		await user.click(await screen.findByRole("button", { name: "Summary" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Summary (Newest note)" }),
+		);
 		const citations = await screen.findAllByRole("button", {
 			name: /Open cited passage in Muse Dash 3.2/,
 		});
@@ -298,30 +353,177 @@ describe("GamingIntelligencePanel", () => {
 		expect(location).toContain("note=steam%3Agid-3");
 	});
 
-	it("defaults Compare to the previous patch and lets the reader pick an earlier baseline", async () => {
+	it("defaults Compare to the two newest notes and lets the reader pick both sides", async () => {
 		const user = userEvent.setup();
-		mocks.generateGamingIntelligence.mockResolvedValue(
-			record("compare", EARLIER),
-		);
 		renderPanel([LATEST, EARLIER, OLDER]);
 
 		await user.click(await screen.findByRole("button", { name: "Compare" }));
-		expect(mocks.generateGamingIntelligence).toHaveBeenCalledWith(
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenCalledWith(
 			"774171",
-			{ kind: "compare", baselineNoteId: "steam:gid-2" },
+			{
+				kind: "compare",
+				latestNoteId: "steam:gid-3",
+				baselineNoteId: "steam:gid-2",
+				noteKind: "all",
+			},
 			"steam",
 		);
 		expect(await screen.findByText(/Latest vs earlier/)).toBeInTheDocument();
 
 		await user.click(screen.getByRole("button", { name: "Compare against" }));
-		await user.click(await screen.findByText(/Muse Dash 3.0/));
+		await user.click(
+			within(await screen.findByRole("listbox")).getByText(/Muse Dash 3.0/),
+		);
 		await user.click(screen.getByRole("button", { name: "Compare" }));
 		await waitFor(() =>
-			expect(mocks.generateGamingIntelligence).toHaveBeenLastCalledWith(
+			expect(mocks.startGamingIntelligenceJob).toHaveBeenLastCalledWith(
 				"774171",
-				{ kind: "compare", baselineNoteId: "steam:gid-1" },
+				{
+					kind: "compare",
+					latestNoteId: "steam:gid-3",
+					baselineNoteId: "steam:gid-1",
+					noteKind: "all",
+				},
 				"steam",
 			),
+		);
+
+		await user.click(screen.getByRole("button", { name: "First note" }));
+		await user.click(
+			within(await screen.findByRole("listbox")).getByText(/Muse Dash 3.1/),
+		);
+		await user.click(screen.getByRole("button", { name: "Compare" }));
+		await waitFor(() =>
+			expect(mocks.startGamingIntelligenceJob).toHaveBeenLastCalledWith(
+				"774171",
+				{
+					kind: "compare",
+					latestNoteId: "steam:gid-2",
+					baselineNoteId: "steam:gid-1",
+					noteKind: "all",
+				},
+				"steam",
+			),
+		);
+	});
+
+	it("warns that a mixed-type comparison is allowed but rarely useful", async () => {
+		const user = userEvent.setup();
+		renderPanel([LATEST, EARLIER]);
+		await screen.findByRole("button", { name: "Compare" });
+		expect(screen.getByText(/rarely makes sense/i)).toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: "Covers" }));
+		await user.click(
+			await screen.findByRole("button", { name: "Patch notes" }),
+		);
+		expect(screen.queryByText(/rarely makes sense/i)).toBeNull();
+	});
+
+	it("keeps Compare sides inside the chosen section", async () => {
+		const user = userEvent.setup();
+		const seasonFive = note(
+			"steam:ann-2",
+			"Muse Dash Season 5",
+			Date.UTC(2026, 3, 1),
+			"Season 5 starts now.",
+			"announcement",
+		);
+		const seasonFour = note(
+			"steam:ann-1",
+			"Muse Dash Season 4",
+			Date.UTC(2026, 2, 15),
+			"Season 4 started.",
+			"announcement",
+		);
+		renderPanel([seasonFive, seasonFour, LATEST]);
+
+		await screen.findByRole("button", { name: "Compare" });
+		await user.click(screen.getByRole("button", { name: "Covers" }));
+		await user.click(
+			within(await screen.findByRole("listbox")).getByText("Announcements"),
+		);
+		await user.click(screen.getByRole("button", { name: "Compare" }));
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenLastCalledWith(
+			"774171",
+			{
+				kind: "compare",
+				latestNoteId: "steam:ann-2",
+				baselineNoteId: "steam:ann-1",
+				noteKind: "announcement",
+			},
+			"steam",
+		);
+	});
+
+	it("lets the reader pick the scope and names the exact note being analysed", async () => {
+		const user = userEvent.setup();
+		const anniversary = note(
+			"steam:gid-ann",
+			"Muse Dash Anniversary",
+			Date.UTC(2026, 3, 1),
+			"The anniversary update is live.",
+			"announcement",
+		);
+		renderPanel([anniversary, LATEST]);
+
+		await screen.findByRole("button", { name: "Brief (Newest note)" });
+		expect(
+			screen.getByText(/Will analyze: Muse Dash Anniversary/),
+		).toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: "Covers" }));
+		await user.click(
+			within(await screen.findByRole("listbox")).getByText("Announcements"),
+		);
+		expect(
+			await screen.findByText(/Will analyze: Muse Dash Anniversary/),
+		).toBeInTheDocument();
+
+		await user.click(
+			screen.getByRole("button", { name: "Brief (Announcements)" }),
+		);
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenCalledWith(
+			"774171",
+			{ kind: "brief", noteKind: "announcement" },
+			"steam",
+		);
+	});
+
+	it("reopens a history record from a citation and regenerates its exact inputs", async () => {
+		const user = userEvent.setup();
+		const focused = record("compare", OLDER);
+		focused.payload.comparison = {
+			latestNoteId: EARLIER.id,
+			baselineNoteId: OLDER.id,
+			latestPublishedAt: EARLIER.publishedAt,
+			baselinePublishedAt: OLDER.publishedAt,
+		};
+		mocks.fetchGamingHistoryEntry.mockResolvedValue(focused);
+
+		renderPanel([LATEST, EARLIER, OLDER], "record-compare");
+
+		// The stored record renders without any click (citation jump).
+		expect(await screen.findByText(/Latest vs earlier/)).toBeInTheDocument();
+		// Its stored compare sides are selected.
+		expect(
+			screen.getByRole("button", { name: "First note" }),
+		).toHaveTextContent("Muse Dash 3.1");
+		expect(
+			screen.getByRole("button", { name: "Compare against" }),
+		).toHaveTextContent("Muse Dash 3.0");
+
+		await user.click(screen.getByRole("button", { name: "Regenerate" }));
+		expect(mocks.startGamingIntelligenceJob).toHaveBeenCalledWith(
+			"774171",
+			{
+				kind: "compare",
+				latestNoteId: "steam:gid-2",
+				baselineNoteId: "steam:gid-1",
+				noteKind: "all",
+				regenerate: true,
+			},
+			"steam",
 		);
 	});
 
@@ -334,14 +536,18 @@ describe("GamingIntelligencePanel", () => {
 		expect(
 			await screen.findByText(/No AI model is configured/),
 		).toBeInTheDocument();
-		expect(screen.queryByRole("button", { name: "Brief" })).toBeNull();
+		expect(
+			screen.queryByRole("button", { name: "Brief (Newest note)" }),
+		).toBeNull();
 	});
 
-	it("disables Compare and explains when no earlier patch exists", async () => {
+	it("disables Compare and explains when a second note is missing", async () => {
 		renderPanel([LATEST]);
 		const compare = await screen.findByRole("button", { name: "Compare" });
 		expect(compare).toBeDisabled();
-		expect(screen.getAllByText(/No earlier patch/).length).toBeGreaterThan(0);
+		expect(
+			screen.getByText(/second cached note in this scope/i),
+		).toBeInTheDocument();
 	});
 
 	it("renders the panel in Persian (FA)", async () => {
@@ -351,7 +557,9 @@ describe("GamingIntelligencePanel", () => {
 			await screen.findByText("تحلیل پچ با هوش مصنوعی"),
 		).toBeInTheDocument();
 		expect(
-			await screen.findByRole("button", { name: "خلاصهٔ کوتاه" }),
+			await screen.findByRole("button", {
+				name: "خلاصهٔ کوتاه (جدیدترین یادداشت)",
+			}),
 		).toBeInTheDocument();
 	});
 });

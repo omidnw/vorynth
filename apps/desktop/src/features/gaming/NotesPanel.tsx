@@ -18,6 +18,8 @@ import {
 	type CitationTargetReady,
 } from "@/features/gaming/citation-target.js";
 import { GamingIntelligencePanel } from "@/features/gaming/GamingIntelligencePanel.js";
+import { GameDetailsPanel } from "@/features/gaming/GameDetailsPanel.js";
+import { GamingTip, GAMING_TIP_IDS } from "@/features/gaming/GamingTip.js";
 import { openSteamNote } from "@/features/gaming/steam-launch.js";
 import {
 	ImagePreviewModal,
@@ -62,6 +64,7 @@ export function NotesPanel({
 	onFindGame,
 	mode,
 	citationTarget,
+	focusRecordId,
 	imageTarget,
 	canLaunchSteam,
 }: {
@@ -77,6 +80,8 @@ export function NotesPanel({
 	onFindGame: () => void;
 	mode: "public" | "local" | undefined;
 	citationTarget?: CitationTarget | null;
+	/** Stored history record to reopen in the AI panel (citation jump). */
+	focusRecordId?: string | null;
 	/** Saved-image jump: open this note's image and scroll to the note. */
 	imageTarget?: { noteId: string; url: string; nonce: string } | null;
 	/** True when a Steam client is available to read notes in-app. */
@@ -214,10 +219,23 @@ export function NotesPanel({
 				</Button>
 			</div>
 
+			<GameDetailsPanel key={game.appId} game={game} />
+
+			<GamingTip
+				id={GAMING_TIP_IDS.intelligenceJob}
+				title={t("gaming.aiJobTipTitle")}
+				icon="auto_awesome"
+				className="mt-4"
+			>
+				{t("gaming.aiJobTipBody")}
+			</GamingTip>
+
 			<GamingIntelligencePanel
 				appId={game.appId}
 				provider={game.provider}
 				notes={notes?.notes ?? []}
+				scope={filter}
+				focusRecordId={focusRecordId}
 				onRefresh={onRefresh}
 				refreshing={isRefreshing}
 			/>
@@ -631,8 +649,37 @@ function NoteImage({
 }) {
 	const { t } = useTranslation();
 	const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-	// Broken images disappear; the sanitized text remains readable.
-	if (state === "error") return null;
+	const [attempt, setAttempt] = useState(0);
+	const src =
+		attempt > 0
+			? `${image.url}${image.url.includes("?") ? "&" : "?"}vorynthRetry=${attempt}`
+			: image.url;
+
+	if (state === "error") {
+		return (
+			<div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg border border-outline-variant bg-surface-container-high p-3 text-center">
+				<Icon
+					name="broken_image"
+					className="text-[22px] text-on-tertiary-container"
+				/>
+				<p className="font-body text-body-sm text-on-surface-variant">
+					{t("gaming.imageLoadFailed")}
+				</p>
+				<Button
+					variant="secondary"
+					size="sm"
+					icon="refresh"
+					onClick={() => {
+						setState("loading");
+						setAttempt((current) => current + 1);
+					}}
+				>
+					{t("gaming.imageReload")}
+				</Button>
+			</div>
+		);
+	}
+
 	return (
 		<button
 			type="button"
@@ -640,9 +687,6 @@ function NoteImage({
 			aria-label={t("gaming.imageOpenAria", { game: noteTitle })}
 			className="group relative block w-full overflow-hidden rounded-lg border border-outline-variant bg-surface-container-high text-start"
 		>
-			{/* The <img> stays laid out while loading: `display:none` would make
-			    a lazy image never start loading, so the placeholder could stay
-			    forever until the modal opened it. */}
 			<span
 				className={
 					state === "ready"
@@ -651,13 +695,15 @@ function NoteImage({
 				}
 			>
 				{state === "loading" ? (
-					<span
-						aria-hidden
-						className="absolute inset-0 animate-pulse bg-surface-container-high"
-					/>
+					<span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface-container-high p-2">
+						<span className="font-mono text-[10px] text-on-surface-variant">
+							{t("gaming.imageLoading")}
+						</span>
+					</span>
 				) : null}
 				<img
-					src={image.url}
+					key={attempt}
+					src={src}
 					alt={t("gaming.noteImageAlt", { game: noteTitle })}
 					loading="lazy"
 					decoding="async"
@@ -674,9 +720,9 @@ function NoteImage({
 				{state === "ready" ? (
 					<span
 						aria-hidden
-						className="pointer-events-none absolute end-2 top-2 rounded-full bg-surface/90 p-1.5 text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+						className="pointer-events-none absolute end-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
 					>
-						<Icon name="zoom_in" className="text-[18px]" />
+						<Icon name="zoom_in" className="text-[20px]" />
 					</span>
 				) : null}
 			</span>

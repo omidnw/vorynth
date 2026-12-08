@@ -1343,7 +1343,7 @@ export interface TodaysBrief {
  * `/status` endpoint, the Settings page, the Changelog) reads this same
  * constant so they never drift.
  */
-export const VORYNTH_VERSION = "1.8.4";
+export const VORYNTH_VERSION = "1.8.5";
 
 /** Engine status surfaced to the UI (e.g. onboarding, settings). */
 export interface EngineStatus {
@@ -1546,6 +1546,39 @@ export interface SaveLlmProviderInput {
 	enabled?: boolean;
 }
 
+/**
+ * One model a provider exposes (v1.8.5). Fetched from the provider's own model
+ * endpoint on demand; `textGeneration` separates chat/completion models from
+ * embedding, audio, image or moderation models so the picker can warn.
+ */
+export interface LlmModelInfo {
+	/** Exact model id to save (e.g. "gemini-2.5-flash"). */
+	id: string;
+	/** Provider display name when supplied, otherwise the id. */
+	label: string;
+	description: string | null;
+	/** True when the model supports chat/completion text generation. */
+	textGeneration: boolean;
+	/** Provider/technical tags (vision, reasoning, fast, large, embedding, …). */
+	tags: string[];
+	contextWindow: number | null;
+	maxOutputTokens: number | null;
+	/** Provider marked it as deprecated/legacy when known. */
+	deprecated: boolean;
+}
+
+/** Result of a model-list lookup for one saved provider. */
+export interface LlmModelCatalog {
+	providerId: string;
+	kind: LlmProviderKind;
+	/** "api" when the provider returned a live list; "fallback" on failure. */
+	source: "api" | "fallback";
+	models: LlmModelInfo[];
+	fetchedAt: number;
+	/** Why the live list failed (shown with the manual-entry fallback). */
+	error: string | null;
+}
+
 // ──────────────────────────────────────────────────────────────────────────
 // Workflow progress (Analyzing screen, streamed via SSE)
 // ──────────────────────────────────────────────────────────────────────────
@@ -1587,7 +1620,9 @@ export type JobKind =
 	| "ask"
 	| "health-check"
 	// v1.8.1 — auto-analyze after collect: generate missing insights.
-	| "analyze-missing";
+	| "analyze-missing"
+	// v1.8.5 — explicit Gaming Brief/Summary/Compare as a visible job.
+	| "gaming";
 export type JobStatus = "queued" | "running" | "done" | "error" | "canceled";
 
 export interface JobProgress {
@@ -2224,6 +2259,28 @@ export interface GamingSearchResult {
 	developer?: string | null;
 }
 
+/**
+ * Compact, display/filter metadata (v1.8.5) derived from the cached Steam app
+ * details. Kept small so game lists can carry it without the full description,
+ * screenshots or prices payload of every title.
+ */
+export interface GamingGameMeta {
+	type: string | null;
+	releaseDate: string | null;
+	developers: string[];
+	publishers: string[];
+	genres: string[];
+	/** Steam "features" (categories): single-player, co-op, workshop, … */
+	features: string[];
+	platforms: { windows: boolean; mac: boolean; linux: boolean };
+	/** True for free-to-play titles or a zero final price. */
+	free: boolean;
+	/** Formatted Steam price when one exists. */
+	price: string | null;
+	/** Supported languages, without the asterisks/footnote marker. */
+	languages: string[];
+}
+
 /** A followed game, as stored locally. */
 export interface GamingGame {
 	provider: GamingProviderId;
@@ -2248,6 +2305,14 @@ export interface GamingGame {
 	 */
 	installed?: boolean | null;
 	releaseDate: string | null;
+	/** Steam genres (v1.8.5) — filled from the game-details lookup when known. */
+	genres?: string[];
+	/** When Steam's app details were last stored, epoch ms (v1.8.5). */
+	detailsFetchedAt?: number | null;
+	/** Filter/sort metadata from the cached details, when available. */
+	meta?: GamingGameMeta | null;
+	/** User-owned pin (v1.8.5); managed from the Following list. */
+	favorite: boolean;
 	followedAt: number;
 	lastRefreshedAt: number | null;
 	lastError: string | null;
@@ -2355,6 +2420,12 @@ export interface SteamLocalApp {
 	library: string;
 	/** Already followed in Vorynth. */
 	imported: boolean;
+	/** v1.8.5 — cached Steam release date when the metadata pass has it. */
+	releaseDate?: string | null;
+	/** v1.8.5 — cached Steam genres for sorting/filtering. */
+	genres?: string[];
+	/** v1.8.5 — compact filter metadata from the details cache. */
+	meta?: GamingGameMeta | null;
 }
 
 /**
@@ -2443,6 +2514,59 @@ export interface SteamStoreSearchResponse {
 	attribution: string;
 }
 
+/**
+ * Steam Store app details (v1.8.5) — the documented public
+ * `store.steampowered.com/api/appdetails` payload, normalized and bounded.
+ * Values are provider-supplied and never invented; absent fields stay null.
+ */
+export interface GamingGameDetails {
+	appId: string;
+	name: string;
+	type: string | null;
+	shortDescription: string | null;
+	detailedDescription: string | null;
+	developers: string[];
+	publishers: string[];
+	genres: string[];
+	categories: string[];
+	releaseDate: string | null;
+	comingSoon: boolean;
+	platforms: { windows: boolean; mac: boolean; linux: boolean };
+	price: {
+		currency: string;
+		initial: number;
+		final: number;
+		discountPercent: number;
+		formatted: string;
+	} | null;
+	isFree: boolean;
+	metacritic: { score: number; url: string | null } | null;
+	recommendations: number | null;
+	website: string | null;
+	supportedLanguages: string | null;
+	headerImage: string | null;
+	screenshots: string[];
+	movies: Array<{ name: string; thumbnail: string | null }>;
+	/** When this payload was fetched from Steam, epoch ms. */
+	fetchedAt: number;
+}
+
+/** `DELETE /gaming/data?target=` — explicit, per-category cache removal. */
+export type GamingDataTarget = "history" | "images" | "cache" | "owned" | "all";
+
+/** What an explicit Gaming data deletion removed, per category. */
+export interface GamingDataDeletionResult {
+	target: GamingDataTarget;
+	removed: {
+		games: number;
+		notes: number;
+		artwork: number;
+		images: number;
+		history: number;
+		owned: number;
+	};
+}
+
 /** Body for the optional documented GetOwnedGames lookup. */
 export interface SteamOwnedGamesInput {
 	/** Steam Web API key supplied by the user for this request only. */
@@ -2457,6 +2581,12 @@ export interface SteamOwnedGame {
 	name: string;
 	/** Minutes played, when Valve returns it. */
 	playtimeForever: number | null;
+	/** v1.8.5 — cached Steam release date when the metadata pass has it. */
+	releaseDate?: string | null;
+	/** v1.8.5 — cached Steam genres for sorting/filtering. */
+	genres?: string[];
+	/** v1.8.5 — compact filter metadata from the details cache. */
+	meta?: GamingGameMeta | null;
 }
 
 /** `POST /gaming/steam/owned` — library membership only, never payment. */
@@ -2606,6 +2736,12 @@ export interface GamingChange {
 /** Validated AI payload stored with a Gaming history record. */
 export interface GamingIntelligencePayload {
 	kind: GamingIntelligenceKind;
+	/**
+	 * Which note type the Brief/Summary covered (v1.8.5): the reader's active
+	 * filter, or "all" when every cached type was eligible. `compare` is always
+	 * patch-only, so it stores "patch".
+	 */
+	scopeKind?: GamingNoteKind | "all";
 	/** Empty when no validly cited headline survived validation. */
 	headline: string;
 	summary: string;
@@ -2657,6 +2793,8 @@ export interface GamingIntelligenceListItem {
 	gameTitle: string;
 	language: string;
 	headline: string;
+	/** Note-type scope used for this Brief/Summary (v1.8.5). */
+	scopeKind?: GamingNoteKind | "all";
 	latest: GamingPatchSnapshot;
 	baseline: GamingPatchSnapshot | null;
 	tokensUsed: number;
@@ -2681,8 +2819,23 @@ export interface GamingIntelligenceStatus {
 /** Body for an explicit Gaming analysis request. */
 export interface GenerateGamingIntelligenceInput {
 	kind: GamingIntelligenceKind;
-	/** Required for `compare`; must be an earlier cached patch note. */
+	/**
+	 * Required for `compare` when the reader wants a specific first side; must
+	 * be one of the cached notes in the requested scope. Omitted = the newest.
+	 */
+	latestNoteId?: string;
+	/** Required for `compare`; the other cached note to compare with. */
 	baselineNoteId?: string;
+	/**
+	 * v1.8.5 — which cached note type the analysis covers. Defaults to "all";
+	 * compare uses the same scope the reader selected.
+	 */
+	noteKind?: GamingNoteKind | "all";
+	/**
+	 * v1.8.5 — ask for a fresh model run instead of reopening the cached result
+	 * for these exact sources. The new result is stored as a new history entry.
+	 */
+	regenerate?: boolean;
 }
 
 /** Result of a manual/automatic refresh pass. */

@@ -379,6 +379,12 @@ CREATE TABLE IF NOT EXISTS gaming_notes (
 CREATE UNIQUE INDEX IF NOT EXISTS idx_gaming_notes_provider_item ON gaming_notes(provider, provider_item_id);
 CREATE INDEX IF NOT EXISTS idx_gaming_notes_app_published ON gaming_notes(app_id, published_at);
 
+CREATE TABLE IF NOT EXISTS gaming_app_details (
+  app_id TEXT PRIMARY KEY,
+  payload JSON NOT NULL,
+  fetched_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS gaming_artwork (
   app_id TEXT PRIMARY KEY,
   source_url TEXT NOT NULL,
@@ -543,6 +549,13 @@ export const ADDITIVE_DDLS = [
 	"ALTER TABLE gaming_games ADD COLUMN source TEXT NOT NULL DEFAULT 'public'",
 	// v1.8.4 — validated Steam-CDN note images (shown beside the plain text).
 	"ALTER TABLE gaming_notes ADD COLUMN images TEXT NOT NULL DEFAULT '[]'",
+	// v1.8.5 — Steam genres + details timestamp for sorting/filtering the
+	// followed list. JSON array; empty until the app-details lookup succeeds.
+	"ALTER TABLE gaming_games ADD COLUMN genres TEXT NOT NULL DEFAULT '[]'",
+	"ALTER TABLE gaming_games ADD COLUMN details_fetched_at INTEGER",
+	// v1.8.5 — user-owned favorite pin for followed games (the Favorites strip
+	// and its filter). Additive; never derived from a provider signal.
+	"ALTER TABLE gaming_games ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0",
 ];
 
 /** Seed defaults the freshly migrated database needs to operate. */

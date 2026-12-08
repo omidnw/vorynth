@@ -1,5 +1,6 @@
 import { createTestDb, type TestDb } from "../helpers/db.js";
 import { GamingIntelligenceService } from "../../src/modules/gaming/gaming-intelligence.service.js";
+import { parseGamingIntelligenceDraft } from "../../src/modules/gaming/gaming-intelligence.prompts.js";
 import type { LlmService } from "../../src/modules/llm/llm.service.js";
 import type { PluginsService } from "../../src/modules/plugins/plugins.service.js";
 
@@ -209,6 +210,8 @@ class StubLlm {
 	available = true;
 	calls = 0;
 	response = JSON.stringify(COMPARE_DRAFT);
+	/** Sequential responses for retry tests; falls back to `response`. */
+	responses: string[] = [];
 	delay: Promise<void> | null = null;
 	lastInput: GenerateInput | null = null;
 
@@ -231,10 +234,14 @@ class StubLlm {
 	}> {
 		this.calls += 1;
 		if (this.delay) await this.delay;
+		const next =
+			this.responses.length > 0
+				? (this.responses.shift() as string)
+				: this.response;
 		const result = await body({
 			generate: async (input) => {
 				this.lastInput = input;
-				return this.response as unknown as T;
+				return next as unknown as T;
 			},
 		});
 		return {
@@ -275,6 +282,7 @@ function seedNote(
 		publishedAt: number;
 		contentText: string;
 		sourceLabel?: string;
+		kind?: "patch" | "announcement" | "external";
 	},
 ): void {
 	const provider = input.provider ?? "steam";
@@ -283,7 +291,7 @@ function seedNote(
 			`INSERT INTO gaming_notes
 			   (id, provider, app_id, provider_item_id, title, url, kind, tags,
 			    published_at, content_text, source_label)
-			 VALUES (?, ?, ?, ?, ?, ?, 'patch', ?, ?, ?, ?)`,
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		)
 		.run(
 			input.id,
@@ -292,7 +300,8 @@ function seedNote(
 			input.id.split(":").pop() ?? input.id,
 			input.title,
 			input.url,
-			JSON.stringify(["patchnotes"]),
+			input.kind ?? "patch",
+			JSON.stringify(input.kind === "patch" ? ["patchnotes"] : []),
 			input.publishedAt,
 			input.contentText,
 			input.sourceLabel ?? "Community Announcements",
@@ -573,6 +582,99 @@ describe("gaming intelligence — baseline selection", () => {
 			deltaPercent: 60,
 		});
 	});
+
+	it("compares the two notes the reader picked, in either order", async () => {
+		const record = await service.generate(
+			"774171",
+			{
+				kind: "compare",
+				latestNoteId: "steam:gid-2",
+				baselineNoteId: "steam:gid-1",
+			},
+			"steam",
+		);
+		expect(record.payload.comparison).toMatchObject({
+			latestNoteId: "steam:gid-2",
+			baselineNoteId: "steam:gid-1",
+		});
+		expect(record.payload.sources.map((s) => s.id)).toEqual([
+			"steam:gid-2",
+			"steam:gid-1",
+		]);
+	});
+
+	it("rejects a latest note that is not cached in the selected scope", async () => {
+		await expect(
+			service.generate(
+				"774171",
+				{ kind: "compare", latestNoteId: "steam:not-here" },
+				"steam",
+			),
+		).rejects.toMatchObject({
+			response: { code: "GAMING_INVALID_LATEST" },
+		});
+	});
+
+	it("compares two announcements when the announcement scope is chosen", async () => {
+		seedNote(db, {
+			id: "steam:ann-2",
+			title: "Muse Dash Season 5",
+			url: "https://store.steampowered.com/news/app/774171/view/ann2",
+			publishedAt: Date.UTC(2026, 3, 1),
+			contentText: "Season 5 starts now. New songs added.",
+			kind: "announcement",
+		});
+		seedNote(db, {
+			id: "steam:ann-1",
+			title: "Muse Dash Season 4",
+			url: "https://store.steampowered.com/news/app/774171/view/ann1",
+			publishedAt: Date.UTC(2026, 2, 15),
+			contentText: "Season 4 started. Two songs added.",
+			kind: "announcement",
+		});
+
+		const record = await service.generate(
+			"774171",
+			{ kind: "compare", noteKind: "announcement" },
+			"steam",
+		);
+		expect(record.payload.scopeKind).toBe("announcement");
+		expect(record.payload.comparison).toMatchObject({
+			latestNoteId: "steam:ann-2",
+			baselineNoteId: "steam:ann-1",
+		});
+		expect(record.payload.sources.map((source) => source.kind)).toEqual([
+			"announcement",
+			"announcement",
+		]);
+	});
+
+	it("allows a mixed-type comparison in the all scope", async () => {
+		seedNote(db, {
+			id: "steam:ann-9",
+			title: "Muse Dash Anniversary",
+			url: "https://store.steampowered.com/news/app/774171/view/ann9",
+			publishedAt: Date.UTC(2026, 3, 1),
+			contentText: "The anniversary update is live.",
+			kind: "announcement",
+		});
+
+		const record = await service.generate(
+			"774171",
+			{
+				kind: "compare",
+				noteKind: "all",
+				latestNoteId: "steam:ann-9",
+				baselineNoteId: "steam:gid-3",
+			},
+			"steam",
+		);
+		expect(record.payload.scopeKind).toBe("all");
+		expect(record.payload.sources.map((source) => source.kind)).toEqual([
+			"announcement",
+			"patch",
+		]);
+	});
 });
 
 describe("gaming intelligence — caching, coalescing and history", () => {
@@ -743,6 +845,31 @@ describe("gaming intelligence — status and reads", () => {
 		});
 	});
 
+	it("regenerates with a fresh model run and stores a new history entry", async () => {
+		llm.response = JSON.stringify(BRIEF_DRAFT);
+		const first = await service.generate("774171", { kind: "brief" }, "steam");
+		const callsAfterFirst = llm.calls;
+
+		// Without the flag the identical request reopens the stored record.
+		const cached = await service.generate("774171", { kind: "brief" }, "steam");
+		expect(cached.id).toBe(first.id);
+		expect(llm.calls).toBe(callsAfterFirst);
+
+		llm.response = JSON.stringify({
+			...BRIEF_DRAFT,
+			headline: "Regenerated headline [1].",
+		});
+		const regenerated = await service.generate(
+			"774171",
+			{ kind: "brief", regenerate: true },
+			"steam",
+		);
+		expect(regenerated.id).not.toBe(first.id);
+		expect(regenerated.payload.headline).toBe("Regenerated headline [1].");
+		expect(llm.calls).toBeGreaterThan(callsAfterFirst);
+		expect((await service.list({ kind: "brief" })).items).toHaveLength(2);
+	});
+
 	it("filters history by game, provider and kind", async () => {
 		llm.response = JSON.stringify(BRIEF_DRAFT);
 		await service.generate("774171", { kind: "brief" }, "steam");
@@ -761,5 +888,88 @@ describe("gaming intelligence — status and reads", () => {
 		expect(reopened?.payload.headline).toBe(record.payload.headline);
 		expect(reopened?.latest.id).toBe("steam:gid-3");
 		expect(await service.get("news-brief")).toBeNull();
+	});
+});
+
+describe("gaming intelligence — note-type scope (v1.8.5)", () => {
+	it("scopes a Brief to the reader's active note filter", async () => {
+		seedNote(db, {
+			id: "steam:gid-ann",
+			title: "Muse Dash anniversary",
+			url: "https://store.steampowered.com/news/app/774171/view/9",
+			publishedAt: Date.UTC(2026, 3, 1),
+			contentText: "Muse Dash turns five. Damage increased from 20 to 24.",
+			kind: "announcement",
+		});
+		seedNote(db, {
+			id: "steam:gid-patch",
+			title: "Muse Dash 3.2",
+			url: "https://store.steampowered.com/news/app/774171/view/3",
+			publishedAt: Date.UTC(2026, 2, 1),
+			contentText: "Muse Dash 3.2 notes. Damage increased from 20 to 24.",
+		});
+		llm.response = JSON.stringify(BRIEF_DRAFT);
+
+		const record = await service.generate(
+			"774171",
+			{ kind: "brief", noteKind: "announcement" },
+			"steam",
+		);
+		expect(record.latest.id).toBe("steam:gid-ann");
+		expect(record.payload.scopeKind).toBe("announcement");
+		expect((await service.list({})).items[0]?.scopeKind).toBe("announcement");
+	});
+
+	it("tells the model which note type it is summarising", async () => {
+		seedNote(db, {
+			id: "steam:gid-patch",
+			title: "Muse Dash 3.2",
+			url: "https://store.steampowered.com/news/app/774171/view/3",
+			publishedAt: Date.UTC(2026, 2, 1),
+			contentText: "Muse Dash 3.2 notes. Damage increased from 20 to 24.",
+		});
+		llm.response = JSON.stringify(BRIEF_DRAFT);
+		await service.generate(
+			"774171",
+			{ kind: "brief", noteKind: "patch" },
+			"steam",
+		);
+		expect(llm.lastInput?.user).not.toContain("announcement");
+		const scope = await service.generate(
+			"774171",
+			{ kind: "summary", noteKind: "all" },
+			"steam",
+		);
+		expect(scope.payload.scopeKind).toBe("all");
+	});
+});
+
+describe("gaming intelligence — truncated model output (v1.8.5)", () => {
+	it("recovers every complete field from a cut-off JSON response", () => {
+		const truncated = `{"headline":"Damage up [1]","summary":"Damage rose to 24 [1]","points":[{"text":"Cooldown fell [1]","evidence":"fact"}],"changes":[{"metric":"Damage","before":"20","after":"24","text":"Damage rose [1]`;
+		const draft = parseGamingIntelligenceDraft(truncated);
+		expect(draft).not.toBeNull();
+		expect(draft?.headline).toBe("Damage up [1]");
+		expect(Array.isArray(draft?.points)).toBe(true);
+		expect((draft?.points as unknown[]).length).toBe(1);
+		// The cut field is not invented: the partial change keeps only the
+		// values that were fully present, and validation later drops it.
+		const changes = draft?.changes as Array<Record<string, unknown>>;
+		expect(changes[0]?.metric).toBe("Damage");
+		expect(changes[0]?.text).toBeUndefined();
+	});
+
+	it("retries once with a compact prompt after an invalid response", async () => {
+		seedNote(db, {
+			id: "steam:gid-patch",
+			title: "Muse Dash 3.2",
+			url: "https://store.steampowered.com/news/app/774171/view/3",
+			publishedAt: Date.UTC(2026, 2, 1),
+			contentText: "Muse Dash 3.2 notes. Damage increased from 20 to 24.",
+		});
+		llm.responses = ["not json at all", JSON.stringify(BRIEF_DRAFT)];
+		const record = await service.generate("774171", { kind: "brief" }, "steam");
+		expect(llm.calls).toBe(2);
+		expect(record.payload.scopeKind).toBe("all");
 	});
 });

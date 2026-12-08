@@ -1,14 +1,22 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { DocsHelpButton } from "@/features/docs/DocsHelpButton.js";
 import { GhostCard } from "@/components/ui/GhostCard";
 import { Icon } from "@/components/ui/Icon";
-import { fetchGamingHistoryEntry } from "@/features/gaming/gaming-api.js";
+import {
+	fetchGamingHistoryEntry,
+	startGamingIntelligenceJob,
+} from "@/features/gaming/gaming-api.js";
+import { fetchJob } from "@/features/jobs/jobs-api.js";
 import { citationReaderHref } from "@/features/gaming/citation-target.js";
 import { GamingIntelligenceView } from "@/features/gaming/GamingIntelligenceView.js";
-import type { GamingIntelligenceKind } from "@vorynth/types";
+import type {
+	GamingIntelligenceKind,
+	GamingIntelligenceRecord,
+} from "@vorynth/types";
 
 /**
  * Reopen one stored Gaming intelligence record. The payload already contains
@@ -99,10 +107,24 @@ export function GamingHistoryDetailPage() {
 						<Icon name="arrow_back" className="text-[18px]" />
 						{t("gaming.aiHistoryBack")}
 					</Link>
-					<DocsHelpButton sectionId="gaming" />
+					<div className="flex items-center gap-2">
+						<RegenerateAnalysis record={record} />
+						<DocsHelpButton sectionId="gaming" />
+					</div>
 				</div>
 				<div className="mb-3 flex flex-wrap items-center gap-2">
 					<KindBadge kind={record.kind} />
+					{record.payload.scopeKind ? (
+						<span className="rounded bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant">
+							{record.payload.scopeKind === "patch"
+								? t("gaming.kindPatch")
+								: record.payload.scopeKind === "announcement"
+									? t("gaming.kindAnnouncement")
+									: record.payload.scopeKind === "external"
+										? t("gaming.kindExternal")
+										: t("gaming.filterAll")}
+						</span>
+					) : null}
 					<span className="font-mono text-[11px] text-on-tertiary-container">
 						{record.gameTitle} · {record.provider}:{record.providerAppId}
 					</span>
@@ -153,6 +175,97 @@ export function GamingHistoryDetailPage() {
 				}
 			/>
 		</section>
+	);
+}
+
+/**
+ * Re-run one stored analysis with the exact same inputs. The engine stores the
+ * fresh model output as a new history row, then this page opens it.
+ */
+function RegenerateAnalysis({ record }: { record: GamingIntelligenceRecord }) {
+	const { t } = useTranslation();
+	const navigate = useNavigate();
+	const [jobId, setJobId] = useState<string | null>(null);
+	const [jobError, setJobError] = useState<string | null>(null);
+
+	const start = useMutation({
+		mutationFn: () =>
+			startGamingIntelligenceJob(
+				record.providerAppId,
+				{
+					kind: record.kind,
+					noteKind: record.payload.scopeKind ?? "all",
+					latestNoteId: record.latest.id,
+					baselineNoteId: record.baseline?.id,
+					regenerate: true,
+				},
+				record.provider,
+			),
+		onMutate: () => setJobError(null),
+		onSuccess: (job) => setJobId(job.id),
+	});
+
+	const job = useQuery({
+		queryKey: ["gaming-regenerate-job", jobId],
+		queryFn: () => fetchJob(jobId ?? ""),
+		enabled: Boolean(jobId),
+		refetchInterval: (query) => {
+			const data = query.state.data;
+			const running =
+				data &&
+				"status" in data &&
+				(data.status === "queued" || data.status === "running");
+			return running ? 1500 : false;
+		},
+	});
+
+	useEffect(() => {
+		const data = job.data;
+		if (!data || !("status" in data)) return;
+		if (data.status === "done") {
+			const result = data.result as { recordId?: unknown } | null;
+			const id =
+				result && typeof result.recordId === "string" ? result.recordId : null;
+			setJobId(null);
+			if (id) navigate(`/gaming/history/${id}`, { replace: true });
+			return;
+		}
+		if (data.status === "error") {
+			setJobError(data.error || "GAMING_INTELLIGENCE_FAILED");
+			setJobId(null);
+		}
+	}, [job.data, navigate]);
+
+	const busy =
+		start.isPending ||
+		Boolean(
+			job.data &&
+			"status" in job.data &&
+			(job.data.status === "queued" || job.data.status === "running"),
+		);
+	const failed =
+		start.isError ||
+		Boolean(jobError) ||
+		Boolean(job.data && "status" in job.data && job.data.status === "error");
+
+	return (
+		<div className="flex flex-col items-end gap-1">
+			<Button
+				variant="secondary"
+				size="sm"
+				icon={busy ? "hourglass_top" : "refresh"}
+				onClick={() => start.mutate()}
+				disabled={busy}
+				title={t("gaming.aiRegenerateHint")}
+			>
+				{busy ? t("gaming.aiRegenerating") : t("gaming.aiRegenerate")}
+			</Button>
+			{failed ? (
+				<p role="alert" className="font-body text-body-sm text-error">
+					{t("gaming.aiRegenerateFailed")}
+				</p>
+			) : null}
+		</div>
 	);
 }
 

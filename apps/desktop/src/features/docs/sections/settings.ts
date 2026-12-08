@@ -43,7 +43,7 @@ export const settingsSection: DocsSection = {
 				{
 					icon: "psychology",
 					label: "Intelligence Provider",
-					text: "Optional. Gemini, OpenAI, Anthropic, or Ollama. Add a key (or base URL for Ollama), save, and Test Connection verifies it. Keys are encrypted at rest (AES-256-GCM, machine-bound) and never leave your machine except to the provider's own API. OpenAI can point at any OpenAI-compatible endpoint — leave the Base URL empty to use the official API. Ollama has two modes: Local (your own server, no key) and Cloud (Ollama's hosted models, with an API key from ollama.com/settings/keys).",
+					text: "Optional. Gemini, OpenAI, Anthropic, or Ollama. Add a key (or base URL for Ollama), save, and Test Connection verifies it. Keys are encrypted at rest (AES-256-GCM, machine-bound) and never leave your machine except to the provider's own API. OpenAI can point at any OpenAI-compatible endpoint — leave the Base URL empty to use the official API. Ollama has two modes: Local (your own server, no key) and Cloud (Ollama's hosted models, with an API key from ollama.com/settings/keys). Every saved provider can be edited later (pencil icon): the API key is kept when you leave the field empty. Browse models fetches the provider's own catalog and shows each id with its tags, whether it generates text, context/output limits and a deprecation mark; picking one fills the model field, and any id can still be typed by hand if the live list is unavailable.",
 				},
 				{
 					icon: "data_usage",

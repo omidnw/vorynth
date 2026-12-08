@@ -38,6 +38,133 @@ export interface Release {
 
 export const RELEASES: Release[] = [
 	{
+		version: "1.8.5",
+		codename: "Intelligent Filtering",
+		date: "2026-12-08",
+		summary:
+			"Gaming became a complete reading and analysis workspace: dependable AI Briefs, Summaries and comparisons with an explicit Covers scope and two pickable sides, citations that reopen their stored analysis with Regenerate, Favorites and precise, remembered filters for the game list, and images that reload when they fail and report real download progress. The page itself is easier to navigate — a Gaming sidebar submenu for History and Saved images, a Gaming tab in the top-bar History, a Details panel with Steam's public store information, and sort/filter controls across Following and My Library. Settings owns the housekeeping, AI providers can be edited after saving with a live model catalog, and a quiet background pass keeps Steam metadata fresh so release and genre views work across followed and library games.",
+		changes: [
+			{
+				type: "fixed",
+				text: "Gaming AI analysis no longer fails intermittently. A long response that the model cut off is repaired instead of discarded, a failed attempt retries once with a compact prompt, content blocks are read correctly, and the remaining errors explain what happened instead of a generic 'could not be generated'.",
+			},
+			{
+				type: "new",
+				text: "Brief, Summary and Compare now run as a visible Gaming job in the jobs tray, so you can keep reading while the AI works. The stored, cited result opens when the job finishes.",
+			},
+			{
+				type: "new",
+				text: "Brief and Summary now have an explicit Covers selector — Newest note (any type, the default), Patch notes, Announcements or Other coverage — and the panel names the exact note and date it will analyse. The reading filter seeds the selector, and the history records which note type each analysis covered. Compare now follows the same scope with two pickers — First note and Compare against — so you choose both sides yourself instead of being locked to patch-to-patch; mixed note types are allowed but flagged as rarely meaningful.",
+			},
+			{
+				type: "new",
+				text: "Citations in Gaming History now reopen the record on the Gaming page: the cited note is highlighted, the analysis's Covers scope and compare sides are selected, and the stored result is shown in the AI panel. Every stored analysis and every result panel also has Regenerate, which re-runs the AI on the exact same notes and saves a new history entry instead of overwriting the old one.",
+			},
+			{
+				type: "new",
+				text: "Gaming has its own sidebar submenu: Gaming, History and Saved images. The top-bar History keeps working everywhere and adds a Gaming tab on Gaming pages, with every row naming the game, Brief/Summary/Compare and note scope.",
+			},
+			{
+				type: "new",
+				text: "A Game details panel shows Steam's public store information — type, release date, developer, publisher, genres, features, platforms, price, languages, Metacritic, review count, website, screenshots and description — fetched only when you open it.",
+			},
+			{
+				type: "new",
+				text: "Following and My Library can be sorted by name (A→Z / Z→A), release date, recently followed, note count or publisher.",
+			},
+			{
+				type: "new",
+				text: "Following has Favorites: star any followed game to pin it, see every pinned game in the Favorites strip above the list, and switch the list to Favorites only. Pins are stored locally by the engine and survive refreshes.",
+			},
+			{
+				type: "improved",
+				text: "The Favorites strip is now a filter as well: click a favorite to show only that game (and select it for reading), click it again to show all games. It counts as an active filter, so Clear filters resets it; the separate Favorites only button remains a quick way to see every pinned game.",
+			},
+			{
+				type: "improved",
+				text: "Images give real feedback: a failed patch-note image now offers Reload instead of disappearing, saved-image thumbnails and previews report their size while loading (downloaded bytes, total and remaining, with a progress bar), and every Download shows byte progress instead of an indefinite spinner.",
+			},
+			{
+				type: "improved",
+				text: 'Game filters are now precise: comma-separated publisher/developer values (e.g. "2K, Aspyr (Mac)") become separate list options, text filters match case-insensitively by substring so 2K also finds 2K Games, the following search covers title, AppID, publisher and developer, and an active filter shows all matching games instead of the first page.',
+			},
+			{
+				type: "improved",
+				text: "Gaming now remembers your choices across navigation and restarts — the selected game, the note-type filter, Following and My Library sort plus metadata filters, the selected favorite and the Favorites-only switch. They live in local settings and only a clear/reset action (Clear filters or Show all games) puts them back to the defaults; the search box stays transient.",
+			},
+			{
+				type: "improved",
+				text: "My Library is clearer: a tip explains that only the first three games are shown, Show all is a prominent button, and every row — installed or from the Steam account library — now has a working checkbox. Import selected imports installed games and follows Steam-library games, Import all covers every not-yet-followed row in the current filter, and the count matches the list you see. The In Steam Library card now states in bold that Valve requires a free personal Web API key and explains what loading the full library gives you.",
+			},
+			{
+				type: "new",
+				text: "Saved patch-note images now carry an attribution line under the image and in the preview: the game, the patch note, source Steam (Valve), and 'saved with Vorynth' — so a kept image never loses where it came from.",
+			},
+			{
+				type: "new",
+				text: "Patch-note images can be downloaded: the preview and every saved-image card have a Download action that saves the picture to your Downloads folder with the credit rendered into a footer band under it (game, patch note, Valve, and 'downloaded via Vorynth').",
+			},
+			{
+				type: "new",
+				text: "Game lists now have a Filters panel built from cached Steam details — type, release window, developer, publisher, genre, feature, platform, price and language — in both Following and My Library. It only offers values that exist in the list, names how many games are waiting for details, and clears in one click.",
+			},
+			{
+				type: "new",
+				text: "Steam screenshots in Details are now clickable: they open the Vorynth preview with the same credited Download action. On Saved images, clicking a thumbnail opens its preview instead of only jumping to the note.",
+			},
+			{
+				type: "new",
+				text: "Following and My Library mark explicitly named Test (TEST SERVER / PTR) and Demo titles with a badge, so a test build is never mistaken for the live game.",
+			},
+			{
+				type: "new",
+				text: "Saved AI providers can now be edited: a pencil action reopens the provider with its key kept (leave the field empty), and Browse models loads the provider's own catalog with tags, whether each model generates text, context/output limits and deprecation marks. Choosing one fills the model field; any id remains typeable if the list cannot be loaded.",
+			},
+			{
+				type: "improved",
+				text: "Gaming metadata now updates itself: a quiet 30-second background pass refreshes games only when their 30-minute window is due, and fills cached Steam details one at a time for followed, installed and Steam-library games — so release-date sorting and genre filters work for games you have not opened. It never appears as a jobs-tray entry.",
+			},
+			{
+				type: "fixed",
+				text: "When the AI provider is overloaded or takes too long, Gaming (and every other AI action) now says exactly that — provider busy or timed out — instead of the generic 'analysis could not be generated'. Failed provider calls are classified from both the HTTP status and the provider's message, so a wrapped 503 no longer looks like an internal error.",
+			},
+			{
+				type: "new",
+				text: "Settings → Gaming now offers Unfollow all games, Delete analysis history, Delete saved images, Delete loaded Steam library and Delete all Gaming data, each with a confirmation. Show Gaming tips again restores every tip you dismissed.",
+			},
+			{
+				type: "improved",
+				text: "Tips across Gaming can be dismissed with 'Don't show this again' and restored later. The Steam attribution now sits directly under the reader, above the divider, and the cache note stays below it.",
+			},
+			{
+				type: "fixed",
+				text: "The three-dot Gaming menu is gone; History and Saved images live in the sidebar submenu instead of behind a hidden overflow.",
+			},
+		],
+		technical: [
+			{
+				type: "new",
+				text: "Gaming analyses run through the shared job registry (`gaming` kind) with live progress and resume support; the direct endpoint stays for callers that want the record.",
+			},
+			{
+				type: "new",
+				text: "A `gaming_app_details` cache (AppID → normalized Steam payload) backs the Details panel, library metadata overlay and the 30-second background pass; followed-game matches still update `gaming_games`, and Delete all Gaming data clears the cache.",
+			},
+			{
+				type: "new",
+				text: "`GET /llm/providers/:id/models` lists each provider's own catalog (Gemini ListModels, OpenAI `/models`, Anthropic `/v1/models`, Ollama `/api/tags`), cached for five minutes with a stable fallback list; failures never echo the provider's raw error (which can contain the key in a URL).",
+			},
+			{
+				type: "improved",
+				text: "The prompt now bounds quotes and output size, validates a `scopeKind`, and repairs truncated JSON by keeping complete fields and closing open containers. Length-sensitive retries are rate-limited and skippable for auth/rate-limit errors.",
+			},
+			{
+				type: "new",
+				text: "Steam app details are normalized from the public `appdetails` JSON through the bounded store service (host allowlist, size cap, spacing, cache), and stored developer/publisher/release/genres stay additive-only.",
+			},
+		],
+	},
+	{
 		version: "1.8.4",
 		codename: "Level The Signal",
 		date: "2026-12-05",

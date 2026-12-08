@@ -101,74 +101,96 @@ export class GamingIntelligenceService {
 				message: "Choose Brief, Summary or Compare.",
 			});
 		}
+		// v1.8.5 — every kind follows the reader's chosen scope. Compare is
+		// scoped the same way: the two sides must come from the selected note
+		// type, and "all" deliberately allows mixed types (with a UI warning).
+		const scopeKind: GamingNoteKind | "all" = normalizeScopeKind(
+			input.noteKind,
+		);
+		const regenerate = input.regenerate === true;
 		const game = await this.gameRow(provider, appId);
 		if (!game) {
 			throw new NotFoundException(`game ${provider}:${appId} is not followed`);
 		}
-		const patchNotes = await this.patchNotes(game);
-		const latestRow = patchNotes[0];
+		const scopedNotes = await this.cachedNotes(game, scopeKind);
+		const requestedLatest = input.latestNoteId?.trim();
+		const latestRow = requestedLatest
+			? scopedNotes.find((note) => note.id === requestedLatest)
+			: scopedNotes[0];
 		if (!latestRow) {
 			throw new BadRequestException({
-				code: "GAMING_NO_PATCH_NOTES",
-				message:
-					"No cached patch notes yet. Refresh this game to fetch its official notes.",
+				code: requestedLatest
+					? "GAMING_INVALID_LATEST"
+					: "GAMING_NO_PATCH_NOTES",
+				message: requestedLatest
+					? "Choose a cached note from this game in the selected scope."
+					: scopeKind === "all"
+						? "No cached notes yet. Refresh this game to fetch its official notes."
+						: "No cached note of that type yet. Refresh this game or choose another filter.",
 			});
 		}
 		const latest = this.toSnapshot(latestRow, "latest");
 		if (!latest.contentText) {
 			throw new BadRequestException({
 				code: "GAMING_NO_PATCH_TEXT",
-				message: "The cached patch note has no readable text yet.",
+				message: "The selected cached note has no readable text yet.",
 			});
 		}
 
 		let baseline: GamingPatchSnapshot | null = null;
 		if (kind === "compare") {
-			const earlier = patchNotes.slice(1);
-			if (earlier.length === 0) {
+			// The second side is any other cached note in the same scope. The
+			// reader picks it explicitly; the default is the next newest note.
+			const otherNotes = scopedNotes.filter((note) => note.id !== latestRow.id);
+			if (otherNotes.length === 0) {
 				throw new BadRequestException({
 					code: "GAMING_NO_EARLIER_PATCH",
-					message: "No earlier patch is cached to compare with yet.",
+					message:
+						"A second cached note is needed to compare. Refresh this game or choose another scope.",
 				});
 			}
 			const requested = input.baselineNoteId?.trim();
-			let baselineRow: GamingNoteRow | undefined;
-			if (requested) {
-				baselineRow = earlier.find((note) => note.id === requested);
-				if (!baselineRow) {
-					throw new BadRequestException({
-						code: "GAMING_INVALID_BASELINE",
-						message:
-							"Choose an earlier cached patch note from this game as the baseline.",
-					});
-				}
-			} else {
-				baselineRow = earlier[0];
+			const baselineRow = requested
+				? otherNotes.find((note) => note.id === requested)
+				: otherNotes[0];
+			if (!baselineRow) {
+				throw new BadRequestException({
+					code: "GAMING_INVALID_BASELINE",
+					message:
+						"Choose another cached note from this game in the selected scope.",
+				});
 			}
-			baseline = this.toSnapshot(baselineRow!, "baseline");
+			baseline = this.toSnapshot(baselineRow, "baseline");
 			if (!baseline.contentText) {
 				throw new BadRequestException({
 					code: "GAMING_NO_PATCH_TEXT",
-					message: "The selected earlier patch note has no readable text yet.",
+					message: "The selected comparison note has no readable text yet.",
 				});
 			}
 		}
 
 		const language = await this.readIntelligenceLanguage();
 		const sources = baseline ? [latest, baseline] : [latest];
+		// A regeneration deliberately uses a unique cache key so the fresh run is
+		// stored as a new history entry instead of reopening the old one. The key
+		// still covers every source hash, so it is reproducible for that run.
 		const inputHash = this.hashInput({
 			provider,
 			appId,
 			kind,
+			scopeKind,
 			language,
 			latest,
 			baseline,
+			...(regenerate ? { nonce: randomUUID() } : {}),
 		});
 
-		const cached = await this.byHash(inputHash);
-		if (cached) return cached;
-		const pending = this.inFlight.get(inputHash);
-		if (pending) return pending;
+		if (!regenerate) {
+			const cached = await this.byHash(inputHash);
+			if (cached) return cached;
+			const pending = this.inFlight.get(inputHash);
+			if (pending) return pending;
+		}
 
 		// A cached result is returned even without a live model; only a cache
 		// miss needs the configured provider. The in-flight entry is set before
@@ -185,6 +207,7 @@ export class GamingIntelligenceService {
 			return this.runGeneration({
 				game,
 				kind,
+				scopeKind,
 				language,
 				sources,
 				inputHash,
@@ -260,17 +283,50 @@ export class GamingIntelligenceService {
 	private async runGeneration(input: {
 		game: GamingGameRow;
 		kind: GamingIntelligenceKind;
+		scopeKind: GamingNoteKind | "all";
 		language: string;
 		sources: GamingPatchSnapshot[];
 		inputHash: string;
 		latest: GamingPatchSnapshot;
 		baseline: GamingPatchSnapshot | null;
 	}): Promise<GamingIntelligenceRecord> {
+		let lastError: unknown = null;
+		// v1.8.5 — a long Compare/Summary can hit the model's output limit and
+		// return truncated JSON. Retry once with a compact prompt before
+		// reporting a failure; never retry an auth/rate-limit/unavailable error.
+		for (const compact of [false, true]) {
+			try {
+				return await this.attemptGeneration(input, compact);
+			} catch (err) {
+				lastError = err;
+				if (compact || !isRetryableGenerationError(err)) break;
+				this.logger.warn(
+					`gaming intelligence attempt failed for ${input.game.id} (${input.kind}); retrying compact: ${errorMessage(err)}`,
+				);
+			}
+		}
+		throw toGenerationException(lastError);
+	}
+
+	private async attemptGeneration(
+		input: {
+			game: GamingGameRow;
+			kind: GamingIntelligenceKind;
+			scopeKind: GamingNoteKind | "all";
+			language: string;
+			sources: GamingPatchSnapshot[];
+			inputHash: string;
+			latest: GamingPatchSnapshot;
+			baseline: GamingPatchSnapshot | null;
+		},
+		compact: boolean,
+	): Promise<GamingIntelligenceRecord> {
 		const { system, user } = buildGamingIntelligencePrompt({
 			kind: input.kind,
 			gameTitle: input.game.title,
 			language: input.language,
 			sources: input.sources,
+			compact,
 		});
 
 		let draftText: string;
@@ -281,32 +337,36 @@ export class GamingIntelligenceService {
 					system,
 					user,
 					outputLanguage: input.language,
+					// Bound one round trip; long Compare prompts otherwise sit in
+					// the SDK's retry/backoff loop while the provider is busy.
+					timeoutMs: compact ? 60_000 : 90_000,
 				}),
 			);
 			draftText = result.draft;
 			totalTokens = result.usage.totalTokens;
 		} catch (err) {
-			if (err instanceof HttpException) throw err;
 			this.logger.warn(
-				`gaming intelligence generation failed for ${input.game.id}: ${(err as Error).message}`,
+				`gaming intelligence provider failed for ${input.game.id}: ${errorMessage(err)}`,
 			);
-			throw new ServiceUnavailableException({
-				code: "GAMING_INTELLIGENCE_FAILED",
-				message: "The AI analysis could not be generated right now.",
-			});
+			throw err;
 		}
 
 		const draft = parseGamingIntelligenceDraft(draftText);
 		if (!draft) {
+			this.logger.warn(
+				`gaming intelligence returned unparseable text for ${input.game.id} (${draftText.length} chars)`,
+			);
 			throw new UnprocessableEntityException({
 				code: "GAMING_INTELLIGENCE_INVALID",
-				message: "The AI returned an invalid analysis. Try again.",
+				message:
+					"The AI response was incomplete or invalid. Try again — it usually succeeds on the second attempt.",
 			});
 		}
 		const payload = validateGamingIntelligenceDraft(draft, {
 			kind: input.kind,
 			language: input.language,
 			sources: input.sources,
+			scopeKind: input.scopeKind,
 		});
 		if (!payload) {
 			throw new UnprocessableEntityException({
@@ -366,17 +426,21 @@ export class GamingIntelligenceService {
 		return row ?? null;
 	}
 
-	private async patchNotes(game: GamingGameRow): Promise<GamingNoteRow[]> {
+	private async cachedNotes(
+		game: GamingGameRow,
+		scopeKind: GamingNoteKind | "all",
+	): Promise<GamingNoteRow[]> {
+		const conditions = [
+			eq(gamingNotes.provider, game.provider),
+			eq(gamingNotes.appId, game.appId),
+		];
+		if (scopeKind !== "all") {
+			conditions.push(eq(gamingNotes.kind, scopeKind));
+		}
 		return this.db.db
 			.select()
 			.from(gamingNotes)
-			.where(
-				and(
-					eq(gamingNotes.provider, game.provider),
-					eq(gamingNotes.appId, game.appId),
-					eq(gamingNotes.kind, "patch"),
-				),
-			)
+			.where(and(...conditions))
 			.orderBy(desc(gamingNotes.publishedAt), desc(gamingNotes.id))
 			.all();
 	}
@@ -412,9 +476,12 @@ export class GamingIntelligenceService {
 		provider: string;
 		appId: string;
 		kind: GamingIntelligenceKind;
+		scopeKind: GamingNoteKind | "all";
 		language: string;
 		latest: GamingPatchSnapshot;
 		baseline: GamingPatchSnapshot | null;
+		/** Unique per explicit regeneration, so it creates a new history row. */
+		nonce?: string;
 	}): string {
 		return createHash("sha256")
 			.update(
@@ -423,7 +490,9 @@ export class GamingIntelligenceService {
 					provider: input.provider,
 					providerAppId: input.appId,
 					kind: input.kind,
+					scopeKind: input.scopeKind,
 					language: input.language.toLowerCase(),
+					regeneration: input.nonce ?? null,
 					latest: {
 						id: input.latest.id,
 						hash: input.latest.contentHash,
@@ -492,6 +561,7 @@ export class GamingIntelligenceService {
 			headline: payload.headline,
 			latest,
 			baseline,
+			scopeKind: payload.scopeKind,
 			tokensUsed: row.tokensUsed,
 			createdAt: row.createdAt.getTime(),
 		};
@@ -570,4 +640,43 @@ export class GamingIntelligenceService {
 			});
 		}
 	}
+}
+
+/** Only these note types can scope a Brief/Summary. */
+function normalizeScopeKind(value: unknown): GamingNoteKind | "all" {
+	return value === "patch" || value === "announcement" || value === "external"
+		? value
+		: "all";
+}
+
+/** Auth, rate-limit and availability failures must not be retried. */
+function isRetryableGenerationError(err: unknown): boolean {
+	if (!(err instanceof HttpException)) return true;
+	const response = err.getResponse();
+	const code =
+		typeof response === "object" && response !== null
+			? (response as { code?: unknown }).code
+			: null;
+	return !(
+		code === "LLM_AUTH_FAILED" ||
+		code === "LLM_RATE_LIMITED" ||
+		code === "LLM_NOT_CONFIGURED" ||
+		code === "LLM_KEY_MISSING" ||
+		code === "LLM_KEY_UNDECRYPTABLE" ||
+		code === "GAMING_LLM_UNAVAILABLE"
+	);
+}
+
+/** Preserve structured engine errors; otherwise report a stable failure code. */
+function toGenerationException(err: unknown): HttpException {
+	if (err instanceof HttpException) return err;
+	return new ServiceUnavailableException({
+		code: "GAMING_INTELLIGENCE_FAILED",
+		message:
+			"The analysis could not be generated. Check the AI provider in Settings and try again.",
+	});
+}
+
+function errorMessage(err: unknown): string {
+	return err instanceof Error ? err.message : String(err);
 }

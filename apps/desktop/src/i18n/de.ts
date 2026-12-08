@@ -474,6 +474,35 @@ export const de: TranslationCatalog = {
 		ollamaCloudHint:
 			"Ollamas gehosteter Dienst — große Modelle ohne lokale GPU. Erfordert einen API-Schlüssel von ollama.com/settings/keys.",
 		removeAria: "Entfernen",
+
+		editTitle: "Anbieter bearbeiten",
+		editModel: "Modell bearbeiten",
+		editAria: "{{label}} bearbeiten",
+		apiKeyKeep: "Leer lassen, um den gespeicherten Schlüssel zu behalten",
+		saveChanges: "Änderungen speichern",
+		browseModels: "Modelle durchsuchen",
+		browseModelsHint: "Modellliste dieses Anbieters abrufen",
+		browseModelsSaveFirst:
+			"Speichere den Anbieter zuerst und durchsuche dann seine Modelle.",
+		loadingModels: "Wird geladen…",
+		hideModels: "Modelle ausblenden",
+		modelHintLabel: "Beispiel:",
+		modelsUnavailable:
+			"Die Modellliste konnte nicht geladen werden. Gib die Modell-ID manuell ein.",
+		modelCatalog: "{{count}} Modelle · {{text}} erzeugen Text",
+		refreshModels: "Aktualisieren",
+		modelsFallback:
+			"Live-Liste nicht verfügbar — bekannte stabile Modelle werden gezeigt. Jede ID kann eingegeben werden.",
+		pickModel: "Modell wählen",
+		modelSearch: "Modelle suchen",
+		modelSearchEmpty: "Kein passendes Modell",
+		pickModelHint: "Wähle ein Modell, um Tags und Limits zu sehen.",
+		textGenerationYes: "Textgenerierung",
+		textGenerationNo: "Keine Textgenerierung",
+		deprecatedModel: "Veraltet",
+		contextWindow: "Kontext {{tokens}} Tokens",
+		maxOutput: "Max. Ausgabe {{tokens}} Tokens",
+		noTextGeneration: "kein Text",
 		modelRequired: "Gib den Modellnamen ein.",
 		geminiDocs: "Gemini-Modelle: ",
 		geminiFreeTip:
@@ -1826,6 +1855,10 @@ export const de: TranslationCatalog = {
 		unreachable:
 			"Der KI-Anbieter konnte nicht erreicht werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
 		error: "Die KI-Anfrage ist fehlgeschlagen. Versuchen Sie es erneut.",
+		overloaded:
+			"Der AI-Anbieter ist gerade ausgelastet. Warte kurz und versuche es erneut.",
+		timeout:
+			"Der AI-Anbieter hat zu lange gebraucht. Er ist vielleicht ausgelastet — versuche es erneut.",
 	},
 	// v1.8.0 — globales Update-Banner.
 	updates: {
@@ -1940,7 +1973,7 @@ export const de: TranslationCatalog = {
 		localUsing: "Steam-Bibliothek dieses Geräts wird verwendet",
 		localModeBadge: "Lokaler Modus",
 		localNote:
-			"Der lokale Modus durchsucht nur installierte Steam-Spiele. Öffentliche Erkennung und Metadatenabfragen sind aus, ohne stillen Rückfall.",
+			"Der lokale Modus durchsucht nur installierte Steam-Spiele. Öffentliche Suche ist aus. Ist „Im Hintergrund aktualisieren“ an, speichert Vorynth weiterhin offizielle Steam-Store-Details (Genres, Erscheinungsdatum) für Sortierung und Filter — schalte den Schalter aus, um Hintergrundanfragen zu verhindern.",
 		localOnlineNotes:
 			"Notizen importierter Spiele benötigen weiterhin eine Online-Anfrage an Steam.",
 		localSignInNote:
@@ -1952,6 +1985,9 @@ export const de: TranslationCatalog = {
 		localDisconnectMessage:
 			"Gaming kehrt in den öffentlichen Modus zurück. Gefolgte Spiele und gespeicherte Notizen bleiben auf diesem Gerät.",
 		localInstalled: "Installiert",
+
+		badgeTest: "Test",
+		badgeDemo: "Demo",
 		localInstalledNote:
 			"Dies sind auf diesem Gerät installierte Spiele — keine Kauf-, Eigentums- oder vollständige Store-Liste.",
 		localFilterAll: "Alle installierten",
@@ -1966,7 +2002,8 @@ export const de: TranslationCatalog = {
 		localLibraryTitle: "Aus der Steam-Bibliothek importieren",
 		localLibraryHint:
 			"Wähle die installierten Spiele zum Folgen. Der Import nutzt nur lokale Metadaten — kein Netzwerk, keine Erkennung, kein Notiz-Download.",
-		localSearchPlaceholder: "Installierte Spiele durchsuchen",
+		localSearchPlaceholder:
+			"Installierte Spiele durchsuchen – Titel, Publisher oder Entwickler",
 		localNoGames:
 			"Keine installierten Spiele gefunden. Liegt Steam an einem unüblichen Ort, wird es evtl. nicht erkannt.",
 		localSelected: "{{count}} ausgewählt",
@@ -2049,6 +2086,15 @@ export const de: TranslationCatalog = {
 		imagePreviewTitle: "Patch-Notiz-Bild",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "Dieses Bild konnte nicht vom Steam-CDN geladen werden.",
+
+		imageLoading: "Bild wird geladen…",
+		imageSizeProgress: "{{loaded}} von {{total}} · {{percent}} %",
+		imageSizeUnknown: "{{loaded}} heruntergeladen",
+		imageRemaining: "{{remaining}} übrig",
+		imageLoadFailed: "Dieses Bild wurde nicht geladen.",
+		imageReload: "Neu laden",
+		imageCreditLine:
+			"{{game}} · {{note}} — Quelle: Steam (Valve) · gespeichert mit Vorynth",
 		imageSaved: "Auf diesem Gerät gespeichert",
 		imageSave: "In Vorynth speichern",
 		imageSaving: "Wird gespeichert…",
@@ -2073,6 +2119,8 @@ export const de: TranslationCatalog = {
 		imagesEmptyBody:
 			"Öffne eine Patch-Notiz, wähle ein Bild und drücke in der Vorschau auf Speichern. Gespeicherte Bilder bleiben auf diesem Gerät, bis du sie entfernst.",
 		imagesOpenNote: "Patch-Notiz öffnen",
+
+		imagesPreviewAria: "Gespeichertes Bild von {{game}} ansehen",
 		imagesSavedAt: "Gespeichert am {{date}}",
 		imagesDeleteTitle: "Dieses gespeicherte Bild entfernen?",
 		imagesDeleteMessage:
@@ -2151,11 +2199,25 @@ export const de: TranslationCatalog = {
 		aiSummaryHint:
 			"Eine ausführliche, strukturierte Lesart des neuesten Patches.",
 		aiCompareHint:
-			"Vergleiche den neuesten Patch mit einem früheren deiner Wahl.",
+			"Vergleiche zwei gespeicherte Notizen im gewählten Bereich; beide Seiten wählst du selbst.",
+		aiCompareSides: "Zwei Notizen vergleichen",
+		aiLatestLabel: "Erste Notiz",
 		aiBaselineLabel: "Vergleichen mit",
-		aiNoEarlier: "Es ist noch kein früherer Patch zum Vergleichen gespeichert.",
+		aiNoEarlier:
+			"Für den Vergleich wird eine zweite gespeicherte Notiz in diesem Bereich benötigt. Aktualisiere das Spiel oder wähle einen anderen Bereich.",
+		aiCompareMixedTip:
+			"Du kannst hier eine Patch-Notiz mit einer Ankündigung vergleichen, aber das ergibt selten Sinn — wähle zwei Notizen desselben Typs für einen sinnvollen Vergleich.",
+		aiInvalidSelection:
+			"Wähle gespeicherte Notizen dieses Spiels im ausgewählten Bereich.",
 		aiGenerating: "Wird erzeugt…",
 		aiGeneratedAt: "Erzeugt am {{when}}",
+
+		aiRegenerate: "Neu generieren",
+		aiRegenerating: "Wird neu generiert…",
+		aiRegenerateHint:
+			"Die KI erneut auf genau diese Notizen anwenden und einen neuen Verlaufseintrag speichern.",
+		aiRegenerateFailed:
+			"Diese Analyse konnte nicht neu generiert werden. Versuche es erneut.",
 		aiNoEvidence:
 			"Die KI lieferte keine Aussagen, die anhand der zitierten Notes prüfbar sind.",
 		aiHistoryTitle: "Gaming-Verlauf",
@@ -2205,14 +2267,33 @@ export const de: TranslationCatalog = {
 		aiCitationArchived: "Archivierte Evidenz aus der gespeicherten Analyse",
 		aiHighlightedPassage: "Hervorgehobene zitierte Stelle",
 		aiCitationLoading: "Zitierte Stelle wird geöffnet…",
-		followingSearchPlaceholder: "Gefolgte Spiele durchsuchen",
+		followingSearchPlaceholder:
+			"Titel, AppID, Publisher oder Entwickler suchen",
 		followingShowing: "{{shown}} von {{total}} werden angezeigt",
+
+		favorites: "Favoriten",
+		favoritesOnly: "Nur Favoriten",
+		favoritesEmpty:
+			"Noch keine Favoriten. Markiere ein Spiel mit dem Stern, um es hier anzuheften.",
+		favoriteFilterOn: "Nur {{game}} anzeigen",
+		favoriteFilterOff: "Nur {{game}} nicht mehr anzeigen",
+		favoriteFilterActive:
+			"Es wird nur {{game}} angezeigt. Klicke den Favoriten erneut an oder lösche die Filter, um alle Spiele zu sehen.",
+		favoriteFilterHint:
+			"Klicke einen Favoriten an, um nur dieses Spiel zu sehen; klicke erneut, um alle zu sehen.",
+		favoriteFilterNoMatch:
+			"Der gewählte Favorit wird durch die aktuelle Suche oder Filter ausgeblendet.",
+		favoritesNoMatch:
+			"Keine Favoriten passen zur aktuellen Suche oder den Filtern.",
+		favoritesShowAll: "Alle Spiele anzeigen",
+		favoriteAdd: "{{game}} zu Favoriten hinzufügen",
+		favoriteRemove: "{{game}} aus Favoriten entfernen",
 		followingSearchEmpty: "Kein gefolgtes Spiel passt zu dieser Suche.",
 		loadMore: "Mehr laden",
 		localCombinedCount:
 			"{{installed}} installiert · {{account}} weitere in der Steam-Bibliothek — {{shown}} von {{total}} angezeigt",
 		localSearchCombinedPlaceholder:
-			"Installierte Spiele oder Steam-Bibliothek durchsuchen",
+			"Installierte oder Steam-Bibliothek-Spiele durchsuchen – Titel, Publisher oder Entwickler",
 		localOwnedSearchHint:
 			"Nicht installierte Spiele aus deiner Steam-Bibliothek erscheinen ebenfalls in der Suche. Beim Folgen werden die Steam-Shop-Metadaten verwendet (online).",
 		noteImageAlt: "Patch-Notiz-Bild von {{game}}",
@@ -2224,7 +2305,7 @@ export const de: TranslationCatalog = {
 			"Fügt Spiele zur Seitenleiste hinzu und hält Notizen aktuell. Ausschalten blendet die Seite aus und stoppt Anfragen, behält aber gespeicherte Daten bis zum Löschen.",
 		settingsAutoRefresh: "Im Hintergrund aktualisieren",
 		settingsAutoRefreshHint:
-			"Prüft gefolgte Spiele alle 30 Minuten, solange Spiele aktiv ist. Aus = nur die Aktualisieren-Schaltfläche.",
+			"Prüft gefolgte Spiele alle 30 Sekunden im Hintergrund; jedes Spiel wird höchstens alle 30 Minuten aktualisiert, und Steam-Details werden zwischengespeichert, damit Filter und Sortierung funktionieren. Aus = nur die Aktualisieren-Schaltfläche lädt Daten.",
 		settingsTitleSearch: "Spiele nach Titel finden (Wikidata)",
 		settingsTitleSearchHint:
 			"Ordnet einen Titel über Wikidata der Steam-AppID zu (kein Schlüssel). Aus = nur per AppID hinzufügen.",
@@ -2240,5 +2321,131 @@ export const de: TranslationCatalog = {
 		settingsClearTitle: "Spiele-Cache leeren?",
 		settingsClearMessage:
 			"Gespeicherte Notizen und Bilder werden von diesem Gerät entfernt. Gefolgte Spiele bleiben und ihre Notizen werden bei der nächsten Aktualisierung erneut geladen.",
+		navGamingExpand: "Gaming-Menü öffnen",
+		navGamingCollapse: "Gaming-Menü schließen",
+		tabGaming: "Gaming",
+		titleGaming: "Gaming-Verlauf",
+		fromGaming: "aus Gaming",
+		tipDismiss: "Nicht mehr anzeigen",
+		detailsTitle: "Details",
+		detailsHint: "Öffentliche Steam-Store-Informationen zu diesem Spiel.",
+		detailsShow: "Details anzeigen",
+		detailsHide: "Details ausblenden",
+		detailsLoading: "Steam-Details werden geladen…",
+		detailsError:
+			"Steam-Details sind gerade nicht verfügbar. Versuche es gleich noch einmal.",
+		detailsTipTitle: "Woher das kommt",
+		detailsTipBody:
+			"Details werden nur beim Öffnen dieses Bereichs von der öffentlichen Steam-Store-Seite geladen. Kein Konto, kein Schlüssel nötig.",
+		detailsType: "Typ",
+		detailsReleased: "Erscheinungsdatum",
+		detailsComingSoon: "Demnächst",
+		detailsDevelopers: "Entwickler",
+		detailsPublishers: "Publisher",
+		detailsGenres: "Genres",
+		detailsCategories: "Funktionen",
+		detailsPlatforms: "Plattformen",
+		detailsPrice: "Preis",
+		detailsFree: "Kostenlos",
+		detailsLanguages: "Sprachen",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Steam-Bewertungen",
+		detailsWebsite: "Offizielle Website",
+		detailsScreenshots: "Screenshots",
+		detailsScreenshotAlt: "Screenshot aus {{game}}",
+
+		detailsScreenshotOpen: "Screenshot von {{game}} ansehen",
+		detailsAbout: "Über dieses Spiel",
+		detailsFetched: "Abgerufen {{when}}",
+		detailsSource: "Quelle: Steam Store (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "Analysen laufen im Hintergrund",
+		aiJobTipBody:
+			"Briefing, Zusammenfassung und Vergleich starten einen Gaming-Job, damit du weiterlesen kannst. Das Ergebnis wird mit seinen Quellen im Gaming-Verlauf gespeichert.",
+		aiScope: "Umfasst: {{scope}}",
+
+		aiCoversLabel: "Umfasst",
+		aiScopeNewest: "Neueste Notiz",
+		aiWillAnalyze: "Analysiert: {{title}} · {{date}}",
+		aiBriefScoped: "Briefing ({{scope}})",
+		aiSummaryScoped: "Zusammenfassung ({{scope}})",
+		aiScopeEmpty:
+			"Noch keine gespeicherten Notizen dieses Typs. Wähle einen anderen Filter oder aktualisiere.",
+		aiInvalid:
+			"Die AI-Antwort war unvollständig. Versuche es erneut — der zweite Versuch klappt meistens.",
+		sortLabel: "Spiele sortieren",
+		sortTitleAsc: "Name A → Z",
+		sortTitleDesc: "Name Z → A",
+		sortReleaseNew: "Neueste Veröffentlichung",
+		sortReleaseOld: "Älteste Veröffentlichung",
+		sortFollowedNew: "Zuletzt gefolgt",
+		sortNotesDesc: "Meiste Notizen",
+		sortPublisherAsc: "Publisher A → Z",
+
+		sortInstalledFirst: "Installierte zuerst",
+		sortMostPlayed: "Meistgespielt",
+		sortGenreLabel: "Nach Genre filtern",
+		sortGenreAll: "Alle Genres",
+
+		filtersTitle: "Filter",
+		filtersActive: "{{count}} aktiv",
+		filtersClear: "Filter zurücksetzen",
+		filtersMissingMeta:
+			"Für {{count}} Spiele fehlen noch gespeicherte Details; sie sind bei aktiven Metadatenfiltern ausgeblendet.",
+		filtersSearch: "Werte suchen",
+
+		filtersFree: "Kostenlos",
+		filtersPaid: "Kostenpflichtig",
+		filtersRelease2y: "In den letzten 2 Jahren erschienen",
+		filtersRelease5y: "In den letzten 5 Jahren erschienen",
+		filtersRelease10y: "In den letzten 10 Jahren erschienen",
+		sortTipTitle: "Spiele sortieren und filtern",
+		sortTipBody:
+			"Ordne nach Name, Erscheinungsdatum oder Notizanzahl und grenze nach Genre ein, wenn Steam es kennt.",
+		libraryFirstThreeTitle: "Nur die ersten drei werden angezeigt",
+		libraryFirstThreeBody:
+			"Deine Bibliothek hat hier {{total}} Spiele. Wähle die sichtbaren aus oder nutze Alle anzeigen für die vollständige Liste.",
+		localImportAll: "Alle importieren ({{count}})",
+		localImportAllTitle: "Alle installierten Spiele importieren?",
+		localImportAllMessage:
+			"{{count}} noch nicht gefolgte Spiele werden zu Gaming hinzugefügt. Installierte Spiele nutzen lokale Daten; Spiele aus deiner Steam-Kontobibliothek werden über den Steam Store (online) gefolgt.",
+		localImportFollowed: "{{count}} aus deiner Steam-Bibliothek gefolgt.",
+		localImportAllConfirm: "{{count}} Spiele importieren",
+		steamLibraryTipTitle: "Um deine ganze Bibliothek zu laden",
+		steamLibraryTipBody:
+			"Vorynth kann alle Spiele deines Steam-Kontos auflisten, nicht nur installierte — dafür braucht es aber einen kostenlosen persönlichen Steam-Web-API-Schlüssel von Valve.",
+		ownedExplain:
+			"Lädt deine vollständige Steam-Kontobibliothek, damit du auch nicht installierte Spiele findest und folgst.",
+		ownedValveBold:
+			"Valve verlangt für diese Abfrage einen kostenlosen persönlichen Steam-Web-API-Schlüssel.",
+		settingsDataTitle: "Gaming-Daten",
+		settingsDataHint:
+			"Allen Spielen entfolgen oder eine Art von Gaming-Daten einzeln löschen. Löschen ist dauerhaft.",
+		settingsUnfollowAll: "Allen Spielen entfolgen",
+		settingsUnfollowAllTitle: "Allen Spielen entfolgen?",
+		settingsUnfollowAllMessage:
+			"Alle gefolgten Spiele sowie ihre Notizen und Bilder werden von diesem Gerät entfernt. Gespeicherte Bilder und der Gaming-Verlauf bleiben, bis du sie löschst.",
+		settingsDeleteHistory: "Analyseverlauf löschen",
+		settingsDeleteImages: "Gespeicherte Bilder löschen",
+		settingsDeleteOwned: "Geladene Steam-Bibliothek löschen",
+		settingsDeleteAll: "Alle Gaming-Daten löschen",
+		settingsDeleteTitle: "Diese Gaming-Daten löschen?",
+		settingsDeleteConfirm: "Löschen",
+		settingsDeleteMessage_history:
+			"Gespeicherte Briefing-, Zusammenfassungs- und Vergleichsanalysen werden von diesem Gerät entfernt.",
+		settingsDeleteMessage_images:
+			"Alle gespeicherten Patch-Notiz-Bilder werden von diesem Gerät entfernt.",
+		settingsDeleteMessage_owned:
+			"Die gespeicherte Spieleliste deines Steam-Kontos wird entfernt. Gefolgte Spiele bleiben.",
+		settingsDeleteAllTitle: "Alle Gaming-Daten löschen?",
+		settingsDeleteAllMessage:
+			"Jedes gefolgte Spiel, jede Notiz, jedes Bild, jede Analyse und die Steam-Bibliotheksliste werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.",
+		settingsDeleteDone:
+			"Gelöscht. Die Gaming-Daten sind von diesem Gerät entfernt.",
+		settingsDeleteFailed:
+			"Die Gaming-Daten konnten nicht gelöscht werden. Versuche es erneut.",
+		settingsResetTips: "Gaming-Tipps wieder anzeigen",
 	},
 };

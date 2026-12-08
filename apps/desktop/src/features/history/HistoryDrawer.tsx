@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type {
 	AppSettings,
 	BriefHistoryEntry,
+	GamingIntelligenceListItem,
 	GeneratedHistoryEntry,
 	SearchHistoryEntry,
 	SearchMode,
@@ -31,6 +32,8 @@ import {
 } from "./history-api.js";
 import { useHistoryStore, type HistoryScope } from "./history-store.js";
 import { StoryViewHistory } from "@/features/story-views/StoryViewHistory.js";
+import { fetchGamingHistory } from "@/features/gaming/gaming-api.js";
+import { useGamingEnabled } from "@/features/gaming/use-gaming-enabled.js";
 
 /** Minimal `t` shape — matches react-i18next's `t` as threaded through helpers. */
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -54,31 +57,38 @@ export function HistoryDrawer() {
 	const { open, scope, closeDrawer, setScope } = useHistoryStore();
 	const { t } = useTranslation();
 	const navigate = useNavigate();
+	const { enabled: gamingEnabled } = useGamingEnabled();
 
 	// Snap scope to the current route whenever the drawer opens.
 	const location = useLocation();
 	useEffect(() => {
 		if (!open) return;
 		const path = location.pathname;
-		const next: HistoryScope = path.startsWith("/brief")
-			? "brief"
-			: path.startsWith("/profile")
-				? "generated"
-				: "search";
+		const next: HistoryScope = path.startsWith("/gaming")
+			? "gaming"
+			: path.startsWith("/brief")
+				? "brief"
+				: path.startsWith("/profile")
+					? "generated"
+					: "search";
 		if (next !== scope) setScope(next);
 	}, [open, location.pathname, scope, setScope]);
 
 	// v1.8.1 — the drawer now offers ALL history surfaces explicitly (Search /
 	// Briefings / Generated / Viewed), defaulting to the current page's scope,
 	// plus a filter box over the active list and a dismissible recording tip.
+	// v1.8.5 — Gaming adds its own dedicated tab; it opens by default on any
+	// /gaming route and never mixes with News history.
 	const [drawerTab, setDrawerTab] = useState<
-		"search" | "brief" | "generated" | "views"
+		"search" | "brief" | "generated" | "views" | "gaming"
 	>(
-		scope === "brief"
-			? "brief"
-			: scope === "generated"
-				? "generated"
-				: "search",
+		scope === "gaming"
+			? "gaming"
+			: scope === "brief"
+				? "brief"
+				: scope === "generated"
+					? "generated"
+					: "search",
 	);
 	const [drawerFilter, setDrawerFilter] = useState("");
 	// Follow the page when the drawer opens (a fresh open shows that page's own
@@ -86,11 +96,13 @@ export function HistoryDrawer() {
 	useEffect(() => {
 		if (!open) return;
 		setDrawerTab(
-			scope === "brief"
-				? "brief"
-				: scope === "generated"
-					? "generated"
-					: "search",
+			scope === "gaming"
+				? "gaming"
+				: scope === "brief"
+					? "brief"
+					: scope === "generated"
+						? "generated"
+						: "search",
 		);
 		setDrawerFilter("");
 	}, [open, scope]);
@@ -159,6 +171,15 @@ export function HistoryDrawer() {
 									icon: "visibility",
 									label: t("history.tabViews"),
 								},
+								...(gamingEnabled
+									? [
+											{
+												value: "gaming" as const,
+												icon: "sports_esports",
+												label: t("gaming.tabGaming"),
+											},
+										]
+									: []),
 							] as const
 						).map((tab) => (
 							<button
@@ -219,23 +240,29 @@ function DrawerHeader() {
 	// searches. No toggle — the title makes it obvious which one the user is
 	// looking at.
 	const meta =
-		scope === "brief"
+		scope === "gaming"
 			? {
-					icon: "today",
-					title: t("history.titleBrief"),
-					sub: t("history.fromBrief"),
+					icon: "sports_esports",
+					title: t("gaming.titleGaming"),
+					sub: t("gaming.fromGaming"),
 				}
-			: scope === "generated"
+			: scope === "brief"
 				? {
-						icon: "auto_awesome",
-						title: t("history.titleGenerated"),
-						sub: t("history.fromProfile"),
+						icon: "today",
+						title: t("history.titleBrief"),
+						sub: t("history.fromBrief"),
 					}
-				: {
-						icon: "search",
-						title: t("history.titleSearch"),
-						sub: t("history.fromSearch"),
-					};
+				: scope === "generated"
+					? {
+							icon: "auto_awesome",
+							title: t("history.titleGenerated"),
+							sub: t("history.fromProfile"),
+						}
+					: {
+							icon: "search",
+							title: t("history.titleSearch"),
+							sub: t("history.fromSearch"),
+						};
 	return (
 		<header className="flex items-center justify-between gap-3 border-b border-outline-variant px-5 py-4">
 			<div className="flex items-center gap-2">
@@ -282,11 +309,12 @@ function DrawerBody({
 	tab,
 	filter,
 }: {
-	tab: "search" | "brief" | "generated";
+	tab: "search" | "brief" | "generated" | "gaming";
 	/** v1.8.1 — client-side title filter for the active list. */
 	filter: string;
 }) {
 	const { scope, selectMode } = useHistoryStore();
+	if (tab === "gaming") return <GamingList filter={filter} />;
 	return (
 		<>
 			{tab === "search" ? (
@@ -299,6 +327,149 @@ function DrawerBody({
 			{selectMode ? <BulkActionBar scope={scope} /> : null}
 		</>
 	);
+}
+
+// ── Gaming list (v1.8.5) ───────────────────────────────────────────────────
+
+/**
+ * Gaming's own history inside the shared drawer. It reads only the dedicated
+ * `gaming_intelligence` records (never News history) and names the game, the
+ * analysis type and the note scope for every row, so a stored Brief is never
+ * mistaken for a Summary or for another game.
+ */
+function GamingList({ filter }: { filter: string }) {
+	const navigate = useNavigate();
+	const { t, i18n } = useTranslation();
+	const closeDrawer = useHistoryStore((s) => s.closeDrawer);
+	const { data, isLoading, isError } = useQuery({
+		queryKey: ["gaming-history", "drawer"],
+		queryFn: () => fetchGamingHistory({}),
+		retry: false,
+	});
+	const query = filter.trim().toLowerCase();
+	const items = (data?.items ?? []).filter((item) => {
+		if (!query) return true;
+		return (
+			item.gameTitle.toLowerCase().includes(query) ||
+			item.headline.toLowerCase().includes(query) ||
+			kindLabel(item.kind, t).toLowerCase().includes(query)
+		);
+	});
+
+	if (isLoading) {
+		return (
+			<p className="px-4 py-4 font-body text-body-sm text-on-surface-variant">
+				{t("gaming.loading")}
+			</p>
+		);
+	}
+	if (isError) {
+		return (
+			<div className="px-4 py-4">
+				<GhostCard>
+					<p className="font-body text-body-sm text-error">
+						{t("gaming.aiHistoryError")}
+					</p>
+				</GhostCard>
+			</div>
+		);
+	}
+	if (items.length === 0) {
+		return (
+			<div className="px-4 py-4">
+				<GhostCard className="flex flex-col items-start gap-2">
+					<p className="font-label text-label-md text-on-surface">
+						{t("gaming.aiHistoryEmpty")}
+					</p>
+					<p className="font-body text-body-sm text-on-surface-variant">
+						{t("gaming.aiHistoryEmptyBody")}
+					</p>
+					<Button
+						variant="secondary"
+						size="sm"
+						icon="sports_esports"
+						onClick={() => {
+							closeDrawer();
+							navigate("/gaming");
+						}}
+					>
+						{t("gaming.aiGoToGaming")}
+					</Button>
+				</GhostCard>
+			</div>
+		);
+	}
+	return (
+		<ul className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
+			{items.map((item) => (
+				<li key={item.id}>
+					<button
+						type="button"
+						onClick={() => {
+							closeDrawer();
+							navigate(`/gaming/history/${item.id}`);
+						}}
+						className="w-full rounded-lg border border-outline-variant bg-surface-container-low p-3 text-start transition-colors hover:bg-surface-container-high"
+					>
+						<span className="flex flex-wrap items-center gap-1.5">
+							<span className="rounded bg-primary-container px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-primary-container">
+								{kindLabel(item.kind, t)}
+							</span>
+							{item.scopeKind ? (
+								<span className="rounded bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant">
+									{scopeLabel(item.scopeKind, t)}
+								</span>
+							) : null}
+							<span className="font-mono text-[10px] text-on-tertiary-container">
+								{formatShortDate(item.createdAt, i18n.language)}
+							</span>
+						</span>
+						<span className="mt-1 block truncate font-label text-label-md text-on-surface">
+							{item.gameTitle}
+						</span>
+						<span className="mt-0.5 block truncate font-body text-body-sm text-on-surface-variant">
+							{item.headline || t("gaming.aiHeadlineFallback")}
+						</span>
+					</button>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function kindLabel(
+	kind: GamingIntelligenceListItem["kind"],
+	t: Translate,
+): string {
+	return kind === "brief"
+		? t("gaming.aiBrief")
+		: kind === "summary"
+			? t("gaming.aiSummary")
+			: t("gaming.aiCompare");
+}
+
+function scopeLabel(
+	scope: NonNullable<GamingIntelligenceListItem["scopeKind"]>,
+	t: Translate,
+): string {
+	return scope === "patch"
+		? t("gaming.kindPatch")
+		: scope === "announcement"
+			? t("gaming.kindAnnouncement")
+			: scope === "external"
+				? t("gaming.kindExternal")
+				: t("gaming.aiScopeNewest");
+}
+
+function formatShortDate(ms: number, language: string): string {
+	try {
+		return new Date(ms).toLocaleDateString(language, {
+			month: "short",
+			day: "numeric",
+		});
+	} catch {
+		return new Date(ms).toISOString().slice(0, 10);
+	}
 }
 
 // ── Search list ────────────────────────────────────────────────────────────

@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => ({
 	enableSteamMode: vi.fn(),
 	disableSteamMode: vi.fn(),
 	fetchSteamLibrary: vi.fn(),
+	unfollowAllGamingGames: vi.fn(),
+	deleteGamingData: vi.fn(),
 }));
 
 vi.mock("@/features/plugins/plugins-api.js", () => ({
@@ -47,6 +49,8 @@ vi.mock("@/features/gaming/gaming-api.js", () => ({
 	enableSteamMode: mocks.enableSteamMode,
 	disableSteamMode: mocks.disableSteamMode,
 	fetchSteamLibrary: mocks.fetchSteamLibrary,
+	unfollowAllGamingGames: mocks.unfollowAllGamingGames,
+	deleteGamingData: mocks.deleteGamingData,
 }));
 
 const STATUS: GamingStatus = {
@@ -128,6 +132,18 @@ beforeEach(() => {
 		scannedAt: null,
 	});
 	mocks.fetchSteamLibrary.mockResolvedValue([]);
+	mocks.unfollowAllGamingGames.mockResolvedValue({ removed: 2 });
+	mocks.deleteGamingData.mockResolvedValue({
+		target: "history",
+		removed: {
+			games: 0,
+			notes: 0,
+			artwork: 0,
+			images: 0,
+			history: 3,
+			owned: 0,
+		},
+	});
 });
 
 describe("GamingSection — plugin toggle", () => {
@@ -323,5 +339,39 @@ describe("GamingSection — bounded cache", () => {
 		await waitFor(() =>
 			expect(mocks.clearGamingCache).toHaveBeenCalledTimes(1),
 		);
+	});
+});
+
+describe("GamingSection — data cleanup (v1.8.5)", () => {
+	it("confirms before unfollowing every game", async () => {
+		const user = userEvent.setup();
+		renderSection();
+		await user.click(
+			await screen.findByRole("button", { name: "Unfollow all games" }),
+		);
+		const dialog = await screen.findByRole("alertdialog");
+		expect(dialog).toHaveTextContent(/All followed games/);
+		await user.click(
+			within(dialog).getByRole("button", { name: "Unfollow all games" }),
+		);
+		await waitFor(() =>
+			expect(mocks.unfollowAllGamingGames).toHaveBeenCalledTimes(1),
+		);
+	});
+
+	it("deletes one data category only after confirmation", async () => {
+		const user = userEvent.setup();
+		renderSection();
+		await user.click(
+			await screen.findByRole("button", { name: "Delete analysis history" }),
+		);
+		const dialog = await screen.findByRole("alertdialog");
+		await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+		await waitFor(() =>
+			expect(mocks.deleteGamingData).toHaveBeenCalledWith("history"),
+		);
+		expect(
+			await screen.findByText(/Deleted\. The Gaming data/),
+		).toBeInTheDocument();
 	});
 });

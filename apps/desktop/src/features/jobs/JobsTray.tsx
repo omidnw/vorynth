@@ -213,6 +213,8 @@ function kindIcon(kind: JobKind): string {
 			return "refresh";
 		case "analyze-missing":
 			return "psychology";
+		case "gaming":
+			return "sports_esports";
 		default:
 			return "task";
 	}

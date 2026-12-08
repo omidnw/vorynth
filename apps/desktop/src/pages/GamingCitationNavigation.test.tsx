@@ -114,6 +114,7 @@ const GAME: GamingGame = {
 	storeUrl: "https://store.steampowered.com/app/774171/",
 	artworkUrl: null,
 	artworkCached: false,
+	favorite: false,
 	releaseDate: null,
 	followedAt: 1,
 	lastRefreshedAt: 2,
@@ -404,6 +405,15 @@ describe("Gaming citation navigation", () => {
 		expect(mark?.textContent).toBe("Damage increased from 20 to 24.");
 		await waitFor(() => expect(scroll).toHaveBeenCalled());
 		expect(document.activeElement).toBe(mark);
+	});
+
+	it("reopens the cited history record in the AI panel", async () => {
+		renderAt(LATEST_URL);
+		await screen.findByText("Damage increased from 20 to 24.");
+		// The stored analysis itself is open (not only the highlighted note).
+		expect(
+			await screen.findByRole("button", { name: "Regenerate" }),
+		).toBeInTheDocument();
 	});
 
 	it("targets the baseline patch independently in a comparison", async () => {

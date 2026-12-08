@@ -441,6 +441,32 @@ export const zh: TranslationCatalog = {
 		ollamaCloudHint:
 			"Ollama 托管服务——无需本地 GPU 即可运行大模型。需要 ollama.com/settings/keys 的 API 密钥。",
 		removeAria: "移除",
+
+		editTitle: "编辑提供商",
+		editModel: "编辑模型",
+		editAria: "编辑 {{label}}",
+		apiKeyKeep: "留空以保留已保存的密钥",
+		saveChanges: "保存更改",
+		browseModels: "浏览模型",
+		browseModelsHint: "获取该提供商的模型列表",
+		browseModelsSaveFirst: "请先保存提供商，再浏览其模型列表。",
+		loadingModels: "加载中…",
+		hideModels: "隐藏模型",
+		modelHintLabel: "例如：",
+		modelsUnavailable: "无法加载模型列表，请手动输入模型 id。",
+		modelCatalog: "{{count}} 个模型 · {{text}} 个支持文本生成",
+		refreshModels: "刷新",
+		modelsFallback: "实时列表不可用，已显示已知稳定模型。可输入任意 id。",
+		pickModel: "选择模型",
+		modelSearch: "搜索模型",
+		modelSearchEmpty: "没有匹配的模型",
+		pickModelHint: "选择模型以查看标签和限制。",
+		textGenerationYes: "文本生成",
+		textGenerationNo: "不支持文本生成",
+		deprecatedModel: "已弃用",
+		contextWindow: "上下文 {{tokens}} tokens",
+		maxOutput: "最大输出 {{tokens}} tokens",
+		noTextGeneration: "非文本",
 		modelRequired: "请输入模型名称。",
 		geminiDocs: "Gemini 模型：",
 		geminiFreeTip:
@@ -1694,6 +1720,8 @@ export const zh: TranslationCatalog = {
 		rateLimited: "AI 提供商正在限制请求频率。请稍等片刻再试。",
 		unreachable: "无法连接到 AI 提供商。请检查你的网络连接后重试。",
 		error: "AI 请求失败。请重试。",
+		overloaded: "AI 服务商当前繁忙，请稍后再试。",
+		timeout: "AI 服务商响应超时，可能正忙，请重试。",
 	},
 	// v1.8.0 — 全局更新横幅。
 	updates: {
@@ -1800,7 +1828,7 @@ export const zh: TranslationCatalog = {
 		localUsing: "正在使用本机 Steam 库",
 		localModeBadge: "本地模式",
 		localNote:
-			"本地模式只搜索已安装的 Steam 游戏。公开发现和元数据查询已关闭，不会静默回退。",
+			"本地模式只搜索已安装的 Steam 游戏，公开发现已关闭。开启“后台刷新”时，Vorynth 仍会缓存 Steam 商店官方信息（类型、发行日期）以支持排序和筛选；如需禁止后台请求请关闭该开关。",
 		localOnlineNotes: "已导入游戏的说明仍需在线向 Steam 请求。",
 		localSignInNote:
 			"Steam 登录（如需）在 Steam 内完成。Vorynth 不会检测或控制它。",
@@ -1811,6 +1839,9 @@ export const zh: TranslationCatalog = {
 		localDisconnectMessage:
 			"游戏将返回公开模式。已关注的游戏和缓存的说明会保留在本机。",
 		localInstalled: "已安装",
+
+		badgeTest: "测试",
+		badgeDemo: "演示",
 		localInstalledNote:
 			"这些是本机已安装的游戏，并非购买、所有权或完整商店列表。",
 		localFilterAll: "全部已安装",
@@ -1824,7 +1855,7 @@ export const zh: TranslationCatalog = {
 		localLibraryTitle: "从 Steam 库导入",
 		localLibraryHint:
 			"选择要关注的已安装游戏。导入仅使用本地元数据——不会联网、发现或下载说明。",
-		localSearchPlaceholder: "搜索已安装游戏",
+		localSearchPlaceholder: "搜索已安装游戏 — 标题、发行商或开发商",
 		localNoGames:
 			"未找到已安装游戏。若 Steam 安装在非标准位置，可能无法被发现。",
 		localSelected: "已选择 {{count}} 个",
@@ -1900,6 +1931,15 @@ export const zh: TranslationCatalog = {
 		imagePreviewTitle: "补丁说明图片",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "无法从 Steam CDN 加载此图片。",
+
+		imageLoading: "正在加载图片…",
+		imageSizeProgress: "{{loaded}} / {{total}} · {{percent}}%",
+		imageSizeUnknown: "已下载 {{loaded}}",
+		imageRemaining: "剩余 {{remaining}}",
+		imageLoadFailed: "图片未能加载。",
+		imageReload: "重新加载",
+		imageCreditLine:
+			"{{game}} · {{note}} — 来源：Steam (Valve) · 由 Vorynth 保存",
 		imageSaved: "已保存到此设备",
 		imageSave: "保存到 Vorynth",
 		imageSaving: "正在保存…",
@@ -1922,6 +1962,8 @@ export const zh: TranslationCatalog = {
 		imagesEmptyBody:
 			"打开补丁说明，选择图片并在预览中按保存。已保存的图片会留在设备上，直到你移除。",
 		imagesOpenNote: "打开补丁说明",
+
+		imagesPreviewAria: "预览 {{game}} 的已保存图片",
 		imagesSavedAt: "保存于 {{date}}",
 		imagesDeleteTitle: "移除此已保存图片？",
 		imagesDeleteMessage: "图片将从此设备删除。缓存的补丁说明会保留。",
@@ -1990,11 +2032,22 @@ export const zh: TranslationCatalog = {
 		aiCompare: "比较",
 		aiBriefHint: "简短版：改了什么，为何重要。",
 		aiSummaryHint: "对最新补丁的详细结构化解读。",
-		aiCompareHint: "将最新补丁与你选择的较早补丁进行比较。",
+		aiCompareHint: "比较所选范围内两条已缓存的说明；两侧都由你选择。",
+		aiCompareSides: "比较两条说明",
+		aiLatestLabel: "第一条说明",
 		aiBaselineLabel: "对比基准",
-		aiNoEarlier: "还没有可比较的较早补丁。",
+		aiNoEarlier:
+			"需要该范围内第二条已缓存的说明才能比较。请刷新游戏或选择其他范围。",
+		aiCompareMixedTip:
+			"你可以在这里把补丁说明与公告进行比较，但通常意义不大——请选择同类型的两条说明进行有意义的比较。",
+		aiInvalidSelection: "请选择所选范围内该游戏的已缓存说明。",
 		aiGenerating: "生成中…",
 		aiGeneratedAt: "生成于 {{when}}",
+
+		aiRegenerate: "重新生成",
+		aiRegenerating: "正在重新生成…",
+		aiRegenerateHint: "对这些说明重新运行 AI，并保存为新的历史记录。",
+		aiRegenerateFailed: "无法重新生成此分析。请重试。",
 		aiNoEvidence: "AI 未返回可依据引用说明验证的主张。",
 		aiHistoryTitle: "游戏历史",
 		aiHistoryHint: "保存在本设备的带引用分析。重新打开可查看来源与比较基准。",
@@ -2031,13 +2084,29 @@ export const zh: TranslationCatalog = {
 		aiCitationArchived: "已保存分析中的存档证据",
 		aiHighlightedPassage: "已高亮的引用段落",
 		aiCitationLoading: "正在打开引用段落…",
-		followingSearchPlaceholder: "搜索已关注游戏",
+		followingSearchPlaceholder: "搜索标题、AppID、发行商或开发商",
 		followingShowing: "显示 {{shown}} / {{total}}",
+
+		favorites: "收藏",
+		favoritesOnly: "仅收藏",
+		favoritesEmpty: "还没有收藏。点击游戏上的星标即可固定到这里。",
+
+		favoriteFilterOn: "仅显示 {{game}}",
+		favoriteFilterOff: "取消仅显示 {{game}}",
+		favoriteFilterActive:
+			"当前仅显示 {{game}}。再次点击收藏或清除筛选即可显示所有游戏。",
+		favoriteFilterHint: "点击收藏即可仅显示该游戏；再次点击可显示全部。",
+		favoriteFilterNoMatch: "所选收藏被当前搜索或筛选隐藏。",
+		favoritesNoMatch: "当前搜索或筛选没有匹配的收藏。",
+		favoritesShowAll: "显示所有游戏",
+		favoriteAdd: "将 {{game}} 添加到收藏",
+		favoriteRemove: "将 {{game}} 从收藏中移除",
 		followingSearchEmpty: "没有与此搜索匹配的已关注游戏。",
 		loadMore: "加载更多",
 		localCombinedCount:
 			"已安装 {{installed}} 个 · Steam 库中另有 {{account}} 个 — 显示 {{shown}} / {{total}}",
-		localSearchCombinedPlaceholder: "搜索已安装或 Steam 库中的游戏",
+		localSearchCombinedPlaceholder:
+			"搜索已安装或 Steam 库中的游戏 — 标题、发行商或开发商",
 		localOwnedSearchHint:
 			"未安装的 Steam 库游戏也会出现在上方搜索中。关注时会使用 Steam 商店元数据（在线）。",
 		noteImageAlt: "来自 {{game}} 的补丁说明图片",
@@ -2049,7 +2118,7 @@ export const zh: TranslationCatalog = {
 			"在侧边栏添加游戏并保持说明更新。关闭后会隐藏页面并停止请求，但缓存数据会保留，直到你清除。",
 		settingsAutoRefresh: "后台刷新",
 		settingsAutoRefreshHint:
-			"游戏开启时每 30 分钟检查已关注游戏。关闭 = 只有刷新按钮会请求。",
+			"每 30 秒在后台检查已关注游戏；每款游戏最多每 30 分钟刷新一次，Steam 详情会被缓存，以便筛选和排序持续可用。关闭 = 只有刷新按钮会获取数据。",
 		settingsTitleSearch: "按标题查找游戏（Wikidata）",
 		settingsTitleSearchHint:
 			"通过 Wikidata 将标题映射到 Steam AppID（无需密钥）。关闭 = 仅用 AppID 添加。",
@@ -2065,5 +2134,122 @@ export const zh: TranslationCatalog = {
 		settingsClearTitle: "清除游戏缓存？",
 		settingsClearMessage:
 			"将从本机移除缓存的说明和图片。已关注的游戏会保留，下次刷新时会重新下载说明。",
+		navGamingExpand: "展开游戏菜单",
+		navGamingCollapse: "收起游戏菜单",
+		tabGaming: "游戏",
+		titleGaming: "游戏历史",
+		fromGaming: "来自游戏",
+		tipDismiss: "不再显示",
+		detailsTitle: "详情",
+		detailsHint: "这款游戏的 Steam 商店公开信息。",
+		detailsShow: "显示详情",
+		detailsHide: "隐藏详情",
+		detailsLoading: "正在加载 Steam 详情…",
+		detailsError: "暂时无法获取 Steam 详情，请稍后再试。",
+		detailsTipTitle: "信息来源",
+		detailsTipBody:
+			"仅当你打开此面板时才会从 Steam 公开商店页面获取详情。无需账号或密钥。",
+		detailsType: "类型",
+		detailsReleased: "发行日期",
+		detailsComingSoon: "即将推出",
+		detailsDevelopers: "开发商",
+		detailsPublishers: "发行商",
+		detailsGenres: "类型",
+		detailsCategories: "功能",
+		detailsPlatforms: "平台",
+		detailsPrice: "价格",
+		detailsFree: "免费",
+		detailsLanguages: "语言",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Steam 评价",
+		detailsWebsite: "官方网站",
+		detailsScreenshots: "截图",
+		detailsScreenshotAlt: "{{game}} 的截图",
+
+		detailsScreenshotOpen: "预览 {{game}} 的截图",
+		detailsAbout: "关于此游戏",
+		detailsFetched: "获取于 {{when}}",
+		detailsSource: "来源：Steam 商店（Valve）",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "分析在后台运行",
+		aiJobTipBody:
+			"简报、摘要和对比会启动游戏任务，让你继续阅读。结果会连同来源保存到游戏历史。",
+		aiScope: "范围：{{scope}}",
+
+		aiCoversLabel: "范围",
+		aiScopeNewest: "最新说明",
+		aiWillAnalyze: "将分析：{{title}} · {{date}}",
+		aiBriefScoped: "简报（{{scope}}）",
+		aiSummaryScoped: "摘要（{{scope}}）",
+		aiScopeEmpty: "还没有该类型的已缓存说明。请选择其他筛选或刷新。",
+		aiInvalid: "AI 响应不完整。请点击重试，第二次通常能成功。",
+		sortLabel: "排序游戏",
+		sortTitleAsc: "名称 A → Z",
+		sortTitleDesc: "名称 Z → A",
+		sortReleaseNew: "最新发行",
+		sortReleaseOld: "最早发行",
+		sortFollowedNew: "最近关注",
+		sortNotesDesc: "说明最多",
+		sortPublisherAsc: "发行商 A → Z",
+
+		sortInstalledFirst: "已安装优先",
+		sortMostPlayed: "游玩时间最多",
+		sortGenreLabel: "按类型筛选",
+		sortGenreAll: "全部类型",
+
+		filtersTitle: "筛选",
+		filtersActive: "{{count}} 个启用",
+		filtersClear: "清除筛选",
+		filtersMissingMeta:
+			"{{count}} 款游戏尚无缓存详情，在启用元数据筛选时会被隐藏。",
+		filtersSearch: "搜索选项",
+
+		filtersFree: "免费",
+		filtersPaid: "付费",
+		filtersRelease2y: "最近 2 年发行",
+		filtersRelease5y: "最近 5 年发行",
+		filtersRelease10y: "最近 10 年发行",
+		sortTipTitle: "排序并筛选游戏",
+		sortTipBody:
+			"按名称、发行日期或说明数量排序，并在 Steam 提供类型时按类型筛选。",
+		libraryFirstThreeTitle: "仅显示前三项",
+		libraryFirstThreeBody:
+			"你的库在此有 {{total}} 款游戏。可选择可见项，或使用“显示全部”查看完整列表。",
+		localImportAll: "全部导入（{{count}}）",
+		localImportAllTitle: "导入所有已安装游戏？",
+		localImportAllMessage:
+			"将把尚未关注的 {{count}} 款游戏加入游戏。已安装游戏使用本地数据；Steam 账号库中的游戏通过 Steam 商店（在线）关注。",
+		localImportFollowed: "已从 Steam 库关注 {{count}} 款。",
+		localImportAllConfirm: "导入 {{count}} 款游戏",
+		steamLibraryTipTitle: "要加载完整库",
+		steamLibraryTipBody:
+			"Vorynth 可以列出你 Steam 账号中的所有游戏（不只是已安装的），但需要 Valve 的免费个人 Steam Web API 密钥。",
+		ownedExplain: "加载完整的 Steam 账号库，以便查找并关注未安装的游戏。",
+		ownedValveBold: "此查询需要 Valve 的免费个人 Steam Web API 密钥。",
+		settingsDataTitle: "游戏数据",
+		settingsDataHint:
+			"取消关注所有游戏，或每次删除一类游戏数据。删除不可恢复。",
+		settingsUnfollowAll: "取消关注所有游戏",
+		settingsUnfollowAllTitle: "取消关注所有游戏？",
+		settingsUnfollowAllMessage:
+			"所有已关注游戏及其缓存的说明和图片将从本机移除。已保存的图片和游戏历史会保留，直到你删除。",
+		settingsDeleteHistory: "删除分析历史",
+		settingsDeleteImages: "删除已保存图片",
+		settingsDeleteOwned: "删除已加载的 Steam 库",
+		settingsDeleteAll: "删除所有游戏数据",
+		settingsDeleteTitle: "删除这些游戏数据？",
+		settingsDeleteConfirm: "删除",
+		settingsDeleteMessage_history: "已存储的简报、摘要和对比分析将从本机移除。",
+		settingsDeleteMessage_images: "所有已保存的补丁说明图片将从本机移除。",
+		settingsDeleteMessage_owned:
+			"已缓存的 Steam 账号游戏列表将被移除。已关注游戏保留。",
+		settingsDeleteAllTitle: "删除所有游戏数据？",
+		settingsDeleteAllMessage:
+			"所有已关注游戏、说明、图片、分析以及 Steam 库列表都将从本机移除，且无法撤销。",
+		settingsDeleteDone: "已删除。这些游戏数据已从本机移除。",
+		settingsDeleteFailed: "无法删除该游戏数据，请重试。",
+		settingsResetTips: "再次显示游戏提示",
 	},
 };

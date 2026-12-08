@@ -22,6 +22,9 @@ import type { GamingGame, GamingNote, GamingStatus } from "@vorynth/types";
  * Selectors are roles/accessible names only (no data-test-id).
  */
 
+/** Stand-in for the engine's app_settings store (echoes every write). */
+let serverSettings: Record<string, unknown> = {};
+
 const mocks = vi.hoisted(() => ({
 	fetchGamingStatus: vi.fn(),
 	fetchGamingGames: vi.fn(),
@@ -38,6 +41,11 @@ const mocks = vi.hoisted(() => ({
 	refreshGamingArtwork: vi.fn(),
 	fetchGamingIntelligenceStatus: vi.fn(),
 	generateGamingIntelligence: vi.fn(),
+	startGamingIntelligenceJob: vi.fn(),
+	fetchJob: vi.fn(),
+	fetchGamingGameDetails: vi.fn(),
+	unfollowAllGamingGames: vi.fn(),
+	deleteGamingData: vi.fn(),
 	fetchGamingHistory: vi.fn(),
 	fetchGamingHistoryEntry: vi.fn(),
 	fetch: vi.fn(),
@@ -124,6 +132,7 @@ const GAME: GamingGame = {
 	storeUrl: "https://store.steampowered.com/app/730/",
 	artworkUrl: null,
 	artworkCached: false,
+	favorite: false,
 	releaseDate: "Aug 21, 2012",
 	followedAt: 1,
 	lastRefreshedAt: 2,
@@ -306,8 +315,16 @@ beforeEach(() => {
 		{ id: "gaming", effectiveEnabled: true, enabled: true },
 	]);
 	mocks.patchPlugin.mockResolvedValue({});
-	mocks.fetchSettings.mockResolvedValue({});
-	mocks.patchSettings.mockResolvedValue({});
+	// Echo settings writes like the engine, so a persisted Gaming preference
+	// survives the post-write refetch.
+	serverSettings = {};
+	mocks.fetchSettings.mockImplementation(async () => serverSettings);
+	mocks.patchSettings.mockImplementation(
+		async (patch: Record<string, unknown>) => {
+			serverSettings = { ...serverSettings, ...patch };
+			return serverSettings;
+		},
+	);
 	mocks.desktop = true;
 	mocks.clearGamingCache.mockResolvedValue(STATUS.cache);
 });
@@ -521,6 +538,44 @@ describe("GamingPage — states", () => {
 		});
 	});
 
+	it("offers a reload when a note image fails to load", async () => {
+		const user = userEvent.setup();
+		mocks.fetchGamingGames.mockResolvedValue([GAME]);
+		mocks.fetchGamingNotes.mockResolvedValue({
+			appId: "730",
+			title: "Counter-Strike 2",
+			notes: [
+				{
+					...PATCH,
+					images: [
+						{
+							url: "https://clan.fastly.steamstatic.com/images/1/a.png",
+							offset: 0,
+						},
+					],
+				},
+			],
+			lastRefreshedAt: 2,
+			stale: false,
+			error: null,
+		});
+		renderPage();
+
+		const image = await screen.findByRole("img", {
+			name: "Patch note image from Counter-Strike 2 Update",
+		});
+		fireEvent.error(image);
+		expect(
+			await screen.findByText("This image didn't load."),
+		).toBeInTheDocument();
+
+		await user.click(screen.getByRole("button", { name: "Reload" }));
+		const retried = await screen.findByRole("img", {
+			name: "Patch note image from Counter-Strike 2 Update",
+		});
+		expect(retried.getAttribute("src")).toContain("vorynthRetry=1");
+	});
+
 	it("offers always-save and a persistent 'don't show again' in the image tip", async () => {
 		const user = userEvent.setup();
 		mocks.fetchGamingGames.mockResolvedValue([GAME]);
@@ -567,7 +622,43 @@ describe("GamingPage — states", () => {
 			}),
 		);
 		dialog = await screen.findByRole("dialog");
-		// The tip is still shown until auto-save or dismissal is confirmed.
+		// Auto-save is now on, so the suggestion is no longer needed.
+		expect(
+			within(dialog).queryByRole("button", {
+				name: "Don't show me this again",
+			}),
+		).toBeNull();
+	});
+
+	it("remembers a dismissed image tip across reopen", async () => {
+		const user = userEvent.setup();
+		mocks.fetchGamingGames.mockResolvedValue([GAME]);
+		mocks.fetchGamingNotes.mockResolvedValue({
+			appId: "730",
+			title: "Counter-Strike 2",
+			notes: [
+				{
+					...PATCH,
+					images: [
+						{
+							url: "https://clan.fastly.steamstatic.com/images/1/a.png",
+							offset: 0,
+						},
+					],
+				},
+			],
+			lastRefreshedAt: 2,
+			stale: false,
+			error: null,
+		});
+		renderPage();
+
+		await user.click(
+			await screen.findByRole("button", {
+				name: "Preview image from Counter-Strike 2 Update",
+			}),
+		);
+		let dialog = await screen.findByRole("dialog");
 		await user.click(
 			within(dialog).getByRole("button", {
 				name: "Don't show me this again",
@@ -576,6 +667,19 @@ describe("GamingPage — states", () => {
 		expect(mocks.patchSettings).toHaveBeenCalledWith({
 			"ui.tipsDismissed": ["gaming-note-image-save"],
 		});
+
+		await user.click(within(dialog).getByRole("button", { name: "Close" }));
+		await user.click(
+			screen.getByRole("button", {
+				name: "Preview image from Counter-Strike 2 Update",
+			}),
+		);
+		dialog = await screen.findByRole("dialog");
+		expect(
+			within(dialog).queryByRole("button", {
+				name: "Don't show me this again",
+			}),
+		).toBeNull();
 	});
 
 	it("keeps cached notes readable when the refresh failed", async () => {
@@ -591,6 +695,31 @@ describe("GamingPage — states", () => {
 		renderPage();
 		expect(await screen.findByText("Showing cached notes")).toBeInTheDocument();
 		expect(screen.getByText("Counter-Strike 2 Update")).toBeInTheDocument();
+	});
+
+	it("deselects a favorite filter on the second chip click", async () => {
+		const user = userEvent.setup();
+		mocks.fetchGamingGames.mockResolvedValue([
+			{ ...GAME, favorite: true },
+			GAME_TWO,
+		]);
+		renderPage();
+
+		await screen.findByRole("button", { name: "Notes for Dota 2" });
+		const chip = screen.getByRole("button", { name: "Counter-Strike 2" });
+		await user.click(chip);
+		expect(
+			await screen.findByText(/Showing only Counter-Strike 2/),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Notes for Dota 2" }),
+		).toBeNull();
+
+		await user.click(chip);
+		expect(
+			await screen.findByRole("button", { name: "Notes for Dota 2" }),
+		).toBeInTheDocument();
+		expect(screen.queryByText(/Showing only/)).toBeNull();
 	});
 
 	it("filters notes by kind", async () => {
@@ -743,11 +872,11 @@ describe("GamingPage — local Steam mode", () => {
 		).toBeInTheDocument();
 		// The import tool starts collapsed so it stays a compact secondary area.
 		expect(
-			screen.queryByRole("textbox", { name: "Search installed games" }),
+			screen.queryByRole("textbox", { name: /Search installed games/ }),
 		).not.toBeInTheDocument();
 		await user.click(screen.getByRole("button", { name: "Import games" }));
 		expect(
-			await screen.findByRole("textbox", { name: "Search installed games" }),
+			await screen.findByRole("textbox", { name: /Search installed games/ }),
 		).toBeInTheDocument();
 		// Truthful labels: installed list, not purchases/ownership.
 		expect((await screen.findAllByText(/Installed/)).length).toBeGreaterThan(0);
@@ -793,7 +922,7 @@ describe("GamingPage — local Steam mode", () => {
 		// Select Alpha (visible), then search an offscreen record and select Echo.
 		await user.click(screen.getByRole("checkbox", { name: /Alpha/ }));
 		const search = screen.getByRole("textbox", {
-			name: "Search installed games",
+			name: /Search installed games/,
 		});
 		await user.clear(search);
 		await user.type(search, "Echo");
@@ -822,7 +951,7 @@ describe("GamingPage — local Steam mode", () => {
 		});
 		expect(within(importList).getAllByRole("checkbox")).toHaveLength(3);
 		await user.type(
-			screen.getByRole("textbox", { name: "Search installed games" }),
+			screen.getByRole("textbox", { name: /Search installed games/ }),
 			"Library Game 110",
 		);
 		expect(
@@ -956,7 +1085,7 @@ describe("GamingPage — local Steam mode", () => {
 		});
 
 		const search = await screen.findByRole("textbox", {
-			name: "Search installed or Steam Library games",
+			name: /Search installed or Steam Library games/,
 		});
 		await user.type(search, "Owned Game");
 		expect(await screen.findByText("Owned Game")).toBeInTheDocument();
@@ -1278,7 +1407,7 @@ describe("GamingPage — hierarchy and navigation", () => {
 		).toHaveLength(12);
 
 		await user.type(
-			screen.getByRole("textbox", { name: "Search followed games" }),
+			screen.getByRole("textbox", { name: /Search title, AppID/ }),
 			"Game 11",
 		);
 		expect(await screen.findByText("Showing 1 of 1")).toBeInTheDocument();
@@ -1290,16 +1419,12 @@ describe("GamingPage — hierarchy and navigation", () => {
 		).not.toBeInTheDocument();
 	});
 
-	it("opens the dedicated Gaming history from the overflow menu", async () => {
-		const user = userEvent.setup();
+	it("no longer hides Gaming history behind an overflow menu (v1.8.5)", async () => {
 		renderPage();
 		await screen.findByText("No games followed yet");
-		await user.click(
-			screen.getByRole("button", { name: "More Gaming actions" }),
-		);
 		expect(
-			await screen.findByRole("menuitem", { name: /Gaming history/ }),
-		).toBeInTheDocument();
+			screen.queryByRole("button", { name: "More Gaming actions" }),
+		).not.toBeInTheDocument();
 	});
 });
 

@@ -4,7 +4,7 @@ import type { PlatformKey } from "./download";
 /** Numeric version is single-sourced from `@vorynth/types` — no drift.
  *  The codename is a hand-maintained brand string (same as the README). */
 export const VERSION = VORYNTH_VERSION;
-export const CODENAME = "Surface The Signal";
+export const CODENAME = "Intelligent Filtering";
 export const RELEASES_URL = "https://github.com/omidnw/vorynth/releases";
 
 export interface Feature {
@@ -47,7 +47,7 @@ export const FEATURES: Feature[] = [
 	{
 		icon: "sports_esports",
 		title: "Gaming patch notes",
-		body: "Follow a Steam game and read its official notes in a roomy, cited reader \u2014 inline images, exact citations, and optional AI context.",
+		body: "Follow a Steam game, read its official notes in a roomy cited reader, pin Favorites and filter your library, then generate a cited Brief, Summary or comparison \u2014 inline images, reloadable previews, and optional AI context.",
 	},
 	{
 		icon: "shield",
@@ -538,27 +538,31 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
 				body: "The Gaming page is built around one task: reading what actually changed. A searchable card grid of followed games sits above a roomy Patch Notes panel, with the selected game's official posts in one scrollable column. Type filters — All, Patch notes, Announcements, Other coverage — narrow the list without hiding the source. Every note keeps its publish date, author/feed credit, and a link to the original Steam post.",
 				bullets: [
 					"Followed games are cards with verified badges only: Following, Installed, In Steam Library",
-					"Ten cards at a time with Load More, plus a search above them",
-					"The reader is the primary panel — not a sidebar or a modal",
+					"Sort by name, release date, recently followed, note count or publisher; filter by any cached Steam metadata",
+					"Star a game to pin it — the Favorites strip filters to one game and toggles off; Favorites only is a separate quick action",
+					"Ten cards at a time with Load More, plus a search above them; an active filter shows every match",
+					"Your selected game, note filter, sort, filters and favorite are remembered until you clear them",
 				],
 			},
 			{
 				heading: "Images where they belong",
-				body: "Patch notes are full of screenshots, and dumping them at the end breaks the text. Vorynth extracts validated Steam-CDN images and places each one inline at the position it occupied in the original note. Images load lazily from Steam's CDN as they enter the viewport, with a placeholder while loading and broken images hidden — so the text stays readable even when the CDN is slow.",
+				body: "Patch notes are full of screenshots, and dumping them at the end breaks the text. Vorynth extracts validated Steam-CDN images and places each one inline at the position it occupied in the original note. Images load lazily from Steam's CDN as they enter the viewport, with a placeholder while loading and a Reload action when one fails — so the text stays readable even when the CDN is slow.",
 				bullets: [
-					"Click an image to open a themed Vorynth preview with its source",
+					"Click an image to open a themed Vorynth preview with its source; the preview also reloads on failure",
 					"Save one image, or enable auto-save in Settings → Gaming",
+					"Downloads carry a credit band and show real size, downloaded bytes and remaining bytes with a progress bar",
 					"A Saved images view lists everything you kept with its game and patch note, and jumps back to that note",
 					"Saved images are your data: Clear cache never deletes them",
 				],
 			},
 			{
 				heading: "Cited AI, on demand",
-				body: "When a model is configured, the reader can generate a Brief, Summary, or Compare of the selected notes. These are explicit click-only actions — nothing is generated on mount, on a timer, or on an import. Every result cites the notes it used, and citation clicks stay inside the reader: they select the right game and note, highlight the exact verified passage, and focus it for keyboard and screen-reader users.",
+				body: "When a model is configured, the reader can generate a Brief, Summary, or Compare of the selected notes. These are explicit click-only actions — nothing is generated on mount, on a timer, or on an import. Brief and Summary follow an explicit Covers scope; Compare lets you pick both sides. Every result cites the notes it used, and citation clicks stay inside the app: they reopen the stored analysis on the Gaming page with its scope and sides selected, then highlight the exact verified passage.",
 				bullets: [
-					"Brief, Summary, and Compare, each stored in a dedicated Gaming history",
-					"Citations and before/after values are validated against the cached note text",
-					"A missing baseline is reported, never guessed",
+					"Brief, Summary and Compare, each with Covers (Newest note, Patch notes, Announcements, Other coverage) and stored in Gaming history",
+					"Compare picks a first note and the note to compare it against; mixed types are allowed but flagged",
+					"Regenerate re-runs the AI on the exact same notes and saves a new history entry instead of overwriting the old one",
+					"Citations and before/after values are validated against the cached note text; a missing baseline is reported, never guessed",
 					"Reading and notes work with no AI key at all",
 				],
 			},
@@ -577,7 +581,7 @@ export const TOPIC_PAGES: Record<string, TopicPageData> = {
 			},
 			{
 				heading: "Read it offline, keep what matters",
-				body: "Notes are cached as sanitized plain text with a retention window, so the reader renders the same offline as online. Steam's formatting is converted rather than shown — section headers stand alone and list items become clean bullets. Images from the CDN hide when unreachable; images you saved are local and stay readable. Settings shows the cache footprint and lets you clear it, while saved images remain until you remove them.",
+				body: "Notes are cached as sanitized plain text with a retention window, so the reader renders the same offline as online. Steam's formatting is converted rather than shown — section headers stand alone and list items become clean bullets. An image that fails offers Reload; images you saved are local and stay readable. Settings shows the cache footprint and lets you clear it, while saved images remain until you remove them.",
 			},
 			{
 				heading: "Facts from Steam, not guesses",

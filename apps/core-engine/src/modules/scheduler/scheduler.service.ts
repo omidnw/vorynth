@@ -33,20 +33,23 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
 		intervalMs: number,
 		name: string,
 		job: () => Promise<void>,
+		quiet = false,
 	): () => void {
 		// Run once shortly after boot, then on the interval.
 		const initial = setTimeout(() => {
-			this.run(name, job);
+			this.run(name, job, quiet);
 		}, 5_000);
 		const recurring = setInterval(() => {
-			this.run(name, job);
+			this.run(name, job, quiet);
 		}, intervalMs);
 		this.handles.add(initial);
 		this.handles.add(recurring);
 
-		this.logger.log(
-			`registered "${name}" every ${Math.round(intervalMs / 60_000)}m`,
-		);
+		const cadence =
+			intervalMs < 60_000
+				? `${Math.round(intervalMs / 1_000)}s`
+				: `${Math.round(intervalMs / 60_000)}m`;
+		this.logger.log(`registered "${name}" every ${cadence}`);
 
 		return () => {
 			clearTimeout(initial);
@@ -74,11 +77,13 @@ export class SchedulerService implements OnModuleInit, OnModuleDestroy {
 		};
 	}
 
-	private async run(name: string, job: () => Promise<void>) {
+	private async run(name: string, job: () => Promise<void>, quiet = false) {
 		const start = Date.now();
 		try {
 			await job();
-			this.logger.log(`"${name}" completed in ${Date.now() - start}ms`);
+			if (!quiet) {
+				this.logger.log(`"${name}" completed in ${Date.now() - start}ms`);
+			}
 		} catch (err) {
 			this.logger.error(`"${name}" failed: ${(err as Error).message}`);
 		}

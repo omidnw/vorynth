@@ -66,6 +66,7 @@ import {
 	setMode,
 	type ProviderRow,
 } from "@/features/llm/llm-api.js";
+import { ModelPicker } from "@/features/llm/ModelPicker.js";
 
 /**
  * Settings page (examples/application-settings.html).
@@ -960,6 +961,7 @@ function LlmProviderSection({
 		queryFn: fetchMode,
 	});
 	const [showForm, setShowForm] = useState(false);
+	const [editingId, setEditingId] = useState<string | null>(null);
 	const [kind, setKind] = useState<LlmProviderKind>("gemini");
 	const [label, setLabel] = useState("");
 	const [apiKey, setApiKey] = useState("");
@@ -973,11 +975,14 @@ function LlmProviderSection({
 	// v1.8.1 — switching provider kind clears stale key/URL state so a key
 	// typed for OpenAI never leaks into an Ollama (or vice-versa) row.
 	useEffect(() => {
+		// Editing keeps the saved URL/kind; adding clears stale key state so a
+		// key typed for OpenAI never leaks into an Ollama row.
+		if (editingId) return;
 		setBaseUrl("");
 		setApiKey("");
 		setOllamaMode("local");
 		setModelError(null);
-	}, [kind]);
+	}, [kind, editingId]);
 
 	const mode = modeData?.mode ?? "news";
 
@@ -1014,7 +1019,11 @@ function LlmProviderSection({
 				? baseUrl.trim() ||
 					(isCloud ? "https://ollama.com" : "http://localhost:11434")
 				: baseUrl.trim() || undefined;
+			const editingRow = editingId
+				? providers.find((provider) => provider.id === editingId)
+				: null;
 			return saveProvider({
+				...(editingId ? { id: editingId } : {}),
 				kind,
 				label:
 					label ||
@@ -1022,14 +1031,16 @@ function LlmProviderSection({
 				apiKey: effectiveApiKey,
 				defaultModel: model || undefined,
 				baseUrl: effectiveBaseUrl,
-				enabled: true,
+				enabled: editingRow?.enabled ?? true,
 			});
 		},
 		onSuccess: () => {
 			invalidate();
 			setShowForm(false);
+			setEditingId(null);
 			setApiKey("");
 			setLabel("");
+			setModel("");
 		},
 	});
 	const remove = useMutation({
@@ -1058,6 +1069,28 @@ function LlmProviderSection({
 	});
 
 	const activeOption = PROVIDER_OPTIONS.find((p) => p.kind === kind);
+
+	const openEdit = (row: ProviderRow) => {
+		setEditingId(row.id);
+		setKind(row.kind);
+		setLabel(row.label);
+		setModel(row.defaultModel ?? "");
+		setBaseUrl(row.baseUrl ?? "");
+		setApiKey("");
+		setModelError(null);
+		setOllamaMode(
+			row.kind === "ollama" && /ollama\.com/i.test(row.baseUrl ?? "")
+				? "cloud"
+				: "local",
+		);
+		setShowForm(true);
+	};
+	const closeForm = () => {
+		setShowForm(false);
+		setEditingId(null);
+		setApiKey("");
+		setModelError(null);
+	};
 
 	// Surface the latest verify result so the user sees a real success/fail.
 	const verifyState: "idle" | "verifying" | "ok" | "fail" = verify.isPending
@@ -1260,6 +1293,14 @@ function LlmProviderSection({
 									</Button>
 								)}
 								<button
+									onClick={() => openEdit(p)}
+									className="p-2 text-on-surface-variant hover:text-primary"
+									aria-label={t("provider.editAria", { label: p.label })}
+									title={t("provider.editModel")}
+								>
+									<Icon name="edit" className="text-[18px]" />
+								</button>
+								<button
 									onClick={() => {
 										if (confirmDeleteEnabled) {
 											setConfirmDeleteId(p.id);
@@ -1331,14 +1372,16 @@ function LlmProviderSection({
 				<div className="space-y-4 border-s-2 border-s-primary bg-surface-container-low p-4 rounded">
 					<div>
 						<label className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">
-							Provider
+							{editingId ? t("provider.editTitle") : "Provider"}
 						</label>
 						<div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
 							{PROVIDER_OPTIONS.map((p) => (
 								<button
 									key={p.kind}
+									type="button"
+									disabled={editingId !== null}
 									onClick={() => setKind(p.kind)}
-									className={`flex flex-col items-center gap-1 border p-3 transition-all ${
+									className={`flex flex-col items-center gap-1 border p-3 transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
 										kind === p.kind
 											? "border-primary bg-surface-container-lowest"
 											: "border-outline-variant hover:border-primary"
@@ -1358,7 +1401,7 @@ function LlmProviderSection({
 						</div>
 					</div>
 
-					<div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+					<div className="space-y-3">
 						<div>
 							<label className="font-label text-label-sm uppercase text-on-surface-variant">
 								{t("provider.label")}
@@ -1373,22 +1416,16 @@ function LlmProviderSection({
 							<label className="font-label text-label-sm uppercase text-on-surface-variant">
 								{t("provider.model")}
 							</label>
-							<Input
+							<ModelPicker
+								providerId={editingId ?? undefined}
 								value={model}
-								onChange={(e) => {
-									setModel(e.target.value);
+								onChange={(value) => {
+									setModel(value);
 									setModelError(null);
 								}}
-								// v1.8.1 — an EXAMPLE, not a preselected value: the user
-								// types the model name (required).
-								placeholder={`e.g. ${activeOption?.modelHint ?? ""}`}
-								aria-invalid={modelError !== null}
+								hint={activeOption?.modelHint}
+								error={modelError}
 							/>
-							{modelError ? (
-								<p className="mt-1 font-body text-body-sm text-error">
-									{modelError}
-								</p>
-							) : null}
 						</div>
 					</div>
 
@@ -1460,7 +1497,11 @@ function LlmProviderSection({
 								type="password"
 								value={apiKey}
 								onChange={(e) => setApiKey(e.target.value)}
-								placeholder={t("provider.apiKeyPlaceholder")}
+								placeholder={
+									editingId
+										? t("provider.apiKeyKeep")
+										: t("provider.apiKeyPlaceholder")
+								}
 								icon="lock"
 							/>
 						</div>
@@ -1537,11 +1578,7 @@ function LlmProviderSection({
 						</p>
 					) : null}
 					<div className="flex justify-end gap-2">
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={() => setShowForm(false)}
-						>
+						<Button variant="ghost" size="sm" onClick={closeForm}>
 							{t("provider.cancel")}
 						</Button>
 						<Button
@@ -1561,7 +1598,11 @@ function LlmProviderSection({
 							}}
 							disabled={save.isPending}
 						>
-							{save.isPending ? t("provider.saving") : t("provider.save")}
+							{save.isPending
+								? t("provider.saving")
+								: editingId
+									? t("provider.saveChanges")
+									: t("provider.save")}
 						</Button>
 					</div>
 				</div>
@@ -1570,7 +1611,14 @@ function LlmProviderSection({
 					variant="secondary"
 					size="sm"
 					icon="add"
-					onClick={() => setShowForm(true)}
+					onClick={() => {
+						setEditingId(null);
+						setLabel("");
+						setModel("");
+						setBaseUrl("");
+						setApiKey("");
+						setShowForm(true);
+					}}
 				>
 					{t("settings.addProvider")}
 				</Button>

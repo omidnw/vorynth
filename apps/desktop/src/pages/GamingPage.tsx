@@ -15,6 +15,7 @@ import {
 	refreshGaming,
 	refreshGamingArtwork,
 	refreshGamingGame,
+	setGamingFavorite,
 	unfollowGamingGame,
 } from "@/features/gaming/gaming-api.js";
 import {
@@ -22,9 +23,9 @@ import {
 	type CitationTarget,
 } from "@/features/gaming/citation-target.js";
 import { FollowingNav } from "@/features/gaming/FollowingNav.js";
-import { GamingOverflowMenu } from "@/features/gaming/GamingOverflowMenu.js";
 import { LocalSteamPanel } from "@/features/gaming/LocalSteamPanel.js";
 import { NotesPanel, type NoteFilter } from "@/features/gaming/NotesPanel.js";
+import { useGamingUiPrefs } from "@/features/gaming/use-gaming-ui-prefs.js";
 import { SteamStoreSearch } from "@/features/gaming/SteamStoreSearch.js";
 import { openSteamApp } from "@/features/gaming/steam-launch.js";
 import type { GamingGame } from "@vorynth/types";
@@ -55,8 +56,13 @@ export function GamingPage() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 
+	// The note filter and the selected game are remembered by the engine's
+	// `gaming.ui` settings object; clear/reset actions write the defaults back.
+	const { prefs, ready: prefsReady, update } = useGamingUiPrefs();
+	const filter = prefs.noteFilter;
+	const setFilter = (next: NoteFilter) => update({ noteFilter: next });
 	const [selected, setSelected] = useState<string | null>(null);
-	const [filter, setFilter] = useState<NoteFilter>("all");
+	const appliedStoredSelection = useRef(false);
 	const [unfollowTarget, setUnfollowTarget] = useState<GamingGame | null>(null);
 	const [ownedIds, setOwnedIds] = useState<string[]>([]);
 	const storeInputRef = useRef<HTMLInputElement>(null);
@@ -101,7 +107,14 @@ export function GamingPage() {
 		retry: false,
 	});
 
-	// Keep a selection in sync with the followed list.
+	// Restore the last-reading game once, then keep the selection valid against
+	// the followed list (a forgotten/unfollowed game falls back to the first).
+	useEffect(() => {
+		if (!prefsReady || appliedStoredSelection.current) return;
+		appliedStoredSelection.current = true;
+		if (prefs.selectedGame) setSelected(prefs.selectedGame);
+	}, [prefsReady, prefs.selectedGame]);
+
 	useEffect(() => {
 		if (games.data && games.data.length > 0) {
 			if (!selected || !games.data.some((g) => g.appId === selected)) {
@@ -120,13 +133,27 @@ export function GamingPage() {
 			(game) =>
 				game.appId === citationGame && game.provider === citationProvider,
 		);
-		if (match && selected !== match.appId) setSelected(match.appId);
+		if (match && selected !== match.appId) {
+			setSelected(match.appId);
+			update({ selectedGame: match.appId });
+		}
 	}, [citationGame, citationProvider, games.data, selected]);
 
+	// A history citation reopens that record's scope, so the cited note and the
+	// analysis that produced it appear together on the Gaming page.
 	useEffect(() => {
 		if (!citationRecordId) return;
-		setFilter("all");
-	}, [citationRecordId, citationNonce]);
+		if (citationRecord.isLoading) return;
+		const scope = citationRecord.data?.payload.scopeKind ?? "all";
+		if (prefs.noteFilter !== scope) update({ noteFilter: scope });
+	}, [
+		citationRecordId,
+		citationRecord.data,
+		citationRecord.isLoading,
+		citationNonce,
+		prefs.noteFilter,
+		update,
+	]);
 
 	// An image jump always shows every note type before scrolling.
 	useEffect(() => {
@@ -203,6 +230,33 @@ export function GamingPage() {
 		},
 	});
 
+	// Favorites are user-owned pins; update the list immediately and fall back
+	// to the server state if the engine refuses the write.
+	const favorite = useMutation({
+		mutationFn: (input: { appId: string; favorite: boolean }) =>
+			setGamingFavorite(input.appId, input.favorite),
+		onMutate: async (input) => {
+			await queryClient.cancelQueries({ queryKey: ["gaming-games"] });
+			const previous = queryClient.getQueryData<GamingGame[]>(["gaming-games"]);
+			queryClient.setQueryData<GamingGame[]>(["gaming-games"], (current) =>
+				current?.map((game) =>
+					game.appId === input.appId
+						? { ...game, favorite: input.favorite }
+						: game,
+				),
+			);
+			return { previous };
+		},
+		onError: (_error, _input, context) => {
+			if (context?.previous) {
+				queryClient.setQueryData(["gaming-games"], context.previous);
+			}
+		},
+		onSettled: () => {
+			void queryClient.invalidateQueries({ queryKey: ["gaming-games"] });
+		},
+	});
+
 	const selectedGame = useMemo(
 		() => games.data?.find((g) => g.appId === selected) ?? null,
 		[games.data, selected],
@@ -226,10 +280,12 @@ export function GamingPage() {
 	};
 	const handleStoreFollowed = (appId: string) => {
 		setSelected(appId);
+		update({ selectedGame: appId });
 		invalidateGames();
 	};
 	const selectGameManually = (appId: string) => {
 		setSelected(appId);
+		update({ selectedGame: appId });
 		// A manual game switch ends any in-flight citation target so the reader
 		// never shows a fallback for a citation the user just navigated away from.
 		if (citationRecordId) navigate("/gaming", { replace: true });
@@ -266,7 +322,6 @@ export function GamingPage() {
 									: t("gaming.refreshAll")}
 						</Button>
 						<DocsHelpButton sectionId="gaming" />
-						<GamingOverflowMenu />
 					</div>
 				</div>
 			</header>
@@ -316,6 +371,12 @@ export function GamingPage() {
 				}
 				onRetry={() => void games.refetch()}
 				onFindGame={focusStoreSearch}
+				onFavorite={(game, next) =>
+					favorite.mutate({ appId: game.appId, favorite: next })
+				}
+				favoritePendingId={
+					favorite.isPending ? (favorite.variables?.appId ?? null) : null
+				}
 				canLaunchSteam={isTauriShell() && status.data?.steam.detected === true}
 			/>
 
@@ -335,6 +396,7 @@ export function GamingPage() {
 					onFindGame={focusStoreSearch}
 					mode={status.data?.mode}
 					citationTarget={citationTarget}
+					focusRecordId={citationRecordId || null}
 					imageTarget={imageTarget}
 					canLaunchSteam={
 						isTauriShell() && status.data?.steam.detected === true
@@ -342,25 +404,34 @@ export function GamingPage() {
 				/>
 			</div>
 
-			{/* Attribution + cache policy */}
+			{/* Attribution sits directly under the reader (v1.8.5) and above the
+			    page divider; the cache policy stays below the divider. */}
 			{status.data ? (
-				<footer className="mt-10 border-t border-outline-variant pt-4">
+				<div className="mt-4 space-y-1">
 					<p className="font-body text-body-sm text-on-surface-variant">
 						{status.data.discovery.attribution}
 					</p>
-					<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+					<p className="font-body text-body-sm text-on-surface-variant">
 						{status.data.attribution}
 					</p>
-					<p className="mt-2 font-body text-body-sm text-on-surface-variant">
+				</div>
+			) : null}
+
+			<footer className="mt-4 border-t border-outline-variant pt-4">
+				{status.data ? (
+					<p className="font-body text-body-sm text-on-surface-variant">
 						{t("gaming.cacheNote", {
 							days: status.data.limits.retentionDays,
 						})}{" "}
-						<Link to="/settings" className="text-primary underline">
+						<Link
+							to="/settings?section=gaming-local-steam"
+							className="text-primary underline"
+						>
 							{t("gaming.manageCache")}
 						</Link>
 					</p>
-				</footer>
-			) : null}
+				) : null}
+			</footer>
 
 			<ConfirmDialog
 				open={unfollowTarget !== null}

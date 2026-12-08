@@ -129,7 +129,11 @@ export function drawAttributionBar(
 		ctx.fillStyle = "#ffffff";
 		ctx.textBaseline = "middle";
 		ctx.font = `600 ${Math.round(15 * scale)}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-		ctx.fillText(text.line1, padX, image.height + barPad + lineH / 2);
+		ctx.fillText(
+			truncate(text.line1, ctx, canvas.width - padX * 2),
+			padX,
+			image.height + barPad + lineH / 2,
+		);
 		ctx.font = `${Math.round(12 * scale)}px system-ui, -apple-system, "Segoe UI", sans-serif`;
 		ctx.fillText(
 			truncate(text.line2, ctx, canvas.width - padX * 2),

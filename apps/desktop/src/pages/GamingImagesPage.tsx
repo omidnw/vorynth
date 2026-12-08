@@ -11,7 +11,17 @@ import {
 	deleteGamingImage,
 	fetchGamingImages,
 } from "@/features/gaming/gaming-api.js";
-import { useGamingArtwork } from "@/features/gaming/use-gaming-artwork.js";
+import { useGamingImage } from "@/features/gaming/use-gaming-image.js";
+import {
+	imageProgressLabel,
+	imageProgressPercent,
+} from "@/features/gaming/image-progress.js";
+import type { ByteProgress } from "@/features/gaming/read-response-bytes.js";
+import { downloadGamingImage } from "@/features/gaming/download-image.js";
+import {
+	ImagePreviewModal,
+	type ImagePreviewTarget,
+} from "@/features/gaming/ImagePreviewModal.js";
 import type { GamingSavedImage } from "@vorynth/types";
 
 /**
@@ -26,6 +36,7 @@ export function GamingImagesPage() {
 	const [deleteTarget, setDeleteTarget] = useState<GamingSavedImage | null>(
 		null,
 	);
+	const [preview, setPreview] = useState<ImagePreviewTarget | null>(null);
 
 	const images = useQuery({
 		queryKey: ["gaming-images"],
@@ -124,12 +135,23 @@ export function GamingImagesPage() {
 								key={image.id}
 								image={image}
 								onOpen={() => openNote(image)}
+								onPreview={() =>
+									setPreview({
+										noteId: image.noteId,
+										noteTitle: image.noteTitle,
+										noteUrl: image.noteUrl,
+										gameTitle: image.gameTitle,
+										url: image.sourceUrl,
+									})
+								}
 								onDelete={() => setDeleteTarget(image)}
 							/>
 						))}
 					</ul>
 				</>
 			)}
+
+			<ImagePreviewModal target={preview} onClose={() => setPreview(null)} />
 
 			<ConfirmDialog
 				open={deleteTarget !== null}
@@ -152,33 +174,111 @@ export function GamingImagesPage() {
 function SavedImageCard({
 	image,
 	onOpen,
+	onPreview,
 	onDelete,
 }: {
 	image: GamingSavedImage;
 	onOpen: () => void;
+	onPreview: () => void;
 	onDelete: () => void;
 }) {
 	const { t, i18n } = useTranslation();
-	const thumbnail = useGamingArtwork(image.fileUrl);
+	const thumbnail = useGamingImage(image.fileUrl);
+	const [downloading, setDownloading] = useState(false);
+	const [downloadFailed, setDownloadFailed] = useState(false);
+	const [downloadProgress, setDownloadProgress] = useState<ByteProgress | null>(
+		null,
+	);
+	const thumbPercent = imageProgressPercent(thumbnail.loaded, thumbnail.total);
+
+	const download = async () => {
+		if (downloading) return;
+		setDownloading(true);
+		setDownloadFailed(false);
+		setDownloadProgress({ loaded: 0, total: null });
+		try {
+			await downloadGamingImage({
+				url: image.sourceUrl,
+				gameTitle: image.gameTitle,
+				noteTitle: image.noteTitle,
+				sourceLabel: `${t("attribution.source")}${t("gaming.sourceSteam")}`,
+				dateLabel: `${t("media.viaVorynth")} · ${new Date().toLocaleDateString()}`,
+				onProgress: setDownloadProgress,
+			});
+		} catch {
+			setDownloadFailed(true);
+		} finally {
+			setDownloading(false);
+			setDownloadProgress(null);
+		}
+	};
 
 	return (
 		<li className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
-			<div className="aspect-[16/9] w-full overflow-hidden bg-surface-container-high">
-				{thumbnail ? (
-					<img
-						src={thumbnail}
-						alt={t("gaming.noteImageAlt", { game: image.noteTitle })}
-						loading="lazy"
-						decoding="async"
-						className="h-full w-full object-cover"
+			{thumbnail.state === "error" ? (
+				<div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 bg-surface-container-high p-3 text-center">
+					<Icon
+						name="broken_image"
+						className="text-[26px] text-on-tertiary-container"
 					/>
-				) : (
-					<span className="flex h-full w-full items-center justify-center text-on-tertiary-container">
-						<Icon name="image" className="text-[32px]" />
-					</span>
-				)}
-			</div>
+					<p className="font-body text-body-sm text-on-surface-variant">
+						{t("gaming.imageLoadFailed")}
+					</p>
+					<Button
+						variant="secondary"
+						size="sm"
+						icon="refresh"
+						onClick={thumbnail.reload}
+					>
+						{t("gaming.imageReload")}
+					</Button>
+				</div>
+			) : (
+				<button
+					type="button"
+					onClick={onPreview}
+					aria-label={t("gaming.imagesPreviewAria", {
+						game: image.noteTitle,
+					})}
+					className="aspect-[16/9] w-full overflow-hidden bg-surface-container-high text-start transition-opacity hover:opacity-90 focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+				>
+					{thumbnail.src ? (
+						<img
+							src={thumbnail.src}
+							alt={t("gaming.noteImageAlt", { game: image.noteTitle })}
+							decoding="async"
+							className="h-full w-full object-cover"
+						/>
+					) : (
+						<span className="flex h-full w-full flex-col items-center justify-center gap-1 p-2 text-center">
+							<Icon
+								name="image"
+								className="text-[26px] text-on-tertiary-container"
+							/>
+							<span className="font-mono text-[10px] text-on-surface-variant">
+								{thumbnail.state === "idle"
+									? t("gaming.imageLoading")
+									: imageProgressLabel(thumbnail.loaded, thumbnail.total, t)}
+							</span>
+							{thumbPercent !== null ? (
+								<span className="h-1 w-24 overflow-hidden rounded-full bg-surface-container-high">
+									<span
+										className="block h-full rounded-full bg-primary transition-[width]"
+										style={{ width: `${thumbPercent}%` }}
+									/>
+								</span>
+							) : null}
+						</span>
+					)}
+				</button>
+			)}
 			<div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+				<p className="font-body text-body-sm text-on-surface-variant">
+					{t("gaming.imageCreditLine", {
+						game: image.gameTitle,
+						note: image.noteTitle,
+					})}
+				</p>
 				<p className="truncate font-label text-label-sm uppercase tracking-widest text-on-tertiary-container">
 					{image.gameTitle}
 				</p>
@@ -198,6 +298,15 @@ function SavedImageCard({
 					<Button
 						variant="secondary"
 						size="sm"
+						icon={downloading ? "hourglass_top" : "download"}
+						onClick={download}
+						disabled={downloading}
+					>
+						{t("media.download")}
+					</Button>
+					<Button
+						variant="secondary"
+						size="sm"
 						icon="open_in_new"
 						onClick={onOpen}
 					>
@@ -207,6 +316,38 @@ function SavedImageCard({
 						{t("gaming.imagesDelete")}
 					</Button>
 				</div>
+				{downloading && downloadProgress ? (
+					<div className="mt-1">
+						<p className="font-mono text-[10px] text-on-surface-variant">
+							{imageProgressLabel(
+								downloadProgress.loaded,
+								downloadProgress.total,
+								t,
+							)}
+						</p>
+						{imageProgressPercent(
+							downloadProgress.loaded,
+							downloadProgress.total,
+						) !== null ? (
+							<span className="mt-0.5 block h-1 w-full overflow-hidden rounded-full bg-surface-container-high">
+								<span
+									className="block h-full rounded-full bg-primary transition-[width]"
+									style={{
+										width: `${imageProgressPercent(
+											downloadProgress.loaded,
+											downloadProgress.total,
+										)}%`,
+									}}
+								/>
+							</span>
+						) : null}
+					</div>
+				) : null}
+				{downloadFailed ? (
+					<p role="alert" className="font-body text-body-sm text-error">
+						{t("media.downloadFailed")}
+					</p>
+				) : null}
 			</div>
 		</li>
 	);

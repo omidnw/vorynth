@@ -1,5 +1,9 @@
 import { apiFetch } from "@/lib/api/config";
-import type { LlmProviderConfig, LlmProviderKind } from "@vorynth/types";
+import type {
+	LlmModelCatalog,
+	LlmProviderConfig,
+	LlmProviderKind,
+} from "@vorynth/types";
 
 export type ProviderKeyStatus = "ok" | "missing" | "undecryptable";
 
@@ -32,6 +36,15 @@ export async function saveProvider(input: {
 		method: "POST",
 		body: JSON.stringify(input),
 	});
+}
+
+/** Live model catalog for a saved provider (v1.8.5, explicit click). */
+export async function fetchProviderModels(
+	id: string,
+): Promise<LlmModelCatalog> {
+	return apiFetch<LlmModelCatalog>(
+		`/llm/providers/${encodeURIComponent(id)}/models`,
+	);
 }
 
 export async function deleteProvider(id: string): Promise<void> {

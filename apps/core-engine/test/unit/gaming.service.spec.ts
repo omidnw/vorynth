@@ -1661,3 +1661,159 @@ describe("gaming — plugin toggle", () => {
 		}
 	});
 });
+
+describe("gaming — explicit data removal (v1.8.5)", () => {
+	function seedUserData(h: Harness): void {
+		h.db.service.rawDb
+			.prepare(
+				`INSERT INTO gaming_intelligence
+				   (id, provider, provider_app_id, game_title, kind, language,
+				    input_hash, latest_note_id, latest_published_at, payload)
+				 VALUES ('hist-1', 'steam', '730', 'Counter-Strike 2', 'brief', 'en',
+				         'hash-1', 'note-1', 1, '{}')`,
+			)
+			.run();
+		h.db.service.rawDb
+			.prepare(
+				`INSERT INTO gaming_saved_images
+				   (id, app_id, note_id, game_title, note_title, note_url,
+				    source_url, file_name, content_type, bytes)
+				 VALUES ('img-1', '730', 'note-1', 'Counter-Strike 2', 'Patch',
+				         'https://store.steampowered.com/news/app/730/view/1',
+				         'https://cdn.cloudflare.steamstatic.com/a.jpg', 'a.jpg',
+				         'image/jpeg', 10)`,
+			)
+			.run();
+		h.db.service.rawDb
+			.prepare(
+				`INSERT INTO gaming_owned_cache (steam_id, games, game_count)
+				 VALUES ('76561198000000000', '[]', 0)`,
+			)
+			.run();
+		h.db.service.rawDb
+			.prepare(
+				`INSERT INTO gaming_app_details (app_id, payload, fetched_at)
+				 VALUES ('730', '{"name":"Counter-Strike 2"}', 1)`,
+			)
+			.run();
+	}
+
+	function count(h: Harness, table: string): number {
+		return (
+			h.db.service.rawDb
+				.prepare(`SELECT COUNT(*) AS c FROM ${table}`)
+				.get() as { c: number }
+		).c;
+	}
+
+	it("removes one category without touching the others", async () => {
+		const h = makeHarness();
+		try {
+			await h.service.follow({ appId: "730" });
+			seedUserData(h);
+
+			const removed = await h.service.deleteData("history");
+			expect(removed.removed.history).toBe(1);
+			expect(count(h, "gaming_intelligence")).toBe(0);
+			expect(count(h, "gaming_games")).toBe(1);
+			expect(count(h, "gaming_saved_images")).toBe(1);
+		} finally {
+			h.db.close();
+		}
+	});
+
+	it("delete-all clears every Gaming data class", async () => {
+		const h = makeHarness();
+		try {
+			await h.service.follow({ appId: "730" });
+			seedUserData(h);
+
+			const removed = await h.service.deleteData("all");
+			expect(removed.removed).toMatchObject({
+				games: 1,
+				notes: 1,
+				artwork: 1,
+				images: 1,
+				history: 1,
+				owned: 1,
+			});
+			for (const table of [
+				"gaming_games",
+				"gaming_notes",
+				"gaming_artwork",
+				"gaming_saved_images",
+				"gaming_intelligence",
+				"gaming_owned_cache",
+				"gaming_app_details",
+			]) {
+				expect(count(h, table)).toBe(0);
+			}
+		} finally {
+			h.db.close();
+		}
+	});
+
+	it("serves a validated note image for download and rejects other hosts", async () => {
+		const h = makeHarness();
+		try {
+			const image = await h.service.noteImageBytes(
+				"https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
+			);
+			expect(image.ext).toBe("png");
+			expect(image.contentType).toBe("image/png");
+			expect(image.bytes.byteLength).toBeGreaterThan(0);
+			await expect(
+				h.service.noteImageBytes("https://evil.example/image.jpg"),
+			).rejects.toBeInstanceOf(BadRequestException);
+		} finally {
+			h.db.close();
+		}
+	});
+
+	it("unfollow-all keeps user-kept images and history", async () => {
+		const h = makeHarness();
+		try {
+			await h.service.follow({ appId: "730" });
+			seedUserData(h);
+
+			expect(await h.service.unfollowAll()).toEqual({ removed: 1 });
+			expect(count(h, "gaming_games")).toBe(0);
+			expect(count(h, "gaming_notes")).toBe(0);
+			expect(count(h, "gaming_saved_images")).toBe(1);
+			expect(count(h, "gaming_intelligence")).toBe(1);
+		} finally {
+			h.db.close();
+		}
+	});
+});
+
+describe("gaming — favorites", () => {
+	it("pins and unpins a followed game and persists the pin", async () => {
+		const h = makeHarness();
+		try {
+			await h.service.follow({ appId: "730" });
+			expect((await h.service.listGames())[0]?.favorite).toBe(false);
+
+			const pinned = await h.service.setFavorite("730", true);
+			expect(pinned.favorite).toBe(true);
+			expect((await h.service.listGames())[0]?.favorite).toBe(true);
+
+			const unpinned = await h.service.setFavorite("730", false);
+			expect(unpinned.favorite).toBe(false);
+			expect((await h.service.listGames())[0]?.favorite).toBe(false);
+		} finally {
+			h.db.close();
+		}
+	});
+
+	it("refuses to favorite a game that is not followed", async () => {
+		const h = makeHarness();
+		try {
+			await expect(h.service.setFavorite("999", true)).rejects.toBeInstanceOf(
+				NotFoundException,
+			);
+		} finally {
+			h.db.close();
+		}
+	});
+});

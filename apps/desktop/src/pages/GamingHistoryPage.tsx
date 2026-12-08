@@ -176,6 +176,17 @@ function HistoryRow({
 		>
 			<div className="flex flex-wrap items-center gap-2">
 				<KindBadge kind={item.kind} />
+				{item.scopeKind ? (
+					<span className="rounded bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant">
+						{item.scopeKind === "patch"
+							? t("gaming.kindPatch")
+							: item.scopeKind === "announcement"
+								? t("gaming.kindAnnouncement")
+								: item.scopeKind === "external"
+									? t("gaming.kindExternal")
+									: t("gaming.aiScopeNewest")}
+					</span>
+				) : null}
 				<span className="font-mono text-[11px] text-on-tertiary-container">
 					{item.gameTitle} · {item.provider}:{item.providerAppId}
 				</span>

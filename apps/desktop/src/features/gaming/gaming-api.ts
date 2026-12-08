@@ -1,8 +1,16 @@
-import { ApiException, apiFetch } from "@/lib/api/config";
+import { ApiException, apiFetch, initCoreBaseUrl } from "@/lib/api/config";
+import { getLocalCapability } from "@/lib/api/local-capability";
+import {
+	readResponseBytes,
+	type ByteProgress,
+} from "@/features/gaming/read-response-bytes.js";
 import type {
 	FollowGamingGameInput,
 	GamingCacheStats,
+	GamingDataDeletionResult,
+	GamingDataTarget,
 	GamingGame,
+	GamingGameDetails,
 	GamingIntelligenceList,
 	GamingIntelligenceRecord,
 	GamingIntelligenceStatus,
@@ -13,6 +21,7 @@ import type {
 	GamingSearchResponse,
 	GamingStatus,
 	GenerateGamingIntelligenceInput,
+	Job,
 	SteamLocalApp,
 	SteamLocalImportResult,
 	SteamLocalStatus,
@@ -34,6 +43,17 @@ export function fetchGamingStatus(): Promise<GamingStatus> {
 
 export function fetchGamingGames(): Promise<GamingGame[]> {
 	return apiFetch<GamingGame[]>("/gaming/games");
+}
+
+/** Pin/unpin one followed game (user-owned; survives refresh). */
+export function setGamingFavorite(
+	appId: string,
+	favorite: boolean,
+): Promise<GamingGame> {
+	return apiFetch<GamingGame>(
+		`/gaming/games/${encodeURIComponent(appId)}/favorite`,
+		{ method: "PATCH", body: JSON.stringify({ favorite }) },
+	);
 }
 
 export function searchGamingGames(q: string): Promise<GamingSearchResponse> {
@@ -73,6 +93,30 @@ export function saveGamingImage(
 		method: "POST",
 		body: JSON.stringify(input),
 	});
+}
+
+/** One validated note image's bytes, via the engine proxy (same-origin). */
+export async function fetchGamingImageFile(
+	url: string,
+	onProgress?: (progress: ByteProgress) => void,
+): Promise<Blob> {
+	const base = await initCoreBaseUrl();
+	const capability = getLocalCapability();
+	const res = await fetch(
+		`${base}/gaming/images/source?url=${encodeURIComponent(url)}`,
+		{
+			headers: capability
+				? { "X-Vorynth-Local-Capability": capability }
+				: undefined,
+		},
+	);
+	if (!res.ok) {
+		throw new ApiException(
+			res.status,
+			"the patch-note image could not be downloaded",
+		);
+	}
+	return readResponseBytes(res, onProgress);
 }
 
 /** Remove one saved image and its local file. */
@@ -126,6 +170,30 @@ export function unfollowGamingGame(
 ): Promise<{ removed: boolean }> {
 	return apiFetch<{ removed: boolean }>(
 		`/gaming/games/${encodeURIComponent(appId)}`,
+		{ method: "DELETE" },
+	);
+}
+
+/** v1.8.5 — Settings: unfollow every game (explicit confirmation required). */
+export function unfollowAllGamingGames(): Promise<{ removed: number }> {
+	return apiFetch<{ removed: number }>("/gaming/games", { method: "DELETE" });
+}
+
+/** v1.8.5 — Steam Store details for a followed game (bounded, public). */
+export function fetchGamingGameDetails(
+	appId: string,
+): Promise<GamingGameDetails | null> {
+	return apiFetch<GamingGameDetails | null>(
+		`/gaming/games/${encodeURIComponent(appId)}/details`,
+	);
+}
+
+/** v1.8.5 — explicit per-category Gaming data removal (Settings). */
+export function deleteGamingData(
+	target: GamingDataTarget,
+): Promise<GamingDataDeletionResult> {
+	return apiFetch<GamingDataDeletionResult>(
+		`/gaming/data?target=${encodeURIComponent(target)}`,
 		{ method: "DELETE" },
 	);
 }
@@ -215,7 +283,24 @@ export function fetchGamingIntelligenceStatus(): Promise<GamingIntelligenceStatu
 	return apiFetch<GamingIntelligenceStatus>("/gaming/intelligence/status");
 }
 
-/** Explicit Brief/Summary/Compare generation (never called on mount). */
+/**
+ * Explicit Brief/Summary/Compare generation as a visible background job
+ * (v1.8.5). The page never waits on a slow provider, and the result is stored
+ * under the same cache key the direct route uses.
+ */
+export function startGamingIntelligenceJob(
+	appId: string,
+	input: GenerateGamingIntelligenceInput,
+	provider?: string,
+): Promise<Job> {
+	const qs = provider ? `?provider=${encodeURIComponent(provider)}` : "";
+	return apiFetch<Job>(
+		`/gaming/games/${encodeURIComponent(appId)}/intelligence/job${qs}`,
+		{ method: "POST", body: JSON.stringify(input) },
+	);
+}
+
+/** Direct generation (kept for callers that explicitly want the record). */
 export function generateGamingIntelligence(
 	appId: string,
 	input: GenerateGamingIntelligenceInput,

@@ -506,6 +506,34 @@ export const en = {
 		ollamaCloudHint:
 			"Ollama's hosted service — big models without a local GPU. Requires an API key from ollama.com/settings/keys.",
 		removeAria: "Remove",
+		editTitle: "Edit provider",
+		editModel: "Edit model",
+		editAria: "Edit {{label}}",
+		apiKeyKeep: "Leave empty to keep the saved key",
+		saveChanges: "Save changes",
+		browseModels: "Browse models",
+		browseModelsHint: "Fetch this provider's model list",
+		browseModelsSaveFirst:
+			"Save the provider first, then browse its model list.",
+		loadingModels: "Loading…",
+		hideModels: "Hide models",
+		modelHintLabel: "Example:",
+		modelsUnavailable:
+			"Could not load the model list. Type the model id manually.",
+		modelCatalog: "{{count}} models · {{text}} generate text",
+		refreshModels: "Refresh",
+		modelsFallback:
+			"Live list unavailable — showing known stable models. Any id can be typed.",
+		pickModel: "Pick a model",
+		modelSearch: "Search models",
+		modelSearchEmpty: "No matching model",
+		pickModelHint: "Pick a model to see its tags and limits.",
+		textGenerationYes: "Text generation",
+		textGenerationNo: "No text generation",
+		deprecatedModel: "Deprecated",
+		contextWindow: "Context {{tokens}} tokens",
+		maxOutput: "Max output {{tokens}} tokens",
+		noTextGeneration: "no text",
 		// v1.9.0 — the model name is required + per-provider docs/tips.
 		modelRequired: "Enter the model name.",
 		geminiDocs: "Gemini models: ",
@@ -1877,6 +1905,10 @@ export const en = {
 			"The AI provider is rate-limiting requests. Wait a moment and try again.",
 		unreachable:
 			"Couldn't reach the AI provider. Check your connection and try again.",
+		overloaded:
+			"The AI provider is busy right now. Wait a moment and try again.",
+		timeout:
+			"The AI provider took too long to answer. It may be busy — try again.",
 		error: "The AI request failed. Try again.",
 	},
 	// v1.8.0 — global auto-update banner.
@@ -1992,7 +2024,7 @@ export const en = {
 		localUsing: "Using this device's Steam library",
 		localModeBadge: "Local mode",
 		localNote:
-			"Local mode searches only your installed Steam games. Public discovery and metadata lookups are off, with no silent fallback.",
+			"Local mode searches only your installed Steam games. Public discovery is off. With 'Refresh in the background' on, Vorynth still caches official Steam Store details (genres, release date) so sorting and filters work — turn that toggle off for no background requests.",
 		localOnlineNotes:
 			"Notes for imported games still need an online Steam request.",
 		localSignInNote:
@@ -2004,6 +2036,8 @@ export const en = {
 		localDisconnectMessage:
 			"Gaming returns to Public mode. Your followed games and cached notes stay on this device.",
 		localInstalled: "Installed",
+		badgeTest: "Test",
+		badgeDemo: "Demo",
 		localInstalledNote:
 			"These are games installed on this device — not a purchase, ownership, or full-store list.",
 		localFilterAll: "All installed",
@@ -2018,7 +2052,8 @@ export const en = {
 		localLibraryTitle: "Import from your Steam library",
 		localLibraryHint:
 			"Pick the installed games you want to follow. Importing uses local metadata only — no network, discovery, or notes download.",
-		localSearchPlaceholder: "Search installed games",
+		localSearchPlaceholder:
+			"Search installed games — title, publisher or developer",
 		localNoGames:
 			"No installed games found. If Steam is installed in a non-standard location, it may not be discovered.",
 		localSelected: "{{count}} selected",
@@ -2099,6 +2134,15 @@ export const en = {
 		imagePreviewTitle: "Patch note image",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "This image could not be loaded from Steam's CDN.",
+
+		imageLoading: "Loading image…",
+		imageSizeProgress: "{{loaded}} of {{total}} · {{percent}}%",
+		imageSizeUnknown: "{{loaded}} downloaded",
+		imageRemaining: "{{remaining}} left",
+		imageLoadFailed: "This image didn't load.",
+		imageReload: "Reload",
+		imageCreditLine:
+			"{{game}} · {{note}} — source: Steam (Valve) · saved with Vorynth",
 		imageSaved: "Saved on this device",
 		imageSave: "Save to Vorynth",
 		imageSaving: "Saving…",
@@ -2123,6 +2167,7 @@ export const en = {
 		imagesEmptyBody:
 			"Open a patch note, choose an image, and press Save in its preview. Saved images stay on this device until you remove them.",
 		imagesOpenNote: "Open the patch note",
+		imagesPreviewAria: "Preview saved image from {{game}}",
 		imagesSavedAt: "Saved {{date}}",
 		imagesDeleteTitle: "Remove this saved image?",
 		imagesDeleteMessage:
@@ -2197,11 +2242,25 @@ export const en = {
 		aiCompare: "Compare",
 		aiBriefHint: "The short version: what changed and why it matters.",
 		aiSummaryHint: "A detailed, structured read of the latest patch.",
-		aiCompareHint: "Compare the latest patch with an earlier one you choose.",
+		aiCompareHint:
+			"Compare two cached notes in the chosen scope; pick both sides yourself.",
+		aiCompareSides: "Compare two notes",
+		aiLatestLabel: "First note",
 		aiBaselineLabel: "Compare against",
-		aiNoEarlier: "No earlier patch is cached to compare with yet.",
+		aiCompareMixedTip:
+			"You can compare a patch note with an announcement here, but it rarely makes sense — pick two notes of the same type for a meaningful comparison.",
+		aiNoEarlier:
+			"A second cached note in this scope is needed to compare. Refresh the game or choose another Covers option.",
+		aiInvalidSelection:
+			"Choose cached notes from this game in the selected scope.",
 		aiGenerating: "Generating…",
 		aiGeneratedAt: "Generated {{when}}",
+
+		aiRegenerate: "Regenerate",
+		aiRegenerating: "Regenerating…",
+		aiRegenerateHint:
+			"Run the AI again on these exact notes and save a new history entry.",
+		aiRegenerateFailed: "Could not regenerate this analysis. Try again.",
 		aiNoEvidence:
 			"The AI returned no claims that could be verified against the cited notes.",
 		aiHistoryTitle: "Gaming history",
@@ -2248,13 +2307,31 @@ export const en = {
 		aiCitationArchived: "Archived evidence from the stored analysis",
 		aiHighlightedPassage: "Highlighted cited passage",
 		aiCitationLoading: "Opening the cited passage…",
-		followingSearchPlaceholder: "Search followed games",
+		followingSearchPlaceholder: "Search title, AppID, publisher or developer",
 		followingShowing: "Showing {{shown}} of {{total}}",
+
+		favorites: "Favorites",
+		favoritesOnly: "Favorites only",
+		favoritesEmpty: "No favorites yet. Use the star on a game to pin it here.",
+
+		favoriteFilterOn: "Show only {{game}}",
+		favoriteFilterOff: "Stop showing only {{game}}",
+		favoriteFilterActive:
+			"Showing only {{game}}. Click the favorite again or Clear filters to show all games.",
+		favoriteFilterHint:
+			"Click a favorite to show only that game; click it again to show all.",
+		favoriteFilterNoMatch:
+			"The selected favorite is hidden by the current search or filters.",
+		favoritesNoMatch: "No favorites match the current search or filters.",
+		favoritesShowAll: "Show all games",
+		favoriteAdd: "Add {{game}} to favorites",
+		favoriteRemove: "Remove {{game}} from favorites",
 		followingSearchEmpty: "No followed game matches this search.",
 		loadMore: "Load More",
 		localCombinedCount:
 			"{{installed}} installed · {{account}} more in Steam Library — showing {{shown}} of {{total}}",
-		localSearchCombinedPlaceholder: "Search installed or Steam Library games",
+		localSearchCombinedPlaceholder:
+			"Search installed or Steam Library games — title, publisher or developer",
 		localOwnedSearchHint:
 			"Games from your Steam Library that are not installed are included in the search above. Following one uses the Steam Store metadata (online).",
 		noteImageAlt: "Patch note image from {{game}}",
@@ -2266,7 +2343,7 @@ export const en = {
 			"Adds Gaming to the sidebar and keeps its notes fresh. Turning it off hides the page and stops its requests, but keeps cached data until you clear it.",
 		settingsAutoRefresh: "Refresh in the background",
 		settingsAutoRefreshHint:
-			"Checks followed games every 30 minutes while Gaming is on. Off = only the Refresh button fetches.",
+			"Checks followed games every 30 seconds in the background; each game refreshes at most every 30 minutes, and Steam details are cached so filters and sorting keep working. Off = only the Refresh button fetches.",
 		settingsTitleSearch: "Find games by title (Wikidata)",
 		settingsTitleSearchHint:
 			"Maps a typed title to its Steam AppID through Wikidata (no key). Off = add games by AppID only.",
@@ -2282,6 +2359,129 @@ export const en = {
 		settingsClearTitle: "Clear the Gaming cache?",
 		settingsClearMessage:
 			"Cached notes and artwork are removed from this device. Followed games stay, and their notes are downloaded again on the next refresh.",
+
+		// v1.8.5 — tips, details, sorting, jobs and data cleanup.
+		tipDismiss: "Don't show this again",
+		navGamingExpand: "Expand the Gaming menu",
+		navGamingCollapse: "Collapse the Gaming menu",
+		tabGaming: "Gaming",
+		titleGaming: "Gaming History",
+		fromGaming: "from Gaming",
+		detailsTitle: "Details",
+		detailsHint: "Public Steam Store information for this game.",
+		detailsShow: "Show details",
+		detailsHide: "Hide details",
+		detailsLoading: "Loading Steam details…",
+		detailsError:
+			"Steam details are unavailable right now. Try again in a moment.",
+		detailsTipTitle: "Where this comes from",
+		detailsTipBody:
+			"Details are fetched from Steam's public store page only when you open this panel. No account or key is needed.",
+		detailsType: "Type",
+		detailsReleased: "Release date",
+		detailsComingSoon: "Coming soon",
+		detailsDevelopers: "Developer",
+		detailsPublishers: "Publisher",
+		detailsGenres: "Genres",
+		detailsCategories: "Features",
+		detailsPlatforms: "Platforms",
+		detailsPrice: "Price",
+		detailsFree: "Free to play",
+		detailsLanguages: "Languages",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Steam reviews",
+		detailsWebsite: "Official website",
+		detailsScreenshots: "Screenshots",
+		detailsScreenshotAlt: "Screenshot from {{game}}",
+		detailsScreenshotOpen: "Preview screenshot from {{game}}",
+		detailsAbout: "About this game",
+		detailsFetched: "Fetched {{when}}",
+		detailsSource: "Source: Steam Store (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "Analyses run in the background",
+		aiJobTipBody:
+			"Brief, Summary and Compare start a Gaming job, so you can keep reading. The result is saved to Gaming history with its sources.",
+		aiScope: "Covers: {{scope}}",
+		aiCoversLabel: "Covers",
+		aiScopeNewest: "Newest note",
+		aiWillAnalyze: "Will analyze: {{title}} · {{date}}",
+		aiBriefScoped: "Brief ({{scope}})",
+		aiSummaryScoped: "Summary ({{scope}})",
+		aiScopeEmpty:
+			"No cached notes of this type yet. Pick another filter or refresh.",
+		aiInvalid:
+			"The AI response was incomplete. Press Try again — the second attempt usually succeeds.",
+		sortLabel: "Sort games",
+		sortTitleAsc: "Name A → Z",
+		sortTitleDesc: "Name Z → A",
+		sortReleaseNew: "Newest release",
+		sortReleaseOld: "Oldest release",
+		sortFollowedNew: "Recently followed",
+		sortNotesDesc: "Most notes",
+		sortPublisherAsc: "Publisher A → Z",
+		sortInstalledFirst: "Installed first",
+		sortMostPlayed: "Most played",
+		sortGenreLabel: "Filter by genre",
+		sortGenreAll: "All genres",
+		filtersTitle: "Filters",
+		filtersActive: "{{count}} active",
+		filtersClear: "Clear filters",
+		filtersMissingMeta:
+			"{{count}} games have no cached details yet and are hidden while metadata filters are active.",
+		filtersSearch: "Search values",
+
+		filtersFree: "Free to play",
+		filtersPaid: "Paid",
+		filtersRelease2y: "Released in the last 2 years",
+		filtersRelease5y: "Released in the last 5 years",
+		filtersRelease10y: "Released in the last 10 years",
+		sortTipTitle: "Sort and filter your games",
+		sortTipBody:
+			"Order by name, release date or note count, and narrow by genre when Steam knows it.",
+		libraryFirstThreeTitle: "Only the first three are shown",
+		libraryFirstThreeBody:
+			"Your library has {{total}} games here. Select the visible ones, or use Show all to see the full list before importing.",
+		localImportAll: "Import all ({{count}})",
+		localImportAllTitle: "Import every installed game?",
+		localImportAllMessage:
+			"{{count}} games that are not followed yet will be added to Gaming. Installed games use local metadata; games from your Steam account library are followed through the Steam Store (online).",
+		localImportFollowed: "Followed {{count}} from your Steam library.",
+		localImportAllConfirm: "Import {{count}} games",
+		steamLibraryTipTitle: "To load your whole library",
+		steamLibraryTipBody:
+			"Vorynth can list every game in your Steam account, not just the installed ones, but that needs a free personal Steam Web API key from Valve.",
+		ownedExplain:
+			"Loads your full Steam account library so you can find and follow games that are not installed here.",
+		ownedValveBold:
+			"Valve requires a free personal Steam Web API key for this lookup.",
+		settingsDataTitle: "Gaming data",
+		settingsDataHint:
+			"Unfollow all games, or delete one kind of Gaming data at a time. Deleting is permanent.",
+		settingsUnfollowAll: "Unfollow all games",
+		settingsUnfollowAllTitle: "Unfollow every game?",
+		settingsUnfollowAllMessage:
+			"All followed games and their cached notes and artwork are removed from this device. Saved images and Gaming history stay until you delete them.",
+		settingsDeleteHistory: "Delete analysis history",
+		settingsDeleteImages: "Delete saved images",
+		settingsDeleteOwned: "Delete loaded Steam library",
+		settingsDeleteAll: "Delete all Gaming data",
+		settingsDeleteTitle: "Delete this Gaming data?",
+		settingsDeleteConfirm: "Delete",
+		settingsDeleteMessage_history:
+			"Stored Brief, Summary and Compare analyses are removed from this device.",
+		settingsDeleteMessage_images:
+			"Every saved patch-note image is removed from this device.",
+		settingsDeleteMessage_owned:
+			"The cached list of games from your Steam account is removed. Followed games stay.",
+		settingsDeleteAllTitle: "Delete all Gaming data?",
+		settingsDeleteAllMessage:
+			"Every followed game, cached note, artwork file, saved image, stored analysis and loaded Steam library list is removed from this device. This cannot be undone.",
+		settingsDeleteDone:
+			"Deleted. The Gaming data above is gone from this device.",
+		settingsDeleteFailed: "That Gaming data could not be deleted. Try again.",
+		settingsResetTips: "Show Gaming tips again",
 	},
 };
 

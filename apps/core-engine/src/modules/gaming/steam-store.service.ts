@@ -6,8 +6,9 @@ import {
 	Optional,
 	ServiceUnavailableException,
 } from "@nestjs/common";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import type {
+	GamingGameDetails,
 	SteamOwnedGame,
 	SteamOwnedGamesInput,
 	SteamOwnedGamesResult,
@@ -15,8 +16,9 @@ import type {
 	SteamStoreSearchResult,
 } from "@vorynth/types";
 import { DatabaseService } from "../../db/database.service.js";
-import { gamingOwnedCache } from "../../db/schema.js";
-import { sanitizeGamingTitle } from "./gaming.sanitize.js";
+import { gamingAppDetails, gamingOwnedCache } from "../../db/schema.js";
+import { sanitizeGamingText, sanitizeGamingTitle } from "./gaming.sanitize.js";
+import { toGameMeta } from "./gaming-meta.js";
 
 /**
  * Steam Store search + optional GetOwnedGames (v1.8.4).
@@ -43,6 +45,7 @@ const USER_AGENT =
 	"Mozilla/5.0 (compatible; Vorynth/1.8; +https://github.com/omidnw/vorynth)";
 const TIMEOUT_MS = 15_000;
 const MAX_HTML_BYTES = 5 * 1024 * 1024;
+const MAX_DETAILS_BYTES = 1024 * 1024;
 const MAX_RESULTS = 20;
 const MAX_QUERY_LENGTH = 200;
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -112,6 +115,10 @@ export class SteamStoreService {
 	private readonly inFlight = new Map<
 		string,
 		Promise<SteamStoreSearchResponse>
+	>();
+	private readonly detailsCache = new Map<
+		string,
+		{ expiresAt: number; value: GamingGameDetails }
 	>();
 	private nextRequestAt = 0;
 	private requestDay = "";
@@ -242,9 +249,10 @@ export class SteamStoreService {
 		const count = body.response?.game_count ?? appIds.length;
 		const fetchedAt = this.now();
 		await this.cacheOwnedGames(steamId, games, count, fetchedAt);
+		const enriched = await this.withLibraryDetails(games);
 		return {
 			appIds,
-			games,
+			games: enriched,
 			count,
 			source: "steam-web-api",
 			note: OWNED_NOTE,
@@ -270,7 +278,7 @@ export class SteamStoreService {
 			.limit(1);
 		const row = rows[0];
 		if (!row) return null;
-		const games = normalizeOwnedGames(row.games);
+		const games = await this.withLibraryDetails(normalizeOwnedGames(row.games));
 		return {
 			appIds: games.map((game) => game.appId),
 			games,
@@ -297,6 +305,88 @@ export class SteamStoreService {
 			.where(eq(gamingOwnedCache.steamId, steamId))
 			.run();
 		return { removed: true };
+	}
+
+	/**
+	 * Public Steam Store app details (v1.8.5).
+	 *
+	 * Uses Valve's public `api/appdetails` JSON (no key, no account) and
+	 * normalizes it into a bounded, display-only payload. Nothing is invented:
+	 * absent or malformed fields stay null/empty. In-memory cached for 10
+	 * minutes and serialized through the same request spacing/daily cap as
+	 * store search. Returns null when Steam is unreachable or the app is
+	 * unavailable.
+	 */
+	async appDetails(appIdParam: string): Promise<GamingGameDetails | null> {
+		const appId = (appIdParam ?? "").trim();
+		if (!APP_ID_RE.test(appId)) return null;
+		const cached = this.detailsCache.get(appId);
+		if (cached && cached.expiresAt > this.now()) return cached.value;
+
+		const url = new URL(`https://${SEARCH_HOST}/api/appdetails`);
+		url.searchParams.set("appids", appId);
+		url.searchParams.set("l", "english");
+		url.searchParams.set("cc", "US");
+		await this.beforeRequest();
+		let body: Record<string, { success?: boolean; data?: unknown }>;
+		try {
+			const res = await this.fetchImpl(url.toString(), {
+				headers: { "user-agent": USER_AGENT, accept: "application/json" },
+				redirect: "follow",
+				signal: AbortSignal.timeout(TIMEOUT_MS),
+			});
+			if (!res.ok) return null;
+			const text = await res.text();
+			if (text.length > MAX_DETAILS_BYTES) return null;
+			body = JSON.parse(text) as Record<
+				string,
+				{ success?: boolean; data?: unknown }
+			>;
+		} catch {
+			return null;
+		}
+		const entry = body?.[appId];
+		if (!entry?.success || !entry.data || typeof entry.data !== "object") {
+			return null;
+		}
+		const value = normalizeAppDetails(appId, entry.data, this.now());
+		this.detailsCache.set(appId, {
+			expiresAt: this.now() + CACHE_TTL_MS,
+			value,
+		});
+		while (this.detailsCache.size > CACHE_MAX) {
+			const oldest = this.detailsCache.keys().next().value;
+			if (oldest === undefined) break;
+			this.detailsCache.delete(oldest);
+		}
+		return value;
+	}
+
+	/** Overlay cached release/genres so My Library can sort/filter them. */
+	private async withLibraryDetails(
+		games: SteamOwnedGame[],
+	): Promise<SteamOwnedGame[]> {
+		if (!this.db || games.length === 0) return games;
+		const ids = games.map((game) => game.appId);
+		const rows = await this.db.db
+			.select({
+				appId: gamingAppDetails.appId,
+				payload: gamingAppDetails.payload,
+			})
+			.from(gamingAppDetails)
+			.where(inArray(gamingAppDetails.appId, ids));
+		const byId = new Map(rows.map((row) => [row.appId, row.payload]));
+		return games.map((game) => {
+			const details = byId.get(game.appId);
+			return details
+				? {
+						...game,
+						releaseDate: details.releaseDate,
+						genres: details.genres,
+						meta: toGameMeta(details),
+					}
+				: game;
+		});
 	}
 
 	private async cacheOwnedGames(
@@ -513,4 +603,146 @@ export function parseSearchResults(html: string): SteamStoreSearchResult[] {
 		if (out.length >= MAX_RESULTS) break;
 	}
 	return out;
+}
+
+// ── app details normalization (v1.8.5) ────────────────────────────────────
+
+function normalizeAppDetails(
+	appId: string,
+	raw: unknown,
+	now: number,
+): GamingGameDetails {
+	const data = isPlainObject(raw) ? raw : {};
+	const platforms = isPlainObject(data.platforms) ? data.platforms : {};
+	const price = isPlainObject(data.price_overview) ? data.price_overview : null;
+	const metacritic = isPlainObject(data.metacritic) ? data.metacritic : null;
+	const releaseDate = isPlainObject(data.release_date) ? data.release_date : {};
+	const recommendations = isPlainObject(data.recommendations)
+		? data.recommendations
+		: null;
+	const genres = namedList(data.genres);
+	const screenshotUrls = listOfObjects(data.screenshots)
+		.map((entry) => text(entry.path_full, 2048))
+		.filter((url) => Boolean(url) && isAllowedImage(url!));
+
+	return {
+		appId,
+		name: sanitizeGamingTitle(text(data.name, 300)) || `Steam app ${appId}`,
+		type: text(data.type, 40),
+		shortDescription:
+			sanitizeGamingText(text(data.short_description, 2000)) || null,
+		detailedDescription:
+			sanitizeGamingText(text(data.detailed_description, 12_000)) || null,
+		developers: stringList(data.developers, 12, 120),
+		publishers: stringList(data.publishers, 12, 120),
+		genres,
+		categories: namedList(data.categories),
+		releaseDate: text(releaseDate.date, 80),
+		comingSoon: releaseDate.coming_soon === true,
+		platforms: {
+			windows: platforms.windows === true,
+			mac: platforms.mac === true,
+			linux: platforms.linux === true,
+		},
+		price: price
+			? {
+					currency: text(price.currency, 8) ?? "",
+					initial: finiteNumber(price.initial, 0),
+					final: finiteNumber(price.final, 0),
+					discountPercent: Math.max(0, finiteNumber(price.discount_percent, 0)),
+					formatted: text(price.final_formatted, 120) ?? "",
+				}
+			: null,
+		isFree: data.is_free === true,
+		metacritic: metacritic
+			? {
+					score: finiteNumber(metacritic.score, 0),
+					url: safeWebUrl(metacritic.url),
+				}
+			: null,
+		recommendations: recommendations
+			? Math.max(0, Math.trunc(finiteNumber(recommendations.total, 0)))
+			: null,
+		website: safeWebUrl(data.website),
+		supportedLanguages: text(data.supported_languages, 1000),
+		headerImage: safeSteamImage(data.header_image),
+		screenshots: screenshotUrls.slice(0, 8) as string[],
+		movies: listOfObjects(data.movies)
+			.slice(0, 6)
+			.map((entry) => ({
+				name: text(entry.name, 200) ?? "",
+				thumbnail: safeSteamImage(entry.thumbnail),
+			})),
+		fetchedAt: now,
+	};
+}
+
+function namedList(value: unknown): string[] {
+	const list = Array.isArray(value) ? value : [];
+	const out: string[] = [];
+	for (const entry of list) {
+		if (!isPlainObject(entry)) continue;
+		const label = text(entry.description, 80);
+		if (label && !out.includes(label)) out.push(label);
+		if (out.length >= 20) break;
+	}
+	return out;
+}
+
+function stringList(value: unknown, max: number, maxLength: number): string[] {
+	const list = Array.isArray(value) ? value : [];
+	const out: string[] = [];
+	// Steam occasionally returns a comma-joined label ("2K, Aspyr (Mac)") in a
+	// one-element array. Each part is a separate developer/publisher row.
+	for (const entry of list) {
+		if (typeof entry !== "string") continue;
+		for (const part of entry.split(",")) {
+			const label = sanitizeGamingTitle(part).slice(0, maxLength);
+			if (label && !out.includes(label)) out.push(label);
+			if (out.length >= max) break;
+		}
+		if (out.length >= max) break;
+	}
+	return out;
+}
+
+function listOfObjects(value: unknown): Array<Record<string, unknown>> {
+	return Array.isArray(value)
+		? value.filter((entry): entry is Record<string, unknown> =>
+				isPlainObject(entry),
+			)
+		: [];
+}
+
+function text(value: unknown, max: number): string | null {
+	if (typeof value !== "string") return null;
+	const trimmed = value.trim();
+	if (!trimmed) return null;
+	return trimmed.length > max ? trimmed.slice(0, max).trimEnd() : trimmed;
+}
+
+function finiteNumber(value: unknown, fallback: number): number {
+	return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function safeWebUrl(value: unknown): string | null {
+	const raw = text(value, 500);
+	if (!raw) return null;
+	try {
+		const parsed = new URL(raw);
+		return parsed.protocol === "https:" || parsed.protocol === "http:"
+			? parsed.toString()
+			: null;
+	} catch {
+		return null;
+	}
+}
+
+function safeSteamImage(value: unknown): string | null {
+	const raw = text(value, 2048);
+	return raw && isAllowedImage(raw) ? raw : null;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
 }

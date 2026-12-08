@@ -457,6 +457,33 @@ export const ar: TranslationCatalog = {
 		ollamaCloudHint:
 			"خدمة Ollama المُستضافة — نماذج كبيرة دون GPU محلي. يتطلب مفتاح API من ollama.com/settings/keys.",
 		removeAria: "إزالة",
+
+		editTitle: "تعديل المزوّد",
+		editModel: "تعديل النموذج",
+		editAria: "تعديل {{label}}",
+		apiKeyKeep: "اتركه فارغًا للإبقاء على المفتاح المحفوظ",
+		saveChanges: "حفظ التغييرات",
+		browseModels: "تصفّح النماذج",
+		browseModelsHint: "جلب قائمة نماذج هذا المزوّد",
+		browseModelsSaveFirst: "احفظ المزوّد أولًا ثم تصفّح قائمة نماذجه.",
+		loadingModels: "جارٍ التحميل…",
+		hideModels: "إخفاء النماذج",
+		modelHintLabel: "مثال:",
+		modelsUnavailable: "تعذّر تحميل قائمة النماذج. أدخل معرّف النموذج يدويًا.",
+		modelCatalog: "{{count}} نموذجًا · {{text}} يولّد نصًا",
+		refreshModels: "تحديث",
+		modelsFallback:
+			"القائمة المباشرة غير متاحة — تُعرض نماذج مستقرة معروفة. يمكن كتابة أي معرّف.",
+		pickModel: "اختر نموذجًا",
+		modelSearch: "بحث في النماذج",
+		modelSearchEmpty: "لا نموذج مطابق",
+		pickModelHint: "اختر نموذجًا لعرض وسومه وحدوده.",
+		textGenerationYes: "توليد نص",
+		textGenerationNo: "لا يولّد نصًا",
+		deprecatedModel: "مهجور",
+		contextWindow: "السياق {{tokens}} رمزًا",
+		maxOutput: "أقصى إخراج {{tokens}} رمزًا",
+		noTextGeneration: "بلا نص",
 		modelRequired: "أدخل اسم النموذج.",
 		geminiDocs: "نماذج Gemini: ",
 		geminiFreeTip:
@@ -1744,6 +1771,10 @@ export const ar: TranslationCatalog = {
 		unreachable:
 			"تعذّر الوصول إلى مزوّد الذكاء الاصطناعي. تحقق من اتصالك وحاول مرة أخرى.",
 		error: "فشل طلب الذكاء الاصطناعي. حاول مرة أخرى.",
+		overloaded:
+			"مزوّد الذكاء الاصطناعي مشغول الآن. انتظر قليلًا ثم أعد المحاولة.",
+		timeout:
+			"استغرق مزوّد الذكاء الاصطناعي وقتًا طويلًا. قد يكون مشغولًا؛ أعد المحاولة.",
 	},
 	// v1.8.0 — لافتة التحديث التلقائي الشاملة.
 	updates: {
@@ -1854,7 +1885,7 @@ export const ar: TranslationCatalog = {
 		localUsing: "استخدام مكتبة Steam على هذا الجهاز",
 		localModeBadge: "الوضع المحلي",
 		localNote:
-			"الوضع المحلي يبحث فقط في ألعاب Steam المثبّتة. الاكتشاف العام وجلب البيانات الوصفية متوقفان دون أي رجوع صامت.",
+			"الوضع المحلي يبحث فقط في ألعاب Steam المثبَّتة. الاكتشاف العام متوقف. مع تفعيل «التحديث في الخلفية» يخزّن Vorynth تفاصيل متجر Steam الرسمية (الأنواع، تاريخ الإصدار) ليعمل الترتيب والفلاتر — أوقف المفتاح لمنع طلبات الخلفية.",
 		localOnlineNotes:
 			"ملاحظات الألعاب المستوردة لا تزال تحتاج طلبًا عبر الإنترنت إلى Steam.",
 		localSignInNote:
@@ -1866,6 +1897,9 @@ export const ar: TranslationCatalog = {
 		localDisconnectMessage:
 			"تعود الألعاب إلى الوضع العام. تبقى الألعاب المتابَعة والملاحظات المحفوظة على هذا الجهاز.",
 		localInstalled: "مثبّتة",
+
+		badgeTest: "اختبار",
+		badgeDemo: "تجريبي",
 		localInstalledNote:
 			"هذه ألعاب مثبّتة على هذا الجهاز — وليست قائمة شراء أو ملكية أو المتجر الكامل.",
 		localFilterAll: "كل المثبّت",
@@ -1880,7 +1914,8 @@ export const ar: TranslationCatalog = {
 		localLibraryTitle: "استيراد من مكتبة Steam",
 		localLibraryHint:
 			"اختر الألعاب المثبّتة التي تريد متابعتها. الاستيراد يستخدم البيانات المحلية فقط — بدون شبكة أو اكتشاف أو تنزيل ملاحظات.",
-		localSearchPlaceholder: "بحث في الألعاب المثبّتة",
+		localSearchPlaceholder:
+			"بحث في الألعاب المثبّتة — العنوان أو الناشر أو المطوّر",
 		localNoGames:
 			"لا توجد ألعاب مثبّتة. إذا كان Steam مثبّتًا في موقع غير معتاد فقد لا يُكتشف.",
 		localSelected: "{{count}} محدَّدة",
@@ -1960,6 +1995,15 @@ export const ar: TranslationCatalog = {
 		imagePreviewTitle: "صورة ملاحظة التصحيح",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "تعذّر تحميل هذه الصورة من CDN الخاص بـ Steam.",
+
+		imageLoading: "جارٍ تحميل الصورة…",
+		imageSizeProgress: "{{loaded}} من {{total}} · {{percent}}٪",
+		imageSizeUnknown: "تم تنزيل {{loaded}}",
+		imageRemaining: "بقي {{remaining}}",
+		imageLoadFailed: "لم يتم تحميل هذه الصورة.",
+		imageReload: "إعادة التحميل",
+		imageCreditLine:
+			"{{game}} · {{note}} — المصدر: Steam (Valve) · حُفظت بواسطة Vorynth",
 		imageSaved: "محفوظة على هذا الجهاز",
 		imageSave: "حفظ في Vorynth",
 		imageSaving: "جارٍ الحفظ…",
@@ -1984,6 +2028,8 @@ export const ar: TranslationCatalog = {
 		imagesEmptyBody:
 			"افتح ملاحظة تصحيح، اختر صورة، واضغط حفظ في معاينتها. تبقى الصور على هذا الجهاز حتى تزيلها.",
 		imagesOpenNote: "فتح ملاحظة التصحيح",
+
+		imagesPreviewAria: "معاينة الصورة المحفوظة من {{game}}",
 		imagesSavedAt: "حُفظت {{date}}",
 		imagesDeleteTitle: "إزالة هذه الصورة المحفوظة؟",
 		imagesDeleteMessage:
@@ -2057,11 +2103,24 @@ export const ar: TranslationCatalog = {
 		aiCompare: "مقارنة",
 		aiBriefHint: "النسخة القصيرة: ما تغيّر ولماذا يهم.",
 		aiSummaryHint: "قراءة مفصلة ومنظمة لأحدث تصحيح.",
-		aiCompareHint: "قارن أحدث تصحيح بتصحيح سابق تختاره.",
+		aiCompareHint:
+			"قارن ملاحظتين مخزنتين في النطاق المختار؛ اختر الطرفين بنفسك.",
+		aiCompareSides: "قارن ملاحظتين",
+		aiLatestLabel: "الملاحظة الأولى",
 		aiBaselineLabel: "المقارنة مع",
-		aiNoEarlier: "لا يوجد تصحيح سابق مخزن للمقارنة بعد.",
+		aiNoEarlier:
+			"يلزم وجود ملاحظة ثانية مخزنة في هذا النطاق للمقارنة. حدّث اللعبة أو اختر نطاقاً آخر.",
+		aiCompareMixedTip:
+			"يمكنك مقارنة ملاحظة تصحيح بإعلان هنا، لكن ذلك نادراً ما يكون منطقياً — اختر ملاحظتين من النوع نفسه لمقارنة مفيدة.",
+		aiInvalidSelection: "اختر ملاحظات مخزنة من هذه اللعبة ضمن النطاق المختار.",
 		aiGenerating: "جارٍ الإنشاء…",
 		aiGeneratedAt: "أُنشئ في {{when}}",
+
+		aiRegenerate: "إعادة التوليد",
+		aiRegenerating: "جارٍ إعادة التوليد…",
+		aiRegenerateHint:
+			"أعد تشغيل الذكاء الاصطناعي على هذه الملاحظات نفسها واحفظ إدخالاً جديداً في السجل.",
+		aiRegenerateFailed: "تعذّرت إعادة توليد هذا التحليل. حاول مرة أخرى.",
 		aiNoEvidence:
 			"لم يُرجع الذكاء الاصطناعي أي ادعاءات يمكن التحقق منها مقابل الملاحظات المستشهد بها.",
 		aiHistoryTitle: "سجل الألعاب",
@@ -2101,13 +2160,31 @@ export const ar: TranslationCatalog = {
 		aiCitationArchived: "أدلة مؤرشفة من التحليل المخزن",
 		aiHighlightedPassage: "المقطع المستشهد به المبرز",
 		aiCitationLoading: "جارٍ فتح المقطع المستشهد به…",
-		followingSearchPlaceholder: "البحث في الألعاب المتابَعة",
+		followingSearchPlaceholder: "ابحث بالعنوان أو AppID أو الناشر أو المطوّر",
 		followingShowing: "عرض {{shown}} من {{total}}",
+
+		favorites: "المفضلة",
+		favoritesOnly: "المفضلة فقط",
+		favoritesEmpty: "لا توجد مفضلات بعد. استخدم النجمة على لعبة لتثبيتها هنا.",
+
+		favoriteFilterOn: "إظهار {{game}} فقط",
+		favoriteFilterOff: "إيقاف إظهار {{game}} فقط",
+		favoriteFilterActive:
+			"يتم إظهار {{game}} فقط. اضغط المفضلة مرة أخرى أو امسح الفلاتر لإظهار كل الألعاب.",
+		favoriteFilterHint:
+			"اضغط على مفضلة لإظهار تلك اللعبة فقط؛ اضغط مرة أخرى لإظهار الكل.",
+		favoriteFilterNoMatch:
+			"المفضلة المحددة مخفية بسبب البحث أو الفلاتر الحالية.",
+		favoritesNoMatch: "لا توجد مفضلات تطابق البحث أو الفلاتر الحالية.",
+		favoritesShowAll: "إظهار كل الألعاب",
+		favoriteAdd: "إضافة {{game}} إلى المفضلة",
+		favoriteRemove: "إزالة {{game}} من المفضلة",
 		followingSearchEmpty: "لا توجد لعبة متابَعة تطابق هذا البحث.",
 		loadMore: "عرض المزيد",
 		localCombinedCount:
 			"{{installed}} مثبّتة · {{account}} أخرى في مكتبة Steam — عرض {{shown}} من {{total}}",
-		localSearchCombinedPlaceholder: "البحث في الألعاب المثبّتة أو مكتبة Steam",
+		localSearchCombinedPlaceholder:
+			"بحث في الألعاب المثبّتة أو مكتبة Steam — العنوان أو الناشر أو المطوّر",
 		localOwnedSearchHint:
 			"الألعاب غير المثبّتة في مكتبة Steam تظهر أيضًا في البحث أعلاه. متابعة إحداها تستخدم بيانات متجر Steam (عبر الإنترنت).",
 		noteImageAlt: "صورة ملاحظة التصحيح من {{game}}",
@@ -2119,7 +2196,7 @@ export const ar: TranslationCatalog = {
 			"يضيف الألعاب إلى الشريط الجانبي ويحافظ على حداثة الملاحظات. الإيقاف يخفي الصفحة ويوقف الطلبات، لكنه يبقي البيانات المحفوظة حتى تمسحها.",
 		settingsAutoRefresh: "التحديث في الخلفية",
 		settingsAutoRefreshHint:
-			"يفحص الألعاب المتابَعة كل ٣٠ دقيقة أثناء تشغيل الألعاب. إيقاف = زر التحديث فقط.",
+			"يتحقق من الألعاب المتابَعة كل ٣٠ ثانية في الخلفية؛ يُحدَّث كل لعبة كل ٣٠ دقيقة على الأكثر، وتُخزَّن تفاصيل Steam لتعمل الفلاتر والترتيب. إيقاف = زر التحديث وحده يجلب البيانات.",
 		settingsTitleSearch: "البحث عن الألعاب بالعنوان (Wikidata)",
 		settingsTitleSearchHint:
 			"يحوّل العنوان إلى معرّف Steam AppID عبر Wikidata (بلا مفتاح). إيقاف = الإضافة بمعرّف AppID فقط.",
@@ -2135,5 +2212,128 @@ export const ar: TranslationCatalog = {
 		settingsClearTitle: "مسح ذاكرة الألعاب؟",
 		settingsClearMessage:
 			"تُحذف الملاحظات والصور المحفوظة من هذا الجهاز. تبقى الألعاب المتابَعة وتُنزَّل ملاحظاتها مجددًا عند التحديث التالي.",
+		navGamingExpand: "فتح قائمة الألعاب",
+		navGamingCollapse: "إغلاق قائمة الألعاب",
+		tabGaming: "الألعاب",
+		titleGaming: "سجل الألعاب",
+		fromGaming: "من الألعاب",
+		tipDismiss: "عدم الإظهار مجددًا",
+		detailsTitle: "التفاصيل",
+		detailsHint: "معلومات متجر Steam العامة لهذه اللعبة.",
+		detailsShow: "إظهار التفاصيل",
+		detailsHide: "إخفاء التفاصيل",
+		detailsLoading: "جارٍ تحميل تفاصيل Steam…",
+		detailsError: "تفاصيل Steam غير متاحة الآن. حاول بعد قليل.",
+		detailsTipTitle: "مصدر هذه المعلومات",
+		detailsTipBody:
+			"تُجلب التفاصيل من صفحة متجر Steam العامة فقط عند فتح هذه اللوحة. لا حاجة إلى حساب أو مفتاح.",
+		detailsType: "النوع",
+		detailsReleased: "تاريخ الإصدار",
+		detailsComingSoon: "قريبًا",
+		detailsDevelopers: "المطوّر",
+		detailsPublishers: "الناشر",
+		detailsGenres: "الأنواع",
+		detailsCategories: "الميزات",
+		detailsPlatforms: "المنصات",
+		detailsPrice: "السعر",
+		detailsFree: "مجانية",
+		detailsLanguages: "اللغات",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "تقييمات Steam",
+		detailsWebsite: "الموقع الرسمي",
+		detailsScreenshots: "لقطات الشاشة",
+		detailsScreenshotAlt: "لقطة من {{game}}",
+
+		detailsScreenshotOpen: "معاينة لقطة من {{game}}",
+		detailsAbout: "عن هذه اللعبة",
+		detailsFetched: "تم الجلب {{when}}",
+		detailsSource: "المصدر: متجر Steam (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "يجري التحليل في الخلفية",
+		aiJobTipBody:
+			"يبدأ الملخص القصير والملخص والمقارنة مهمة ألعاب لتواصل القراءة. تُحفظ النتيجة في سجل الألعاب مع مصادرها.",
+		aiScope: "يغطي: {{scope}}",
+
+		aiCoversLabel: "يغطي",
+		aiScopeNewest: "أحدث ملاحظة",
+		aiWillAnalyze: "سيحلّل: {{title}} · {{date}}",
+		aiBriefScoped: "ملخص قصير ({{scope}})",
+		aiSummaryScoped: "ملخص ({{scope}})",
+		aiScopeEmpty:
+			"لا توجد ملاحظات محفوظة من هذا النوع بعد. اختر مرشحًا آخر أو حدّث.",
+		aiInvalid:
+			"استجابة الذكاء الاصطناعي كانت ناقصة. اضغط إعادة المحاولة — تنجح المحاولة الثانية عادةً.",
+		sortLabel: "ترتيب الألعاب",
+		sortTitleAsc: "الاسم أ → ي",
+		sortTitleDesc: "الاسم ي → أ",
+		sortReleaseNew: "أحدث إصدار",
+		sortReleaseOld: "أقدم إصدار",
+		sortFollowedNew: "أُضيفت مؤخرًا",
+		sortNotesDesc: "أكثر الملاحظات",
+		sortPublisherAsc: "الناشر أ → ي",
+
+		sortInstalledFirst: "المثبَّتة أولًا",
+		sortMostPlayed: "الأكثر لعبًا",
+		sortGenreLabel: "تصفية حسب النوع",
+		sortGenreAll: "كل الأنواع",
+
+		filtersTitle: "الفلاتر",
+		filtersActive: "{{count}} نشط",
+		filtersClear: "مسح الفلاتر",
+		filtersMissingMeta:
+			"{{count}} لعبة ليست لديها تفاصيل مخزنة بعد وتُخفى أثناء تفعيل فلاتر البيانات الوصفية.",
+		filtersSearch: "بحث في القيم",
+
+		filtersFree: "مجانية",
+		filtersPaid: "مدفوعة",
+		filtersRelease2y: "صدرت خلال آخر سنتين",
+		filtersRelease5y: "صدرت خلال آخر 5 سنوات",
+		filtersRelease10y: "صدرت خلال آخر 10 سنوات",
+		sortTipTitle: "رتّب ألعابك وصفّها",
+		sortTipBody:
+			"رتّب حسب الاسم أو تاريخ الإصدار أو عدد الملاحظات، وضيِّق حسب النوع عندما يعرفه Steam.",
+		libraryFirstThreeTitle: "تظهر أول ثلاث ألعاب فقط",
+		libraryFirstThreeBody:
+			"تحتوي مكتبتك هنا على {{total}} لعبة. اختر الظاهرة أو استخدم إظهار الكل لرؤية القائمة كاملة.",
+		localImportAll: "استيراد الكل ({{count}})",
+		localImportAllTitle: "استيراد كل الألعاب المثبَّتة؟",
+		localImportAllMessage:
+			"ستُضاف {{count}} لعبة غير متابَعة إلى الألعاب. الألعاب المثبَّتة تستخدم بيانات محلية، وألعاب مكتبة حساب Steam تُضاف عبر متجر Steam (عبر الإنترنت).",
+		localImportFollowed: "تمت متابعة {{count}} من مكتبة Steam.",
+		localImportAllConfirm: "استيراد {{count}} لعبة",
+		steamLibraryTipTitle: "لتحميل مكتبتك كاملة",
+		steamLibraryTipBody:
+			"يستطيع Vorynth سرد كل ألعاب حساب Steam لديك، لا المثبَّتة فقط، لكن ذلك يتطلب مفتاح Steam Web API شخصيًا مجانيًا من Valve.",
+		ownedExplain:
+			"يحمّل كامل مكتبة حساب Steam لتجد وتتابع الألعاب غير المثبَّتة هنا.",
+		ownedValveBold:
+			"تتطلب Valve مفتاح Steam Web API شخصيًا مجانيًا لهذا البحث.",
+		settingsDataTitle: "بيانات الألعاب",
+		settingsDataHint:
+			"أوقف متابعة كل الألعاب، أو احذف نوعًا واحدًا من بيانات الألعاب في كل مرة. الحذف دائم.",
+		settingsUnfollowAll: "إلغاء متابعة كل الألعاب",
+		settingsUnfollowAllTitle: "إلغاء متابعة كل الألعاب؟",
+		settingsUnfollowAllMessage:
+			"ستُزال كل الألعاب المتابَعة وملاحظاتها وصورها من هذا الجهاز. تبقى الصور المحفوظة وسجل الألعاب حتى تحذفها.",
+		settingsDeleteHistory: "حذف سجل التحليل",
+		settingsDeleteImages: "حذف الصور المحفوظة",
+		settingsDeleteOwned: "حذف مكتبة Steam المحمّلة",
+		settingsDeleteAll: "حذف كل بيانات الألعاب",
+		settingsDeleteTitle: "حذف هذه البيانات؟",
+		settingsDeleteConfirm: "حذف",
+		settingsDeleteMessage_history:
+			"تُزال تحليلات الملخص القصير والملخص والمقارنة من هذا الجهاز.",
+		settingsDeleteMessage_images:
+			"تُزال كل صور ملاحظات التصحيح المحفوظة من هذا الجهاز.",
+		settingsDeleteMessage_owned:
+			"تُزال قائمة ألعاب حساب Steam المخزنة. تبقى الألعاب المتابَعة.",
+		settingsDeleteAllTitle: "حذف كل بيانات الألعاب؟",
+		settingsDeleteAllMessage:
+			"تُزال من هذا الجهاز كل لعبة متابَعة وملاحظة وصورة وتحليل وقائمة مكتبة Steam. لا يمكن التراجع.",
+		settingsDeleteDone: "تم الحذف. اختفت بيانات الألعاب من هذا الجهاز.",
+		settingsDeleteFailed: "تعذّر حذف بيانات الألعاب. حاول مجددًا.",
+		settingsResetTips: "إظهار نصائح الألعاب مرة أخرى",
 	},
 };

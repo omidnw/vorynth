@@ -1,4 +1,5 @@
 import {
+	BadRequestException,
 	Body,
 	Controller,
 	Get,
@@ -15,8 +16,10 @@ import type {
 	GamingIntelligenceRecord,
 	GamingIntelligenceStatus,
 	GenerateGamingIntelligenceInput,
+	Job,
 } from "@vorynth/types";
 import { LocalCapabilityGuard } from "../../common/security/local-capability.guard.js";
+import { JobsService } from "../jobs/jobs.service.js";
 import { GamingIntelligenceService } from "./gaming-intelligence.service.js";
 
 /**
@@ -29,6 +32,7 @@ import { GamingIntelligenceService } from "./gaming-intelligence.service.js";
  *
  *   GET  /gaming/intelligence/status      model availability + AI language
  *   POST /gaming/games/:appId/intelligence  explicit Brief/Summary/Compare
+ *   POST /gaming/games/:appId/intelligence/job  the same, as a visible job
  *   GET  /gaming/history?game=&provider=&kind=
  *   GET  /gaming/history/:id              reopen a stored cited record
  */
@@ -38,6 +42,7 @@ export class GamingIntelligenceController {
 	constructor(
 		@Inject(GamingIntelligenceService)
 		private readonly intelligence: GamingIntelligenceService,
+		@Inject(JobsService) private readonly jobs: JobsService,
 	) {}
 
 	@Get("intelligence/status")
@@ -58,6 +63,38 @@ export class GamingIntelligenceController {
 			body ?? ({} as GenerateGamingIntelligenceInput),
 			provider,
 		);
+	}
+
+	/**
+	 * v1.8.5 — the reader's Brief/Summary/Compare buttons start this job, so the
+	 * page never waits on a slow provider and the work survives navigation.
+	 */
+	@Post("games/:appId/intelligence/job")
+	@Header("Cache-Control", "no-store")
+	async generateJob(
+		@Param("appId") appId: string,
+		@Body() body: GenerateGamingIntelligenceInput,
+		@Query("provider") provider?: string,
+	): Promise<Job> {
+		const kind = body?.kind;
+		if (kind !== "brief" && kind !== "summary" && kind !== "compare") {
+			throw new BadRequestException({
+				code: "GAMING_INVALID_KIND",
+				message: "Choose Brief, Summary or Compare.",
+			});
+		}
+		return this.jobs.start({
+			kind: "gaming",
+			input: {
+				appId,
+				provider,
+				kind,
+				latestNoteId: body.latestNoteId,
+				baselineNoteId: body.baselineNoteId,
+				noteKind: body.noteKind,
+				regenerate: body.regenerate,
+			},
+		});
 	}
 
 	@Get("history")

@@ -133,6 +133,107 @@ describe("Steam store search", () => {
 	});
 });
 
+describe("Steam app details (v1.8.5)", () => {
+	const DETAILS = {
+		"400": {
+			success: true,
+			data: {
+				type: "game",
+				name: "Portal",
+				short_description: "A puzzle game.",
+				detailed_description: "<p>Think with <b>portals</b>.</p>",
+				developers: ["Valve"],
+				publishers: ["Valve"],
+				genres: [{ id: "1", description: "Action" }],
+				categories: [{ id: "2", description: "Single-player" }],
+				release_date: { coming_soon: false, date: "10 Oct, 2007" },
+				platforms: { windows: true, mac: false, linux: true },
+				price_overview: {
+					currency: "USD",
+					initial: 999,
+					final: 499,
+					discount_percent: 50,
+					final_formatted: "$4.99",
+				},
+				is_free: false,
+				metacritic: {
+					score: 90,
+					url: "https://www.metacritic.com/game/portal",
+				},
+				recommendations: { total: 123456 },
+				website: "https://www.valvesoftware.com",
+				supported_languages: "English, <strong>French</strong>",
+				header_image:
+					"https://shared.fastly.steamstatic.com/steam/apps/400/header.jpg",
+				screenshots: [
+					{ path_full: "https://shared.fastly.steamstatic.com/a.jpg" },
+					{ path_full: "https://evil.example/b.jpg" },
+				],
+				movies: [],
+			},
+		},
+	};
+
+	it("normalizes Steam's payload and drops disallowed image hosts", async () => {
+		const { fetchImpl, calls } = fetchStub(
+			() => new Response(JSON.stringify(DETAILS), { status: 200 }),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		const details = await service.appDetails("400");
+		expect(details).not.toBeNull();
+		expect(details?.name).toBe("Portal");
+		expect(details?.genres).toEqual(["Action"]);
+		expect(details?.platforms).toMatchObject({
+			windows: true,
+			mac: false,
+			linux: true,
+		});
+		expect(details?.price?.formatted).toBe("$4.99");
+		expect(details?.detailedDescription).toMatch(/Think with portals\s*\./);
+		expect(details?.detailedDescription).not.toContain("<b>");
+		expect(details?.screenshots).toHaveLength(1);
+		expect(details?.screenshots[0]).toContain("steamstatic.com");
+		expect(calls[0]?.pathname).toBe("/api/appdetails");
+
+		// Cached for the same AppID.
+		await service.appDetails("400");
+		expect(calls).toHaveLength(1);
+	});
+
+	it("splits comma-joined developer and publisher labels", async () => {
+		const payload = JSON.parse(JSON.stringify(DETAILS)) as {
+			"400": { data: { developers: string[]; publishers: string[] } };
+		};
+		payload["400"].data.developers = ["2K, Firaxis Games"];
+		payload["400"].data.publishers = ["2K, Aspyr (Mac), Aspyr (Linux)"];
+		const { fetchImpl } = fetchStub(
+			() => new Response(JSON.stringify(payload), { status: 200 }),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		const details = await service.appDetails("400");
+		expect(details?.developers).toEqual(["2K", "Firaxis Games"]);
+		expect(details?.publishers).toEqual(["2K", "Aspyr (Mac)", "Aspyr (Linux)"]);
+	});
+
+	it("returns null for a missing or unsuccessful app", async () => {
+		const { fetchImpl } = fetchStub(
+			() =>
+				new Response(JSON.stringify({ "400": { success: false } }), {
+					status: 200,
+				}),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		expect(await service.appDetails("400")).toBeNull();
+		expect(await service.appDetails("not-an-app")).toBeNull();
+	});
+});
+
 describe("Steam GetOwnedGames", () => {
 	it("returns validated AppIDs and membership—not purchase—semantics", async () => {
 		const { fetchImpl, calls } = fetchStub(

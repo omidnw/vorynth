@@ -2,9 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Reveal } from "@/components/ui/Reveal";
+import { Select } from "@/components/ui/Select";
+import { GamingTip, GAMING_TIP_IDS } from "@/features/gaming/GamingTip.js";
+import { gameFlags } from "@/features/gaming/game-flags.js";
+import { GameFilters } from "@/features/gaming/GameFilters.js";
+import {
+	countActiveGameFilters,
+	gameMatchesFilters,
+	type GameFilterState,
+} from "@/features/gaming/game-filters.js";
+import {
+	useGamingUiPrefs,
+	type LibrarySort,
+} from "@/features/gaming/use-gaming-ui-prefs.js";
 import {
 	clearOwnedGamesCache,
 	fetchCachedOwnedGames,
@@ -19,6 +33,7 @@ import {
 	saveSteamApiKey,
 } from "@/features/gaming/steam-credentials.js";
 import type {
+	GamingGameMeta,
 	SteamLocalAccount,
 	SteamLocalApp,
 	SteamOwnedGame,
@@ -65,10 +80,18 @@ export function LocalSteamPanel({
 	const [savedKey, setSavedKey] = useState(() => loadSavedSteamApiKey());
 	const [rememberKey, setRememberKey] = useState(true);
 	const [showAdvanced, setShowAdvanced] = useState(false);
+	const [confirmImportAll, setConfirmImportAll] = useState(false);
+	// My Library sort + metadata filters are remembered with the page prefs.
+	const { prefs, updateLibrary } = useGamingUiPrefs();
+	const sort = prefs.library.sort;
+	const filters = prefs.library.filters;
+	const setSort = (value: LibrarySort) => updateLibrary({ sort: value });
+	const setFilters = (next: GameFilterState) =>
+		updateLibrary({ filters: next });
 
 	useEffect(() => {
 		setVisibleCount(3);
-	}, [term]);
+	}, [term, sort, filters]);
 
 	const library = useQuery({
 		queryKey: ["steam-local-library"],
@@ -158,36 +181,56 @@ export function LocalSteamPanel({
 	);
 	// Search the full installed + account library BEFORE slicing.
 	const filtered = useMemo(() => {
-		if (!query) return combined;
-		return combined.filter((row) =>
-			row.kind === "installed"
-				? row.app.name.toLowerCase().includes(query) ||
-					row.app.appId.includes(query)
-				: (row.game.name || row.game.appId).toLowerCase().includes(query) ||
-					row.game.appId.includes(query),
+		// Search covers title, AppID and the cached publisher/developer values,
+		// case-insensitively — the same contract as Following.
+		const matches = (row: Row) => {
+			const meta = rowMeta(row);
+			return [
+				row.kind === "installed" ? row.app.name : row.game.name,
+				row.kind === "installed" ? row.app.appId : row.game.appId,
+				...(meta?.publishers ?? []),
+				...(meta?.developers ?? []),
+			].some(
+				(value) =>
+					typeof value === "string" &&
+					value.toLocaleLowerCase().includes(query),
+			);
+		};
+		const searched = !query ? combined : combined.filter(matches);
+		const scoped = searched.filter((row) =>
+			gameMatchesFilters(rowMeta(row), filters),
 		);
-	}, [combined, query]);
-	const visible = filtered.slice(0, visibleCount);
+		return sortRows(scoped, sort);
+	}, [combined, query, filters, sort]);
+	// A metadata filter is a precise query: show all matches rather than the
+	// first three rows. The default browsing view keeps its 3-row preview.
+	const filtering = countActiveGameFilters(filters) > 0;
+	const visible = filtering ? filtered : filtered.slice(0, visibleCount);
 	const selectedSet = new Set(selected);
+	const rowSelectable = (row: Row) =>
+		row.kind === "installed"
+			? !row.app.imported
+			: !followedIds.has(row.game.appId);
+	const rowId = (row: Row) =>
+		row.kind === "installed" ? row.app.appId : row.game.appId;
+	const importableAll = useMemo(
+		() => filtered.filter(rowSelectable),
+		[filtered, followedIds],
+	);
 	const searchLabel =
 		ownedGames.length > 0
 			? t("gaming.localSearchCombinedPlaceholder")
 			: t("gaming.localSearchPlaceholder");
 
-	const toggle = (app: SteamLocalApp) => {
+	const toggle = (appId: string) => {
 		setSelected((current) =>
-			current.includes(app.appId)
-				? current.filter((id) => id !== app.appId)
-				: [...current, app.appId],
+			current.includes(appId)
+				? current.filter((id) => id !== appId)
+				: [...current, appId],
 		);
 	};
 	const selectAllVisible = () => {
-		const ids = visible
-			.filter(
-				(row): row is { kind: "installed"; app: SteamLocalApp } =>
-					row.kind === "installed" && !row.app.imported,
-			)
-			.map((row) => row.app.appId);
+		const ids = visible.filter(rowSelectable).map(rowId);
 		setSelected((current) => {
 			const currentSet = new Set(current);
 			const allSelected =
@@ -201,14 +244,43 @@ export function LocalSteamPanel({
 		});
 	};
 
-	const importGames = useMutation({
-		mutationFn: (ids: string[]) => importSteamGames(ids),
+	const importSelection = useMutation({
+		mutationFn: async (rows: Row[]) => {
+			const installed = rows
+				.filter((row) => row.kind === "installed")
+				.map(
+					(row) => (row as { kind: "installed"; app: SteamLocalApp }).app.appId,
+				);
+			const owned = rows
+				.filter((row) => row.kind === "owned")
+				.map((row) => (row as { kind: "owned"; game: SteamOwnedGame }).game);
+			let imported = 0;
+			let skipped = 0;
+			let followed = 0;
+			if (installed.length > 0) {
+				const result = await importSteamGames(installed);
+				imported += result.imported;
+				skipped += result.skipped;
+			}
+			for (const game of owned) {
+				await followGamingGame({
+					appId: game.appId,
+					source: "store",
+					...(game.name ? { title: game.name } : {}),
+				});
+				followed += 1;
+			}
+			return { imported, skipped, followed };
+		},
 		onSuccess: () => {
 			setSelected([]);
 			void queryClient.invalidateQueries({ queryKey: ["steam-local-library"] });
 			onImported();
 		},
 	});
+	const selectedRows = combined.filter(
+		(row) => selectedSet.has(rowId(row)) && rowSelectable(row),
+	);
 
 	const followOwned = useMutation({
 		mutationFn: (game: SteamOwnedGame) =>
@@ -268,6 +340,30 @@ export function LocalSteamPanel({
 						{t("gaming.localArtworkNote")}
 					</p>
 
+					<div className="mb-2 max-w-xs">
+						<Select
+							value={sort}
+							onChange={(value) => setSort(value as LibrarySort)}
+							aria-label={t("gaming.sortLabel")}
+							options={[
+								{ value: "title-asc", label: t("gaming.sortTitleAsc") },
+								{ value: "title-desc", label: t("gaming.sortTitleDesc") },
+								{ value: "release-new", label: t("gaming.sortReleaseNew") },
+								{ value: "release-old", label: t("gaming.sortReleaseOld") },
+								{
+									value: "installed-first",
+									label: t("gaming.sortInstalledFirst"),
+								},
+								{ value: "most-played", label: t("gaming.sortMostPlayed") },
+							]}
+						/>
+					</div>
+					<GameFilters
+						metas={combined.map((row) => rowMeta(row))}
+						value={filters}
+						onChange={setFilters}
+					/>
+
 					<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 						<p className="font-body text-body-sm text-on-surface-variant">
 							{owned && ownedGames.length > 0
@@ -303,6 +399,18 @@ export function LocalSteamPanel({
 						/>
 					</div>
 
+					{!filtering && filtered.length > 3 && visibleCount <= 3 ? (
+						<GamingTip
+							id={GAMING_TIP_IDS.libraryFirstThree}
+							title={t("gaming.libraryFirstThreeTitle")}
+							className="mb-3"
+						>
+							{t("gaming.libraryFirstThreeBody", {
+								total: filtered.length,
+							})}
+						</GamingTip>
+					) : null}
+
 					{library.isLoading ? (
 						<p className="font-body text-body-md text-on-surface-variant">
 							{t("gaming.loading")}
@@ -330,9 +438,23 @@ export function LocalSteamPanel({
 								<p className="font-body text-body-sm text-on-surface-variant">
 									{t("gaming.localSelected", { count: selected.length })}
 								</p>
-								<Button variant="ghost" size="sm" onClick={selectAllVisible}>
-									{t("gaming.localSelectAll")}
-								</Button>
+								<div className="flex flex-wrap items-center gap-2">
+									{visible.length < filtered.length ? (
+										<Button
+											variant="secondary"
+											size="sm"
+											icon="expand_more"
+											onClick={() => setVisibleCount(filtered.length)}
+										>
+											{t("gaming.myLibraryShowAll", {
+												count: filtered.length,
+											})}
+										</Button>
+									) : null}
+									<Button variant="ghost" size="sm" onClick={selectAllVisible}>
+										{t("gaming.localSelectAll")}
+									</Button>
+								</div>
 							</div>
 							<ul
 								aria-label={t("gaming.localImportListAria")}
@@ -348,7 +470,7 @@ export function LocalSteamPanel({
 														row.app.imported || selectedSet.has(row.app.appId)
 													}
 													disabled={row.app.imported}
-													onChange={() => toggle(row.app)}
+													onChange={() => toggle(row.app.appId)}
 													className="h-4 w-4 accent-primary"
 												/>
 												<span className="min-w-0 flex-1">
@@ -368,6 +490,18 @@ export function LocalSteamPanel({
 														{ownedIds.has(row.app.appId) ? (
 															<Badge label={t("gaming.inSteamLibrary")} />
 														) : null}
+														{gameFlags(row.app.name).test ? (
+															<Badge
+																label={t("gaming.badgeTest")}
+																tone="warning"
+															/>
+														) : null}
+														{gameFlags(row.app.name).demo ? (
+															<Badge
+																label={t("gaming.badgeDemo")}
+																tone="secondary"
+															/>
+														) : null}
 													</span>
 												</span>
 											</label>
@@ -375,29 +509,54 @@ export function LocalSteamPanel({
 									) : (
 										<li key={`owned:${row.game.appId}`}>
 											<div className="flex flex-wrap items-center gap-3 rounded px-2 py-1.5">
-												<Icon
-													name="library_books"
-													className="text-[18px] text-on-tertiary-container"
-												/>
-												<span className="min-w-0 flex-1">
-													<span className="block truncate font-label text-label-md text-on-surface">
-														{row.game.name ||
-															t("gaming.appIdShort", {
-																id: row.game.appId,
-															})}
-													</span>
-													<span className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-on-tertiary-container">
-														<span>
-															{t("gaming.appIdShort", {
-																id: row.game.appId,
-															})}
+												<label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+													<input
+														type="checkbox"
+														aria-label={t("gaming.localImportListAria")}
+														checked={
+															followedIds.has(row.game.appId) ||
+															selectedSet.has(row.game.appId)
+														}
+														disabled={followedIds.has(row.game.appId)}
+														onChange={() => toggle(row.game.appId)}
+														className="h-4 w-4 accent-primary"
+													/>
+													<Icon
+														name="library_books"
+														className="text-[18px] text-on-tertiary-container"
+													/>
+													<span className="min-w-0 flex-1">
+														<span className="block truncate font-label text-label-md text-on-surface">
+															{row.game.name ||
+																t("gaming.appIdShort", {
+																	id: row.game.appId,
+																})}
 														</span>
-														<Badge label={t("gaming.inSteamLibrary")} />
-														{followedIds.has(row.game.appId) ? (
-															<Badge label={t("gaming.following")} />
-														) : null}
+														<span className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-on-tertiary-container">
+															<span>
+																{t("gaming.appIdShort", {
+																	id: row.game.appId,
+																})}
+															</span>
+															<Badge label={t("gaming.inSteamLibrary")} />
+															{followedIds.has(row.game.appId) ? (
+																<Badge label={t("gaming.following")} />
+															) : null}
+															{gameFlags(row.game.name).test ? (
+																<Badge
+																	label={t("gaming.badgeTest")}
+																	tone="warning"
+																/>
+															) : null}
+															{gameFlags(row.game.name).demo ? (
+																<Badge
+																	label={t("gaming.badgeDemo")}
+																	tone="secondary"
+																/>
+															) : null}
+														</span>
 													</span>
-												</span>
+												</label>
 												<Button
 													variant="secondary"
 													size="sm"
@@ -420,38 +579,44 @@ export function LocalSteamPanel({
 									),
 								)}
 							</ul>
-							{visible.length < filtered.length ? (
-								<div className="mt-2 flex flex-wrap items-center gap-2">
-									<Button
-										variant="ghost"
-										size="sm"
-										onClick={() => setVisibleCount(filtered.length)}
-									>
-										{t("gaming.myLibraryShowAll", {
-											count: filtered.length,
-										})}
-									</Button>
-								</div>
-							) : null}
 							<div className="mt-3 flex flex-wrap items-center gap-3">
 								<Button
 									icon="download"
-									onClick={() => importGames.mutate(selected)}
-									disabled={selected.length === 0 || importGames.isPending}
+									onClick={() => importSelection.mutate(selectedRows)}
+									disabled={
+										selectedRows.length === 0 || importSelection.isPending
+									}
 								>
-									{importGames.isPending
+									{importSelection.isPending
 										? t("gaming.localImporting")
 										: t("gaming.localImport")}
 								</Button>
-								{importGames.data ? (
+								<Button
+									variant="secondary"
+									icon="library_add"
+									onClick={() => setConfirmImportAll(true)}
+									disabled={
+										importableAll.length === 0 || importSelection.isPending
+									}
+								>
+									{t("gaming.localImportAll", {
+										count: importableAll.length,
+									})}
+								</Button>
+								{importSelection.data ? (
 									<p className="font-body text-body-sm text-on-surface-variant">
 										{t("gaming.localImportDone", {
-											imported: importGames.data.imported,
-											skipped: importGames.data.skipped,
+											imported: importSelection.data.imported,
+											skipped: importSelection.data.skipped,
 										})}
+										{importSelection.data.followed > 0
+											? ` ${t("gaming.localImportFollowed", {
+													count: importSelection.data.followed,
+												})}`
+											: ""}
 									</p>
 								) : null}
-								{importGames.isError ? (
+								{importSelection.isError ? (
 									<p className="font-body text-body-sm text-error" role="alert">
 										{t("gaming.localNotEnabled")}
 									</p>
@@ -462,10 +627,25 @@ export function LocalSteamPanel({
 
 					{/* Optional documented GetOwnedGames. The key is request-scoped and
 					    remembered only with explicit consent, in the desktop webview. */}
-					<div className="mt-4 rounded border border-outline-variant p-3">
+					<GamingTip
+						id={GAMING_TIP_IDS.steamLibraryKey}
+						title={t("gaming.steamLibraryTipTitle")}
+						icon="key"
+						className="mt-4"
+					>
+						{t("gaming.steamLibraryTipBody")}
+					</GamingTip>
+					<div className="mt-3 rounded border border-outline-variant p-3">
 						<p className="flex items-center gap-2 font-label text-label-md text-on-surface">
 							<Icon name="key" className="text-base" />
 							{t("gaming.ownedTitle")}
+						</p>
+						<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+							{t("gaming.ownedExplain")}
+						</p>
+						<p className="mt-2 flex items-start gap-1.5 rounded bg-surface-container-high px-2 py-1.5 font-label text-label-md font-semibold text-on-surface">
+							<Icon name="info" className="mt-0.5 text-[16px] text-primary" />
+							{t("gaming.ownedValveBold")}
 						</p>
 						<p className="mt-1 font-body text-body-sm text-on-surface-variant">
 							{t("gaming.ownedHint")}
@@ -646,13 +826,114 @@ export function LocalSteamPanel({
 					</div>
 				</div>
 			</Reveal>
+
+			<ConfirmDialog
+				open={confirmImportAll}
+				title={t("gaming.localImportAllTitle")}
+				message={t("gaming.localImportAllMessage", {
+					count: importableAll.length,
+				})}
+				confirmLabel={t("gaming.localImportAllConfirm", {
+					count: importableAll.length,
+				})}
+				cancelLabel={t("common.cancel")}
+				icon="library_add"
+				confirming={importSelection.isPending}
+				onConfirm={() => {
+					importSelection.mutate(importableAll, {
+						onSuccess: () => setConfirmImportAll(false),
+					});
+				}}
+				onCancel={() => setConfirmImportAll(false)}
+			/>
 		</section>
 	);
 }
 
-function Badge({ label }: { label: string }) {
+type LibraryRow =
+	| { kind: "installed"; app: SteamLocalApp }
+	| { kind: "owned"; game: SteamOwnedGame };
+
+/** Name/kind/playtime ordering for the combined My Library list. */
+function sortRows(rows: LibraryRow[], sort: LibrarySort): LibraryRow[] {
+	const name = (row: LibraryRow) =>
+		row.kind === "installed" ? row.app.name : row.game.name || row.game.appId;
+	const byName = (a: LibraryRow, b: LibraryRow) =>
+		name(a).localeCompare(name(b), undefined, { sensitivity: "base" });
+	const list = rows.slice();
+	if (sort === "title-desc") return list.sort((a, b) => byName(b, a));
+	if (sort === "release-new" || sort === "release-old") {
+		const direction = sort === "release-new" ? -1 : 1;
+		return list.sort((a, b) => {
+			const left = releaseTime(rowReleaseDate(a));
+			const right = releaseTime(rowReleaseDate(b));
+			if (left === null && right === null) return byName(a, b);
+			if (left === null) return 1;
+			if (right === null) return -1;
+			return (left - right) * direction;
+		});
+	}
+	if (sort === "installed-first") {
+		return list.sort((a, b) => {
+			if (a.kind !== b.kind) return a.kind === "installed" ? -1 : 1;
+			return byName(a, b);
+		});
+	}
+	if (sort === "most-played") {
+		return list.sort((a, b) => {
+			if (a.kind !== b.kind) return a.kind === "owned" ? -1 : 1;
+			const left = a.kind === "owned" ? (a.game.playtimeForever ?? 0) : 0;
+			const right = b.kind === "owned" ? (b.game.playtimeForever ?? 0) : 0;
+			return right - left || byName(a, b);
+		});
+	}
+	return list.sort(byName);
+}
+
+function rowMeta(row: LibraryRow): GamingGameMeta | null {
+	return row.kind === "installed"
+		? (row.app.meta ?? null)
+		: (row.game.meta ?? null);
+}
+
+function rowReleaseDate(row: LibraryRow): string | null {
 	return (
-		<span className="rounded bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant">
+		(row.kind === "installed" ? row.app.releaseDate : row.game.releaseDate) ??
+		null
+	);
+}
+
+/** Steam's release date is free text; null when it cannot be parsed. */
+function releaseTime(value: string | null): number | null {
+	if (!value) return null;
+	const parsed = Date.parse(value);
+	if (Number.isFinite(parsed)) return parsed;
+	// "Q3 2025" and similar are not absolute dates.
+	const quarter = /^Q([1-4])\s+(\d{4})$/i.exec(value.trim());
+	if (quarter) {
+		const month = (Number(quarter[1]) - 1) * 3;
+		return Date.UTC(Number(quarter[2]), month, 1);
+	}
+	return null;
+}
+
+function Badge({
+	label,
+	tone = "neutral",
+}: {
+	label: string;
+	tone?: "neutral" | "warning" | "secondary";
+}) {
+	const className =
+		tone === "warning"
+			? "bg-warning/15 text-warning"
+			: tone === "secondary"
+				? "bg-secondary-container text-on-secondary-container"
+				: "bg-surface-container-high text-on-surface-variant";
+	return (
+		<span
+			className={`rounded px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider ${className}`}
+		>
 			{label}
 		</span>
 	);

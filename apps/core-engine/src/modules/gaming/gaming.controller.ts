@@ -8,6 +8,7 @@ import {
 	Inject,
 	NotFoundException,
 	Param,
+	Patch,
 	Post,
 	Query,
 	Req,
@@ -19,7 +20,10 @@ import { createReadStream, statSync } from "node:fs";
 import type {
 	FollowGamingGameInput,
 	GamingCacheStats,
+	GamingDataDeletionResult,
+	GamingDataTarget,
 	GamingGame,
+	GamingGameDetails,
 	GamingNotesResponse,
 	GamingRefreshResult,
 	GamingSavedImage,
@@ -45,6 +49,7 @@ import { LocalCapabilityGuard } from "../../common/security/local-capability.gua
  *   GET    /gaming/search?q=           title → AppID via Wikidata (or manual mode)
  *   GET    /gaming/games               followed games
  *   POST   /gaming/games               follow { appId } or { storeUrl }
+ *   PATCH  /gaming/games/:appId/favorite  pin/unpin a followed game
  *   DELETE /gaming/games/:appId        unfollow + delete its cache
  *   GET    /gaming/games/:appId/notes?refresh=1  cached notes (+ live refresh)
  *   POST   /gaming/games/:appId/artwork  explicit bounded Steam artwork fetch
@@ -105,6 +110,50 @@ export class GamingController {
 		@Req() req: FastifyRequest,
 	): Promise<{ removed: boolean }> {
 		return this.gaming.unfollow(appId, this.authorized(req));
+	}
+
+	/** v1.8.5 — pin/unpin one followed game (user-owned favorite). */
+	@Patch("games/:appId/favorite")
+	@Header("Cache-Control", "no-store")
+	favorite(
+		@Param("appId") appId: string,
+		@Body() body: { favorite?: unknown },
+		@Req() req: FastifyRequest,
+	): Promise<GamingGame> {
+		const favorite = body?.favorite;
+		if (typeof favorite !== "boolean") {
+			throw new BadRequestException({
+				code: "GAMING_INVALID_FAVORITE",
+				message: "Send { favorite: true } or { favorite: false }.",
+			});
+		}
+		return this.gaming.setFavorite(appId, favorite, this.authorized(req));
+	}
+
+	/** v1.8.5 — Settings: unfollow every game (explicit, confirmed in the UI). */
+	@Delete("games")
+	@UseGuards(LocalCapabilityGuard)
+	unfollowAll(): Promise<{ removed: number }> {
+		return this.gaming.unfollowAll();
+	}
+
+	/** v1.8.5 — public Steam Store details for a followed game. */
+	@Get("games/:appId/details")
+	@Header("Cache-Control", "no-store")
+	async details(
+		@Param("appId") appId: string,
+		@Req() req: FastifyRequest,
+	): Promise<GamingGameDetails | null> {
+		return this.gaming.gameDetails(appId, this.authorized(req));
+	}
+
+	/** v1.8.5 — explicit per-category Gaming data removal (Settings). */
+	@Delete("data")
+	@UseGuards(LocalCapabilityGuard)
+	deleteData(
+		@Query("target") target: string | undefined,
+	): Promise<GamingDataDeletionResult> {
+		return this.gaming.deleteData((target ?? "") as GamingDataTarget);
 	}
 
 	@Get("games/:appId/notes")
@@ -286,6 +335,21 @@ export class GamingController {
 	}
 
 	/** Stream one saved image; only the trusted desktop may read it. */
+	/** v1.8.5 — trusted proxy for a note image download (allowlisted CDN). */
+	@Get("images/source")
+	@UseGuards(LocalCapabilityGuard)
+	async imageSource(
+		@Query("url") url: string | undefined,
+		@Res() reply: FastifyReply,
+	): Promise<void> {
+		const file = await this.gaming.noteImageBytes(url ?? "");
+		reply
+			.header("Content-Type", file.contentType)
+			.header("Content-Length", String(file.bytes.byteLength))
+			.header("Cache-Control", "no-store")
+			.send(Buffer.from(file.bytes));
+	}
+
 	@Get("images/:id/file")
 	@UseGuards(LocalCapabilityGuard)
 	async savedImageFile(

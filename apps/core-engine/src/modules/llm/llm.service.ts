@@ -4,6 +4,7 @@ import {
 	Inject,
 	Injectable,
 	Logger,
+	NotFoundException,
 	type OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -12,6 +13,7 @@ import { DatabaseService } from "../../db/database.service.js";
 import { llmProviders as llmProvidersTable } from "../../db/schema.js";
 import { CryptoService } from "../crypto/crypto.service.js";
 import { HistoryService } from "../history/history.service.js";
+import type { LlmModelCatalog } from "@vorynth/types";
 import type {
 	AnalyzeInput,
 	GenerateInput,
@@ -21,6 +23,7 @@ import type {
 	ProviderConstructorOpts,
 } from "./llm-provider.js";
 import { AnthropicProvider } from "./providers/anthropic-provider.js";
+import { fallbackModels } from "./providers/model-tags.js";
 import { GeminiProvider } from "./providers/gemini-provider.js";
 import { OllamaProvider } from "./providers/ollama-provider.js";
 import { OpenAiProvider } from "./providers/openai-provider.js";
@@ -63,9 +66,15 @@ function providerErrorCode(err: unknown): string | null {
 		response?: { status?: number };
 		code?: string;
 	};
-	const status = e.status ?? e.statusCode ?? e.response?.status ?? null;
+	const message = err instanceof Error ? err.message : "";
+	const status =
+		e.status ??
+		e.statusCode ??
+		e.response?.status ??
+		(firstStatusIn(message) || null);
 	if (status === 401 || status === 403) return "LLM_AUTH_FAILED";
 	if (status === 429) return "LLM_RATE_LIMITED";
+	if (status === 503) return "LLM_OVERLOADED";
 	if (status !== null && status >= 500) return "LLM_UNREACHABLE";
 	if (
 		typeof e.code === "string" &&
@@ -75,13 +84,44 @@ function providerErrorCode(err: unknown): string | null {
 	) {
 		return "LLM_UNREACHABLE";
 	}
+	// v1.8.5 — some SDKs wrap the HTTP status only in the message, and a
+	// bounded call aborts with a plain Error. Classify both so the reader gets
+	// "provider busy" / "took too long" instead of a generic failure.
+	if (/timed out|did not answer within|aborted|abort error/i.test(message)) {
+		return "LLM_TIMEOUT";
+	}
+	if (
+		/high demand|overload|service unavailable|try again later/i.test(message)
+	) {
+		return "LLM_OVERLOADED";
+	}
+	if (/rate limit|quota exceeded|too many requests/i.test(message)) {
+		return "LLM_RATE_LIMITED";
+	}
+	if (
+		/api key not valid|invalid api key|authentication|unauthorized/i.test(
+			message,
+		)
+	) {
+		return "LLM_AUTH_FAILED";
+	}
 	return null;
+}
+
+/** First HTTP status mentioned in a provider error message (500–599). */
+function firstStatusIn(message: string): number | null {
+	const match = /\b([45]\d{2})\b/.exec(message);
+	return match ? Number(match[1]) : null;
 }
 
 @Injectable()
 export class LlmService implements OnModuleInit {
 	private readonly logger = new Logger("Llm");
 	private cached: { provider: LlmProvider; rowId: string } | null = null;
+	private readonly modelCache = new Map<
+		string,
+		{ at: number; catalog: LlmModelCatalog }
+	>();
 
 	constructor(
 		@Inject(ConfigService) private readonly config: ConfigService,
@@ -544,10 +584,86 @@ export class LlmService implements OnModuleInit {
 	 */
 	private mapProviderError(err: unknown): unknown {
 		if (err instanceof HttpException) return err;
-		const code = providerErrorCode(err);
-		if (!code) return err;
+		// Any failure raised by the provider call is a provider failure; never
+		// let it surface as an opaque 500. Unknown ones get a generic code the UI
+		// can localize.
+		const code = providerErrorCode(err) ?? "LLM_ERROR";
 		const message = (err as Error).message || "AI provider request failed.";
 		return new BadRequestException({ code, message });
+	}
+
+	/**
+	 * Live model list for one saved provider (v1.8.5). Uses the provider's own
+	 * documented models endpoint; on failure returns a small stable fallback so
+	 * the reader can still type an id manually. Never includes the API key or
+	 * the provider's raw error text (URLs can carry keys).
+	 */
+	async listModels(providerId: string): Promise<LlmModelCatalog> {
+		const id = (providerId ?? "").trim();
+		const cached = this.modelCache.get(id);
+		if (cached && Date.now() - cached.at < 5 * 60_000) return cached.catalog;
+
+		const row = this.db.rawDb
+			.prepare("SELECT * FROM llm_providers WHERE id = ? LIMIT 1")
+			.get(id) as
+			| {
+					id: string;
+					kind: LlmProviderKind;
+					label: string;
+					encrypted_api_key: string | null;
+					default_model: string | null;
+					base_url: string | null;
+			  }
+			| undefined;
+		if (!row) {
+			throw new NotFoundException(`LLM provider ${id} not found`);
+		}
+		const built = this.tryBuild(row);
+		if (!built) {
+			return {
+				providerId: id,
+				kind: row.kind,
+				source: "fallback",
+				models: fallbackModels(row.kind),
+				fetchedAt: Date.now(),
+				error: "unavailable",
+			};
+		}
+
+		let catalog: LlmModelCatalog;
+		try {
+			const models = built.provider.listModels
+				? await built.provider.listModels()
+				: [];
+			if (models.length === 0) throw new Error("empty model list");
+			catalog = {
+				providerId: id,
+				kind: row.kind,
+				source: "api",
+				models,
+				fetchedAt: Date.now(),
+				error: null,
+			};
+		} catch (err) {
+			this.logger.warn(
+				`model list failed for ${row.kind}: ${(err as Error).message.slice(0, 120)}`,
+			);
+			catalog = {
+				providerId: id,
+				kind: row.kind,
+				source: "fallback",
+				models: fallbackModels(row.kind),
+				fetchedAt: Date.now(),
+				error: "unavailable",
+			};
+		}
+		this.modelCache.set(id, { at: Date.now(), catalog });
+		while (this.modelCache.size > 20) {
+			const oldest = this.modelCache.keys().next().value;
+			if (oldest === undefined) break;
+			this.modelCache.delete(oldest);
+		}
+		return catalog;
 	}
 
 	async saveProvider(input: {
@@ -595,6 +711,7 @@ export class LlmService implements OnModuleInit {
 		}
 
 		this.invalidate();
+		this.modelCache.delete(id);
 		return this.db.db
 			.select()
 			.from(llmProvidersTable)
@@ -606,5 +723,6 @@ export class LlmService implements OnModuleInit {
 			.delete(llmProvidersTable)
 			.where(eq(llmProvidersTable.id, id));
 		this.invalidate();
+		this.modelCache.delete(id);
 	}
 }

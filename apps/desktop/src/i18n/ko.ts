@@ -462,6 +462,34 @@ export const ko: TranslationCatalog = {
 		ollamaCloudHint:
 			"Ollama의 호스팅 서비스 — 로컬 GPU 없이 큰 모델을 사용합니다. ollama.com/settings/keys에서 API 키가 필요합니다.",
 		removeAria: "제거",
+
+		editTitle: "제공자 편집",
+		editModel: "모델 편집",
+		editAria: "{{label}} 편집",
+		apiKeyKeep: "저장된 키를 유지하려면 비워 두세요",
+		saveChanges: "변경 저장",
+		browseModels: "모델 둘러보기",
+		browseModelsHint: "이 제공자의 모델 목록 가져오기",
+		browseModelsSaveFirst: "제공자를 먼저 저장한 뒤 모델 목록을 여세요.",
+		loadingModels: "불러오는 중…",
+		hideModels: "모델 숨기기",
+		modelHintLabel: "예:",
+		modelsUnavailable:
+			"모델 목록을 불러오지 못했습니다. 모델 id를 직접 입력하세요.",
+		modelCatalog: "모델 {{count}}개 · 텍스트 생성 {{text}}개",
+		refreshModels: "새로 고침",
+		modelsFallback:
+			"실시간 목록을 사용할 수 없어 알려진 안정 모델을 표시합니다. 원하는 id를 입력할 수 있습니다.",
+		pickModel: "모델 선택",
+		modelSearch: "모델 검색",
+		modelSearchEmpty: "일치하는 모델 없음",
+		pickModelHint: "모델을 선택하면 태그와 제한을 볼 수 있습니다.",
+		textGenerationYes: "텍스트 생성",
+		textGenerationNo: "텍스트 생성 안 함",
+		deprecatedModel: "사용 중단",
+		contextWindow: "컨텍스트 {{tokens}} 토큰",
+		maxOutput: "최대 출력 {{tokens}} 토큰",
+		noTextGeneration: "텍스트 없음",
 		modelRequired: "모델 이름을 입력하세요.",
 		geminiDocs: "Gemini 모델: ",
 		geminiFreeTip:
@@ -1761,6 +1789,9 @@ export const ko: TranslationCatalog = {
 		unreachable:
 			"AI 공급자에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
 		error: "AI 요청이 실패했습니다. 다시 시도하세요.",
+		overloaded: "AI 제공자가 지금 혼잡합니다. 잠시 후 다시 시도하세요.",
+		timeout:
+			"AI 제공자의 응답이 너무 오래 걸렸습니다. 혼잡할 수 있으니 다시 시도하세요.",
 	},
 	// v1.8.0 — 전역 업데이트 배너.
 	updates: {
@@ -1874,7 +1905,7 @@ export const ko: TranslationCatalog = {
 		localUsing: "이 기기의 Steam 라이브러리 사용 중",
 		localModeBadge: "로컬 모드",
 		localNote:
-			"로컬 모드는 설치된 Steam 게임만 검색합니다. 공개 검색과 메타데이터 조회가 꺼지며 자동 대체는 없습니다.",
+			"로컬 모드는 설치된 Steam 게임만 검색합니다. 공개 검색은 꺼져 있습니다. '백그라운드에서 새로 고침'이 켜져 있으면 Vorynth가 정렬과 필터를 위해 공식 Steam 상점 정보(장르, 출시일)를 계속 캐시합니다. 백그라운드 요청을 원치 않으면 끄세요.",
 		localOnlineNotes:
 			"가져온 게임의 노트는 여전히 온라인 Steam 요청이 필요합니다.",
 		localSignInNote:
@@ -1886,6 +1917,9 @@ export const ko: TranslationCatalog = {
 		localDisconnectMessage:
 			"게임이 공개 모드로 돌아갑니다. 팔로우한 게임과 저장된 노트는 이 기기에 남습니다.",
 		localInstalled: "설치됨",
+
+		badgeTest: "테스트",
+		badgeDemo: "데모",
 		localInstalledNote:
 			"이 목록은 이 기기에 설치된 게임이며 구매·소유·전체 상점 목록이 아닙니다.",
 		localFilterAll: "설치된 전체",
@@ -1900,7 +1934,7 @@ export const ko: TranslationCatalog = {
 		localLibraryTitle: "Steam 라이브러리에서 가져오기",
 		localLibraryHint:
 			"팔로우할 설치 게임을 선택하세요. 가져오기는 로컬 메타데이터만 사용하며 네트워크·검색·노트 다운로드가 없습니다.",
-		localSearchPlaceholder: "설치된 게임 검색",
+		localSearchPlaceholder: "설치된 게임 검색 — 제목, 배급사 또는 개발사",
 		localNoGames:
 			"설치된 게임이 없습니다. Steam이 비표준 위치에 있으면 발견되지 않을 수 있습니다.",
 		localSelected: "{{count}}개 선택됨",
@@ -1981,6 +2015,15 @@ export const ko: TranslationCatalog = {
 		imagePreviewTitle: "패치 노트 이미지",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "Steam CDN에서 이 이미지를 불러오지 못했습니다.",
+
+		imageLoading: "이미지 불러오는 중…",
+		imageSizeProgress: "{{total}} 중 {{loaded}} · {{percent}}%",
+		imageSizeUnknown: "{{loaded}} 다운로드됨",
+		imageRemaining: "{{remaining}} 남음",
+		imageLoadFailed: "이미지를 불러오지 못했습니다.",
+		imageReload: "다시 불러오기",
+		imageCreditLine:
+			"{{game}} · {{note}} — 출처: Steam (Valve) · Vorynth로 저장됨",
 		imageSaved: "이 기기에 저장됨",
 		imageSave: "Vorynth에 저장",
 		imageSaving: "저장 중…",
@@ -2005,6 +2048,8 @@ export const ko: TranslationCatalog = {
 		imagesEmptyBody:
 			"패치 노트를 열고 이미지를 선택한 뒤 미리보기에서 저장을 누르세요. 저장된 이미지는 삭제할 때까지 이 기기에 남습니다.",
 		imagesOpenNote: "패치 노트 열기",
+
+		imagesPreviewAria: "{{game}}의 저장된 이미지 미리보기",
 		imagesSavedAt: "{{date}} 저장",
 		imagesDeleteTitle: "이 저장된 이미지를 삭제할까요?",
 		imagesDeleteMessage:
@@ -2078,11 +2123,24 @@ export const ko: TranslationCatalog = {
 		aiCompare: "비교",
 		aiBriefHint: "짧은 버전: 무엇이 바뀌었고 왜 중요한지.",
 		aiSummaryHint: "최신 패치에 대한 상세하고 구조화된 읽기.",
-		aiCompareHint: "최신 패치를 선택한 이전 패치와 비교합니다.",
+		aiCompareHint:
+			"선택한 범위의 저장된 노트 두 개를 비교합니다. 양쪽 모두 직접 선택합니다.",
+		aiCompareSides: "두 노트 비교",
+		aiLatestLabel: "첫 번째 노트",
 		aiBaselineLabel: "비교 기준",
-		aiNoEarlier: "아직 비교할 이전 패치가 저장되어 있지 않습니다.",
+		aiNoEarlier:
+			"비교하려면 이 범위에 저장된 두 번째 노트가 필요합니다. 게임을 새로고침하거나 다른 범위를 선택하세요.",
+		aiCompareMixedTip:
+			"여기서 패치 노트와 공지를 비교할 수 있지만 거의 의미가 없습니다. 의미 있는 비교를 위해 같은 유형의 노트 두 개를 선택하세요.",
+		aiInvalidSelection: "선택한 범위에서 이 게임의 저장된 노트를 선택하세요.",
 		aiGenerating: "생성 중…",
 		aiGeneratedAt: "{{when}} 생성",
+
+		aiRegenerate: "다시 생성",
+		aiRegenerating: "다시 생성 중…",
+		aiRegenerateHint:
+			"동일한 노트로 AI를 다시 실행하고 새 기록 항목을 저장합니다.",
+		aiRegenerateFailed: "이 분석을 다시 생성하지 못했습니다. 다시 시도하세요.",
 		aiNoEvidence:
 			"AI가 인용된 노트로 검증할 수 있는 주장을 반환하지 않았습니다.",
 		aiHistoryTitle: "게임 기록",
@@ -2125,13 +2183,31 @@ export const ko: TranslationCatalog = {
 		aiCitationArchived: "저장된 분석의 보관 증거",
 		aiHighlightedPassage: "강조된 인용 구절",
 		aiCitationLoading: "인용 구절을 여는 중…",
-		followingSearchPlaceholder: "팔로우한 게임 검색",
+		followingSearchPlaceholder: "제목, AppID, 배급사 또는 개발사 검색",
 		followingShowing: "{{total}}개 중 {{shown}}개 표시",
+
+		favorites: "즐겨찾기",
+		favoritesOnly: "즐겨찾기만",
+		favoritesEmpty:
+			"아직 즐겨찾기가 없습니다. 게임의 별표를 눌러 여기에 고정하세요.",
+		favoriteFilterOn: "{{game}}만 표시",
+		favoriteFilterOff: "{{game}}만 표시 해제",
+		favoriteFilterActive:
+			"{{game}}만 표시 중입니다. 즐겨찾기를 다시 누르거나 필터를 지우면 모든 게임이 표시됩니다.",
+		favoriteFilterHint:
+			"즐겨찾기를 누르면 해당 게임만 표시됩니다. 다시 누르면 전체가 표시됩니다.",
+		favoriteFilterNoMatch:
+			"선택한 즐겨찾기가 현재 검색이나 필터에 의해 숨겨져 있습니다.",
+		favoritesNoMatch: "현재 검색이나 필터와 일치하는 즐겨찾기가 없습니다.",
+		favoritesShowAll: "모든 게임 표시",
+		favoriteAdd: "{{game}}을(를) 즐겨찾기에 추가",
+		favoriteRemove: "{{game}}을(를) 즐겨찾기에서 제거",
 		followingSearchEmpty: "이 검색과 일치하는 팔로우 게임이 없습니다.",
 		loadMore: "더 보기",
 		localCombinedCount:
 			"설치됨 {{installed}}개 · Steam 라이브러리에 {{account}}개 더 있음 — {{total}}개 중 {{shown}}개 표시",
-		localSearchCombinedPlaceholder: "설치된 게임 또는 Steam 라이브러리 검색",
+		localSearchCombinedPlaceholder:
+			"설치된 게임 또는 Steam 라이브러리 게임 검색 — 제목, 배급사 또는 개발사",
 		localOwnedSearchHint:
 			"설치되지 않은 Steam 라이브러리 게임도 위 검색에 포함됩니다. 팔로우하면 Steam 상점 메타데이터를 사용합니다(온라인).",
 		noteImageAlt: "{{game}}의 패치 노트 이미지",
@@ -2143,7 +2219,7 @@ export const ko: TranslationCatalog = {
 			"사이드바에 게임을 추가하고 노트를 최신으로 유지합니다. 끄면 페이지가 숨고 요청이 중단되지만, 저장된 데이터는 직접 지울 때까지 남습니다.",
 		settingsAutoRefresh: "백그라운드에서 새로 고침",
 		settingsAutoRefreshHint:
-			"게임이 켜져 있는 동안 30분마다 팔로우한 게임을 확인합니다. 끄면 새로 고침 버튼만 작동합니다.",
+			"30초마다 팔로우한 게임을 백그라운드에서 확인합니다. 각 게임은 최대 30분마다 새로 고쳐지고, Steam 세부 정보는 필터와 정렬이 계속 작동하도록 캐시됩니다. 끄면 새로 고침 버튼만 데이터를 가져옵니다.",
 		settingsTitleSearch: "제목으로 게임 찾기 (Wikidata)",
 		settingsTitleSearchHint:
 			"입력한 제목을 Wikidata를 통해 Steam AppID로 연결합니다(키 불필요). 끄면 AppID로만 추가합니다.",
@@ -2159,5 +2235,130 @@ export const ko: TranslationCatalog = {
 		settingsClearTitle: "게임 캐시를 지울까요?",
 		settingsClearMessage:
 			"저장된 노트와 이미지가 이 기기에서 삭제됩니다. 팔로우한 게임은 남고 다음 새로 고침에서 노트를 다시 받습니다.",
+		navGamingExpand: "게임 메뉴 펼치기",
+		navGamingCollapse: "게임 메뉴 접기",
+		tabGaming: "게임",
+		titleGaming: "게임 기록",
+		fromGaming: "게임에서",
+		tipDismiss: "다시 표시하지 않음",
+		detailsTitle: "세부 정보",
+		detailsHint: "이 게임의 공개 Steam 상점 정보입니다.",
+		detailsShow: "세부 정보 보기",
+		detailsHide: "세부 정보 숨기기",
+		detailsLoading: "Steam 세부 정보를 불러오는 중…",
+		detailsError:
+			"지금은 Steam 세부 정보를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+		detailsTipTitle: "정보 출처",
+		detailsTipBody:
+			"이 패널을 열 때만 Steam 공개 상점 페이지에서 세부 정보를 가져옵니다. 계정이나 키가 필요하지 않습니다.",
+		detailsType: "유형",
+		detailsReleased: "출시일",
+		detailsComingSoon: "출시 예정",
+		detailsDevelopers: "개발사",
+		detailsPublishers: "배급사",
+		detailsGenres: "장르",
+		detailsCategories: "기능",
+		detailsPlatforms: "플랫폼",
+		detailsPrice: "가격",
+		detailsFree: "무료",
+		detailsLanguages: "언어",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Steam 평가",
+		detailsWebsite: "공식 웹사이트",
+		detailsScreenshots: "스크린샷",
+		detailsScreenshotAlt: "{{game}} 스크린샷",
+
+		detailsScreenshotOpen: "{{game}} 스크린샷 미리보기",
+		detailsAbout: "게임 소개",
+		detailsFetched: "{{when}} 가져옴",
+		detailsSource: "출처: Steam 상점 (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "분석은 백그라운드에서 실행됩니다",
+		aiJobTipBody:
+			"브리프, 요약, 비교는 게임 작업을 시작하므로 계속 읽을 수 있습니다. 결과는 출처와 함께 게임 기록에 저장됩니다.",
+		aiScope: "범위: {{scope}}",
+
+		aiCoversLabel: "범위",
+		aiScopeNewest: "최신 노트",
+		aiWillAnalyze: "분석 대상: {{title}} · {{date}}",
+		aiBriefScoped: "브리프 ({{scope}})",
+		aiSummaryScoped: "요약 ({{scope}})",
+		aiScopeEmpty:
+			"이 유형의 저장된 노트가 아직 없습니다. 다른 필터를 고르거나 새로 고침하세요.",
+		aiInvalid:
+			"AI 응답이 불완전했습니다. 다시 시도를 누르세요. 두 번째 시도는 보통 성공합니다.",
+		sortLabel: "게임 정렬",
+		sortTitleAsc: "이름 가 → 하",
+		sortTitleDesc: "이름 하 → 가",
+		sortReleaseNew: "최신 출시",
+		sortReleaseOld: "오래된 출시",
+		sortFollowedNew: "최근 팔로우",
+		sortNotesDesc: "노트 많은 순",
+		sortPublisherAsc: "배급사 가 → 하",
+
+		sortInstalledFirst: "설치된 게임 먼저",
+		sortMostPlayed: "많이 플레이한 순",
+		sortGenreLabel: "장르로 필터",
+		sortGenreAll: "모든 장르",
+
+		filtersTitle: "필터",
+		filtersActive: "{{count}}개 활성",
+		filtersClear: "필터 지우기",
+		filtersMissingMeta:
+			"{{count}}개 게임은 아직 저장된 세부 정보가 없어 메타데이터 필터가 켜져 있는 동안 숨겨집니다.",
+		filtersSearch: "값 검색",
+
+		filtersFree: "무료",
+		filtersPaid: "유료",
+		filtersRelease2y: "최근 2년 이내 출시",
+		filtersRelease5y: "최근 5년 이내 출시",
+		filtersRelease10y: "최근 10년 이내 출시",
+		sortTipTitle: "게임 정렬 및 필터",
+		sortTipBody:
+			"이름, 출시일, 노트 수로 정렬하고 Steam이 장르를 아는 경우 장르로 좁히세요.",
+		libraryFirstThreeTitle: "처음 세 개만 표시됩니다",
+		libraryFirstThreeBody:
+			"여기 라이브러리에 {{total}}개의 게임이 있습니다. 표시된 항목을 선택하거나 모두 보기를 눌러 전체 목록을 확인하세요.",
+		localImportAll: "모두 가져오기 ({{count}})",
+		localImportAllTitle: "설치된 모든 게임을 가져올까요?",
+		localImportAllMessage:
+			"아직 팔로우하지 않은 게임 {{count}}개를 게임에 추가합니다. 설치된 게임은 로컬 데이터를, Steam 계정 라이브러리 게임은 Steam 상점(온라인)을 사용합니다.",
+		localImportFollowed: "Steam 라이브러리에서 {{count}}개를 팔로우했습니다.",
+		localImportAllConfirm: "{{count}}개 게임 가져오기",
+		steamLibraryTipTitle: "전체 라이브러리를 불러오려면",
+		steamLibraryTipBody:
+			"Vorynth는 설치된 게임뿐 아니라 Steam 계정의 모든 게임을 나열할 수 있지만, 이를 위해 Valve의 무료 개인 Steam Web API 키가 필요합니다.",
+		ownedExplain:
+			"여기에 설치되지 않은 게임도 찾아 팔로우할 수 있도록 전체 Steam 계정 라이브러리를 불러옵니다.",
+		ownedValveBold:
+			"이 조회에는 Valve의 무료 개인 Steam Web API 키가 필요합니다.",
+		settingsDataTitle: "게임 데이터",
+		settingsDataHint:
+			"모든 게임 팔로우를 취소하거나 게임 데이터 유형을 하나씩 삭제하세요. 삭제는 영구적입니다.",
+		settingsUnfollowAll: "모든 게임 팔로우 취소",
+		settingsUnfollowAllTitle: "모든 게임 팔로우를 취소할까요?",
+		settingsUnfollowAllMessage:
+			"팔로우한 모든 게임과 저장된 노트·이미지가 이 기기에서 제거됩니다. 저장된 이미지와 게임 기록은 직접 삭제할 때까지 남습니다.",
+		settingsDeleteHistory: "분석 기록 삭제",
+		settingsDeleteImages: "저장된 이미지 삭제",
+		settingsDeleteOwned: "불러온 Steam 라이브러리 삭제",
+		settingsDeleteAll: "모든 게임 데이터 삭제",
+		settingsDeleteTitle: "이 게임 데이터를 삭제할까요?",
+		settingsDeleteConfirm: "삭제",
+		settingsDeleteMessage_history:
+			"저장된 브리프·요약·비교 분석이 이 기기에서 제거됩니다.",
+		settingsDeleteMessage_images:
+			"저장된 패치 노트 이미지가 모두 이 기기에서 제거됩니다.",
+		settingsDeleteMessage_owned:
+			"Steam 계정 게임 목록 캐시가 제거됩니다. 팔로우한 게임은 남습니다.",
+		settingsDeleteAllTitle: "모든 게임 데이터를 삭제할까요?",
+		settingsDeleteAllMessage:
+			"팔로우한 게임, 노트, 이미지, 분석, Steam 라이브러리 목록이 모두 이 기기에서 제거됩니다. 되돌릴 수 없습니다.",
+		settingsDeleteDone:
+			"삭제했습니다. 게임 데이터가 이 기기에서 제거되었습니다.",
+		settingsDeleteFailed: "게임 데이터를 삭제하지 못했습니다. 다시 시도하세요.",
+		settingsResetTips: "게임 팁 다시 표시",
 	},
 };

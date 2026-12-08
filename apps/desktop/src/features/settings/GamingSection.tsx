@@ -15,13 +15,19 @@ import { fetchPlugins, patchPlugin } from "@/features/plugins/plugins-api.js";
 import { IMAGE_SAVE_TIP_ID } from "@/features/gaming/ImagePreviewModal.js";
 import {
 	clearGamingCache,
+	deleteGamingData,
 	disableSteamMode,
 	enableSteamMode,
 	fetchGamingStatus,
 	fetchSteamLibrary,
 	fetchSteamStatus,
+	unfollowAllGamingGames,
 } from "@/features/gaming/gaming-api.js";
-import type { AppSettings } from "@vorynth/types";
+import {
+	useHasDismissedGamingTips,
+	useRestoreGamingTips,
+} from "@/features/gaming/GamingTip.js";
+import type { AppSettings, GamingDataTarget } from "@vorynth/types";
 
 /**
  * Gaming settings (v1.8.4) — an ordinary Settings card, no Developer Mode.
@@ -43,6 +49,10 @@ export function GamingSection() {
 	const navigate = useNavigate();
 	const [confirmClear, setConfirmClear] = useState(false);
 	const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+	const [confirmUnfollowAll, setConfirmUnfollowAll] = useState(false);
+	const [confirmDelete, setConfirmDelete] = useState<GamingDataTarget | null>(
+		null,
+	);
 	const location = useLocation();
 	const localSteamRef = useRef<HTMLElement>(null);
 	const [localSteamFocused, setLocalSteamFocused] = useState(false);
@@ -116,6 +126,29 @@ export function GamingSection() {
 		mutationFn: () => fetchSteamLibrary(true),
 		onSuccess: invalidateLocal,
 	});
+	const unfollowAll = useMutation({
+		mutationFn: unfollowAllGamingGames,
+		onSuccess: () => {
+			setConfirmUnfollowAll(false);
+			invalidateLocal();
+			void queryClient.invalidateQueries({ queryKey: ["gaming-notes"] });
+			void queryClient.invalidateQueries({ queryKey: ["gaming-history"] });
+		},
+	});
+	const wipe = useMutation({
+		mutationFn: (target: GamingDataTarget) => deleteGamingData(target),
+		onSuccess: () => {
+			setConfirmDelete(null);
+			invalidateLocal();
+			void queryClient.invalidateQueries({ queryKey: ["gaming-notes"] });
+			void queryClient.invalidateQueries({ queryKey: ["gaming-history"] });
+			void queryClient.invalidateQueries({ queryKey: ["gaming-images"] });
+			void queryClient.invalidateQueries({ queryKey: ["steam-status"] });
+			void queryClient.invalidateQueries({ queryKey: ["gaming-owned-cache"] });
+		},
+	});
+	const gamingTips = useHasDismissedGamingTips();
+	const restoreTips = useRestoreGamingTips();
 
 	const autoRefresh = settings?.["gaming.autoRefresh"] !== false;
 	const titleSearch = settings?.["gaming.titleSearch"] !== false;
@@ -431,6 +464,94 @@ export function GamingSection() {
 							: t("gaming.settingsClearCache")}
 					</Button>
 				</div>
+
+				{/* v1.8.5 — explicit housekeeping: unfollow everything, delete each
+				    Gaming data class separately, or wipe the plugin's data at once. */}
+				<div className="rounded border border-outline-variant p-3">
+					<p className="flex items-center gap-2 font-label text-label-md text-on-surface">
+						<Icon name="cleaning_services" className="text-base" />
+						{t("gaming.settingsDataTitle")}
+					</p>
+					<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+						{t("gaming.settingsDataHint")}
+					</p>
+
+					<div className="mt-3 flex flex-wrap items-center gap-2">
+						<Button
+							variant="secondary"
+							size="sm"
+							icon="remove_circle"
+							onClick={() => setConfirmUnfollowAll(true)}
+							disabled={unfollowAll.isPending || (cache?.games ?? 0) === 0}
+						>
+							{t("gaming.settingsUnfollowAll")}
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							icon="history"
+							onClick={() => setConfirmDelete("history")}
+							disabled={wipe.isPending}
+						>
+							{t("gaming.settingsDeleteHistory")}
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							icon="photo_library"
+							onClick={() => setConfirmDelete("images")}
+							disabled={wipe.isPending}
+						>
+							{t("gaming.settingsDeleteImages")}
+						</Button>
+						<Button
+							variant="ghost"
+							size="sm"
+							icon="library_books"
+							onClick={() => setConfirmDelete("owned")}
+							disabled={wipe.isPending}
+						>
+							{t("gaming.settingsDeleteOwned")}
+						</Button>
+					</div>
+
+					<div className="mt-3 flex flex-wrap items-center gap-2">
+						<Button
+							variant="secondary"
+							size="sm"
+							icon="delete_forever"
+							onClick={() => setConfirmDelete("all")}
+							disabled={wipe.isPending}
+							className="text-error"
+						>
+							{t("gaming.settingsDeleteAll")}
+						</Button>
+						{gamingTips ? (
+							<Button
+								variant="ghost"
+								size="sm"
+								icon="tips_and_updates"
+								onClick={restoreTips.restore}
+								disabled={restoreTips.pending}
+							>
+								{t("gaming.settingsResetTips")}
+							</Button>
+						) : null}
+					</div>
+					{wipe.isSuccess ? (
+						<p
+							className="mt-2 font-body text-body-sm text-primary"
+							role="status"
+						>
+							{t("gaming.settingsDeleteDone")}
+						</p>
+					) : null}
+					{wipe.isError ? (
+						<p className="mt-2 font-body text-body-sm text-error" role="alert">
+							{t("gaming.settingsDeleteFailed")}
+						</p>
+					) : null}
+				</div>
 			</div>
 
 			<ConfirmDialog
@@ -457,6 +578,46 @@ export function GamingSection() {
 				confirming={disableSteam.isPending}
 				onConfirm={() => disableSteam.mutate()}
 				onCancel={() => setConfirmDisconnect(false)}
+			/>
+
+			<ConfirmDialog
+				open={confirmUnfollowAll}
+				title={t("gaming.settingsUnfollowAllTitle")}
+				message={t("gaming.settingsUnfollowAllMessage")}
+				confirmLabel={t("gaming.settingsUnfollowAll")}
+				cancelLabel={t("common.cancel")}
+				icon="remove_circle"
+				danger
+				confirming={unfollowAll.isPending}
+				onConfirm={() => unfollowAll.mutate()}
+				onCancel={() => setConfirmUnfollowAll(false)}
+			/>
+
+			<ConfirmDialog
+				open={confirmDelete !== null}
+				title={
+					confirmDelete === "all"
+						? t("gaming.settingsDeleteAllTitle")
+						: t("gaming.settingsDeleteTitle")
+				}
+				message={
+					confirmDelete === "all"
+						? t("gaming.settingsDeleteAllMessage")
+						: t(`gaming.settingsDeleteMessage_${confirmDelete ?? "history"}`)
+				}
+				confirmLabel={
+					confirmDelete === "all"
+						? t("gaming.settingsDeleteAll")
+						: t("gaming.settingsDeleteConfirm")
+				}
+				cancelLabel={t("common.cancel")}
+				icon="delete_forever"
+				danger
+				confirming={wipe.isPending}
+				onConfirm={() => {
+					if (confirmDelete) wipe.mutate(confirmDelete);
+				}}
+				onCancel={() => setConfirmDelete(null)}
 			/>
 		</GhostCard>
 	);

@@ -466,6 +466,35 @@ export const ja: TranslationCatalog = {
 		ollamaCloudHint:
 			"Ollamaのホスト型サービス — ローカルGPUなしで大きなモデルを使えます。ollama.com/settings/keys のAPIキーが必要です。",
 		removeAria: "削除",
+
+		editTitle: "提供元を編集",
+		editModel: "モデルを編集",
+		editAria: "{{label}} を編集",
+		apiKeyKeep: "保存済みのキーを残すには空欄にしてください",
+		saveChanges: "変更を保存",
+		browseModels: "モデルを見る",
+		browseModelsHint: "この提供元のモデル一覧を取得",
+		browseModelsSaveFirst:
+			"先に提供元を保存してからモデル一覧を開いてください。",
+		loadingModels: "読み込み中…",
+		hideModels: "モデルを隠す",
+		modelHintLabel: "例:",
+		modelsUnavailable:
+			"モデル一覧を取得できませんでした。モデル id を手入力してください。",
+		modelCatalog: "{{count}} モデル · テキスト生成 {{text}} 件",
+		refreshModels: "更新",
+		modelsFallback:
+			"ライブ一覧は利用できません。既知の安定モデルを表示しています。任意の id を入力できます。",
+		pickModel: "モデルを選択",
+		modelSearch: "モデルを検索",
+		modelSearchEmpty: "一致するモデルなし",
+		pickModelHint: "モデルを選ぶとタグと上限が表示されます。",
+		textGenerationYes: "テキスト生成対応",
+		textGenerationNo: "テキスト生成非対応",
+		deprecatedModel: "非推奨",
+		contextWindow: "コンテキスト {{tokens}} トークン",
+		maxOutput: "最大出力 {{tokens}} トークン",
+		noTextGeneration: "テキストなし",
 		modelRequired: "モデル名を入力してください。",
 		geminiDocs: "Geminiモデル: ",
 		geminiFreeTip:
@@ -1792,6 +1821,10 @@ export const ja: TranslationCatalog = {
 		unreachable:
 			"AIプロバイダーに接続できませんでした。接続を確認して、もう一度お試しください。",
 		error: "AIリクエストが失敗しました。もう一度お試しください。",
+		overloaded:
+			"AI プロバイダーが混雑しています。少し待って再試行してください。",
+		timeout:
+			"AI プロバイダーの応答に時間がかかりすぎました。混雑している可能性があります。再試行してください。",
 	},
 	// v1.8.0 — グローバルアップデートバナー。
 	updates: {
@@ -1906,7 +1939,7 @@ export const ja: TranslationCatalog = {
 		localUsing: "このデバイスの Steam ライブラリを使用中",
 		localModeBadge: "ローカルモード",
 		localNote:
-			"ローカルモードはインストール済みの Steam ゲームだけを検索します。公開検索とメタデータ取得は無効で、自動フォールバックはありません。",
+			"ローカルモードはインストール済みの Steam ゲームのみ検索します。公開検索はオフです。「バックグラウンドで更新」がオンの間、Vorynth は並べ替えとフィルターのため公式 Steam ストア情報（ジャンル、発売日）をキャッシュします。バックグラウンド通信を止めるにはオフにしてください。",
 		localOnlineNotes:
 			"インポートしたゲームのノートは引き続きオンラインの Steam リクエストが必要です。",
 		localSignInNote:
@@ -1919,6 +1952,9 @@ export const ja: TranslationCatalog = {
 		localDisconnectMessage:
 			"ゲームは公開モードに戻ります。フォロー中のゲームと保存済みノートはこのデバイスに残ります。",
 		localInstalled: "インストール済み",
+
+		badgeTest: "テスト",
+		badgeDemo: "デモ",
 		localInstalledNote:
 			"これはこのデバイスにインストールされたゲームであり、購入・所有・ストア全体の一覧ではありません。",
 		localFilterAll: "インストール済みすべて",
@@ -1933,7 +1969,8 @@ export const ja: TranslationCatalog = {
 		localLibraryTitle: "Steam ライブラリからインポート",
 		localLibraryHint:
 			"フォローしたいインストール済みゲームを選択してください。インポートはローカルメタデータのみを使用し、ネットワーク・検索・ノート取得は行いません。",
-		localSearchPlaceholder: "インストール済みゲームを検索",
+		localSearchPlaceholder:
+			"インストール済みゲームを検索 — タイトル・パブリッシャー・開発元",
 		localNoGames:
 			"インストール済みゲームが見つかりません。Steam が標準外の場所にあると検出されない場合があります。",
 		localSelected: "{{count}} 件選択",
@@ -2015,6 +2052,15 @@ export const ja: TranslationCatalog = {
 		imagePreviewTitle: "パッチノートの画像",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "Steam の CDN からこの画像を読み込めませんでした。",
+
+		imageLoading: "画像を読み込み中…",
+		imageSizeProgress: "{{total}} 中 {{loaded}} · {{percent}}%",
+		imageSizeUnknown: "{{loaded}} ダウンロード済み",
+		imageRemaining: "残り {{remaining}}",
+		imageLoadFailed: "画像を読み込めませんでした。",
+		imageReload: "再読み込み",
+		imageCreditLine:
+			"{{game}} · {{note}} — 出典: Steam (Valve) · Vorynth で保存",
 		imageSaved: "この端末に保存済み",
 		imageSave: "Vorynth に保存",
 		imageSaving: "保存中…",
@@ -2039,6 +2085,8 @@ export const ja: TranslationCatalog = {
 		imagesEmptyBody:
 			"パッチノートを開き、画像を選んでプレビューで保存を押してください。保存した画像は削除するまでこの端末に残ります。",
 		imagesOpenNote: "パッチノートを開く",
+
+		imagesPreviewAria: "{{game}} の保存画像を表示",
 		imagesSavedAt: "{{date}} に保存",
 		imagesDeleteTitle: "この保存画像を削除しますか？",
 		imagesDeleteMessage:
@@ -2112,11 +2160,26 @@ export const ja: TranslationCatalog = {
 		aiCompare: "比較",
 		aiBriefHint: "短い版: 何が変わり、なぜ重要か。",
 		aiSummaryHint: "最新パッチの詳細で構造化された読み物。",
-		aiCompareHint: "最新パッチを選んだ以前のパッチと比較します。",
+		aiCompareHint:
+			"選択した範囲の保存済みノートを 2 つ比較します。両側とも自分で選べます。",
+		aiCompareSides: "2 つのノートを比較",
+		aiLatestLabel: "1 つ目のノート",
 		aiBaselineLabel: "比較対象",
-		aiNoEarlier: "比較できる以前のパッチがまだ保存されていません。",
+		aiNoEarlier:
+			"比較するには、この範囲に 2 つ目の保存済みノートが必要です。ゲームを更新するか、別の範囲を選んでください。",
+		aiCompareMixedTip:
+			"ここではパッチノートと告知を比較できますが、意味があることはほとんどありません。有意義な比較には同じ種類のノートを 2 つ選んでください。",
+		aiInvalidSelection:
+			"選択した範囲でこのゲームの保存済みノートを選んでください。",
 		aiGenerating: "生成中…",
 		aiGeneratedAt: "{{when}} に生成",
+
+		aiRegenerate: "再生成",
+		aiRegenerating: "再生成中…",
+		aiRegenerateHint:
+			"同じノートで AI をもう一度実行し、新しい履歴として保存します。",
+		aiRegenerateFailed:
+			"この分析を再生成できませんでした。もう一度お試しください。",
 		aiNoEvidence: "AI は引用されたノートで検証できる主張を返しませんでした。",
 		aiHistoryTitle: "ゲーム履歴",
 		aiHistoryHint:
@@ -2158,14 +2221,32 @@ export const ja: TranslationCatalog = {
 		aiCitationArchived: "保存済み分析のアーカイブ証拠",
 		aiHighlightedPassage: "強調表示された引用箇所",
 		aiCitationLoading: "引用箇所を開いています…",
-		followingSearchPlaceholder: "フォロー中のゲームを検索",
+		followingSearchPlaceholder: "タイトル・AppID・パブリッシャー・開発元で検索",
 		followingShowing: "{{total}} 件中 {{shown}} 件を表示",
+
+		favorites: "お気に入り",
+		favoritesOnly: "お気に入りのみ",
+		favoritesEmpty:
+			"お気に入りはまだありません。ゲームの星を押すとここに固定されます。",
+		favoriteFilterOn: "{{game}} のみ表示",
+		favoriteFilterOff: "{{game}} のみ表示を解除",
+		favoriteFilterActive:
+			"{{game}} のみ表示中です。お気に入りをもう一度押すか、フィルターをクリアするとすべて表示されます。",
+		favoriteFilterHint:
+			"お気に入りを押すとそのゲームだけを表示します。もう一度押すとすべて表示します。",
+		favoriteFilterNoMatch:
+			"選択したお気に入りは現在の検索やフィルターで非表示になっています。",
+		favoritesNoMatch:
+			"現在の検索やフィルターに一致するお気に入りはありません。",
+		favoritesShowAll: "すべてのゲームを表示",
+		favoriteAdd: "{{game}} をお気に入りに追加",
+		favoriteRemove: "{{game}} をお気に入りから削除",
 		followingSearchEmpty: "この検索に一致するフォロー中のゲームはありません。",
 		loadMore: "さらに表示",
 		localCombinedCount:
 			"インストール済み {{installed}} 件 · Steam ライブラリにさらに {{account}} 件 — {{total}} 件中 {{shown}} 件を表示",
 		localSearchCombinedPlaceholder:
-			"インストール済みまたは Steam ライブラリのゲームを検索",
+			"インストール済みまたは Steam ライブラリのゲームを検索 — タイトル・パブリッシャー・開発元",
 		localOwnedSearchHint:
 			"インストールされていない Steam ライブラリのゲームも上の検索に含まれます。フォローすると Steam ストアのメタデータを使用します（オンライン）。",
 		noteImageAlt: "{{game}} のパッチノート画像",
@@ -2177,7 +2258,7 @@ export const ja: TranslationCatalog = {
 			"サイドバーにゲームを追加し、ノートを最新に保ちます。オフにするとページが隠れリクエストも止まりますが、保存データは消去するまで残ります。",
 		settingsAutoRefresh: "バックグラウンドで更新",
 		settingsAutoRefreshHint:
-			"ゲームがオンの間、30 分ごとにフォロー中のゲームを確認します。オフ = 更新ボタンのみ。",
+			"フォロー中のゲームを 30 秒ごとにバックグラウンドで確認します。各ゲームの更新は最大 30 分間隔で、Steam の詳細はフィルターと並べ替えが機能するようキャッシュされます。オフ = 更新ボタンのみ取得します。",
 		settingsTitleSearch: "タイトルでゲームを検索（Wikidata）",
 		settingsTitleSearchHint:
 			"入力したタイトルを Wikidata 経由で Steam AppID に対応付けます（キー不要）。オフ = AppID のみで追加。",
@@ -2193,5 +2274,131 @@ export const ja: TranslationCatalog = {
 		settingsClearTitle: "ゲームのキャッシュを消去しますか？",
 		settingsClearMessage:
 			"保存済みのノートと画像がこの端末から削除されます。フォロー中のゲームは残り、次回更新時にノートを再取得します。",
+		navGamingExpand: "ゲームメニューを開く",
+		navGamingCollapse: "ゲームメニューを閉じる",
+		tabGaming: "ゲーム",
+		titleGaming: "ゲーム履歴",
+		fromGaming: "ゲームから",
+		tipDismiss: "今後表示しない",
+		detailsTitle: "詳細",
+		detailsHint: "このゲームの公開 Steam ストア情報です。",
+		detailsShow: "詳細を表示",
+		detailsHide: "詳細を隠す",
+		detailsLoading: "Steam の詳細を読み込み中…",
+		detailsError:
+			"現在 Steam の詳細を取得できません。しばらくして再試行してください。",
+		detailsTipTitle: "情報の出典",
+		detailsTipBody:
+			"このパネルを開いたときだけ、Steam の公開ストアページから詳細を取得します。アカウントやキーは不要です。",
+		detailsType: "種類",
+		detailsReleased: "発売日",
+		detailsComingSoon: "近日発売",
+		detailsDevelopers: "開発元",
+		detailsPublishers: "販売元",
+		detailsGenres: "ジャンル",
+		detailsCategories: "機能",
+		detailsPlatforms: "プラットフォーム",
+		detailsPrice: "価格",
+		detailsFree: "無料",
+		detailsLanguages: "言語",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "Steam レビュー",
+		detailsWebsite: "公式サイト",
+		detailsScreenshots: "スクリーンショット",
+		detailsScreenshotAlt: "{{game}} のスクリーンショット",
+
+		detailsScreenshotOpen: "{{game}} のスクリーンショットを表示",
+		detailsAbout: "このゲームについて",
+		detailsFetched: "{{when}} に取得",
+		detailsSource: "出典: Steam ストア (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "分析はバックグラウンドで実行されます",
+		aiJobTipBody:
+			"ブリーフ、要約、比較はゲームジョブを開始するので、読み続けられます。結果は出典とともにゲーム履歴へ保存されます。",
+		aiScope: "対象: {{scope}}",
+
+		aiCoversLabel: "対象",
+		aiScopeNewest: "最新のノート",
+		aiWillAnalyze: "分析対象: {{title}} · {{date}}",
+		aiBriefScoped: "ブリーフ ({{scope}})",
+		aiSummaryScoped: "要約 ({{scope}})",
+		aiScopeEmpty:
+			"この種類の保存済みノートはまだありません。別のフィルターを選ぶか更新してください。",
+		aiInvalid:
+			"AI の応答が不完全でした。再試行を押してください。2 回目は通常成功します。",
+		sortLabel: "ゲームを並べ替え",
+		sortTitleAsc: "名前 あ → ん",
+		sortTitleDesc: "名前 ん → あ",
+		sortReleaseNew: "発売が新しい順",
+		sortReleaseOld: "発売が古い順",
+		sortFollowedNew: "最近フォロー",
+		sortNotesDesc: "ノートが多い順",
+		sortPublisherAsc: "販売元 あ → ん",
+
+		sortInstalledFirst: "インストール済みを先に",
+		sortMostPlayed: "プレイ時間順",
+		sortGenreLabel: "ジャンルで絞り込み",
+		sortGenreAll: "すべてのジャンル",
+
+		filtersTitle: "フィルター",
+		filtersActive: "{{count}} 件有効",
+		filtersClear: "フィルターをクリア",
+		filtersMissingMeta:
+			"{{count}} 件のゲームはまだ詳細が保存されておらず、メタデータフィルターが有効な間は非表示です。",
+		filtersSearch: "値を検索",
+
+		filtersFree: "無料",
+		filtersPaid: "有料",
+		filtersRelease2y: "過去 2 年に発売",
+		filtersRelease5y: "過去 5 年に発売",
+		filtersRelease10y: "過去 10 年に発売",
+		sortTipTitle: "ゲームを並べ替え・絞り込み",
+		sortTipBody:
+			"名前、発売日、ノート数で並べ替え、Steam がジャンルを知っていればジャンルで絞り込めます。",
+		libraryFirstThreeTitle: "最初の 3 件のみ表示しています",
+		libraryFirstThreeBody:
+			"ライブラリにはここに {{total}} 件あります。表示中のものを選ぶか、「すべて表示」で全件を確認してください。",
+		localImportAll: "すべてインポート ({{count}})",
+		localImportAllTitle: "インストール済みの全ゲームをインポートしますか？",
+		localImportAllMessage:
+			"まだフォローしていない {{count}} 件をゲームに追加します。インストール済みはローカル情報、Steam アカウントのライブラリは Steam ストア（オンライン）経由で追加します。",
+		localImportFollowed:
+			"Steam ライブラリから {{count}} 件をフォローしました。",
+		localImportAllConfirm: "{{count}} 件をインポート",
+		steamLibraryTipTitle: "ライブラリ全体を読み込むには",
+		steamLibraryTipBody:
+			"Vorynth はインストール済みだけでなく Steam アカウントの全ゲームを一覧できますが、Valve の無料の個人用 Steam Web API キーが必要です。",
+		ownedExplain:
+			"ここにインストールされていないゲームも見つけてフォローできるよう、Steam アカウントの全ライブラリを読み込みます。",
+		ownedValveBold:
+			"この照会には Valve の無料の個人用 Steam Web API キーが必要です。",
+		settingsDataTitle: "ゲームデータ",
+		settingsDataHint:
+			"すべてのゲームのフォローを解除するか、ゲームデータを種類ごとに削除します。削除は元に戻せません。",
+		settingsUnfollowAll: "すべてのフォローを解除",
+		settingsUnfollowAllTitle: "すべてのゲームのフォローを解除しますか？",
+		settingsUnfollowAllMessage:
+			"フォロー中の全ゲームと保存済みノート・画像がこの端末から削除されます。保存済み画像とゲーム履歴は、削除するまで残ります。",
+		settingsDeleteHistory: "分析履歴を削除",
+		settingsDeleteImages: "保存済み画像を削除",
+		settingsDeleteOwned: "読み込んだ Steam ライブラリを削除",
+		settingsDeleteAll: "すべてのゲームデータを削除",
+		settingsDeleteTitle: "このゲームデータを削除しますか？",
+		settingsDeleteConfirm: "削除",
+		settingsDeleteMessage_history:
+			"保存済みのブリーフ・要約・比較の分析がこの端末から削除されます。",
+		settingsDeleteMessage_images:
+			"保存済みのパッチノート画像がすべてこの端末から削除されます。",
+		settingsDeleteMessage_owned:
+			"保存された Steam アカウントのゲーム一覧が削除されます。フォロー中のゲームは残ります。",
+		settingsDeleteAllTitle: "すべてのゲームデータを削除しますか？",
+		settingsDeleteAllMessage:
+			"フォロー中のゲーム、ノート、画像、分析、Steam ライブラリ一覧がすべてこの端末から削除されます。元に戻せません。",
+		settingsDeleteDone: "削除しました。ゲームデータはこの端末から消えました。",
+		settingsDeleteFailed:
+			"ゲームデータを削除できませんでした。再試行してください。",
+		settingsResetTips: "ゲームのヒントを再度表示",
 	},
 };

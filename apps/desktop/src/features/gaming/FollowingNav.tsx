@@ -4,10 +4,26 @@ import { Button } from "@/components/ui/Button";
 import { GhostCard } from "@/components/ui/GhostCard";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { GameFilters } from "@/features/gaming/GameFilters.js";
+import {
+	countActiveGameFilters,
+	EMPTY_GAME_FILTERS,
+	gameMatchesFilters,
+	type GameFilterState,
+} from "@/features/gaming/game-filters.js";
+import {
+	useGamingUiPrefs,
+	type FollowingSort,
+} from "@/features/gaming/use-gaming-ui-prefs.js";
+import { GamingTip, GAMING_TIP_IDS } from "@/features/gaming/GamingTip.js";
+import { gameFlags } from "@/features/gaming/game-flags.js";
 import { useGamingArtwork } from "@/features/gaming/use-gaming-artwork.js";
 import type { GamingGame } from "@vorynth/types";
 
 const PAGE_SIZE = 10;
+
+type SortKey = FollowingSort;
 
 /**
  * Following (v1.8.4) — the page's game navigation, kept as a card grid above
@@ -31,6 +47,8 @@ export function FollowingNav({
 	artworkErrorAppId,
 	onRetry,
 	onFindGame,
+	onFavorite,
+	favoritePendingId,
 	canLaunchSteam,
 }: {
 	games: GamingGame[] | undefined;
@@ -47,28 +65,93 @@ export function FollowingNav({
 	artworkErrorAppId: string | null;
 	onRetry: () => void;
 	onFindGame: () => void;
+	/** Pin/unpin a followed game (user-owned, stored by the engine). */
+	onFavorite: (game: GamingGame, favorite: boolean) => void;
+	/** AppID whose favorite write is in flight. */
+	favoritePendingId: string | null;
 	/** True when this desktop has a detected Steam client to open. */
 	canLaunchSteam: boolean;
 }) {
 	const { t } = useTranslation();
 	const [term, setTerm] = useState("");
 	const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+	// Sort, metadata filters and the Favorites-only switch are remembered across
+	// navigation/restarts until a clear/reset action writes the defaults back.
+	const { prefs, updateFollowing, toggleFavoriteGame, resetFollowing } =
+		useGamingUiPrefs();
+	const sort = prefs.following.sort;
+	const filters = prefs.following.filters;
+	const favoritesOnly = prefs.following.favoritesOnly;
+	const favoriteGameId = prefs.following.favoriteGameId;
+	const setSort = (value: SortKey) => updateFollowing({ sort: value });
+	const setFilters = (next: GameFilterState) =>
+		updateFollowing({ filters: next });
+	const clearFilters = () =>
+		updateFollowing({
+			filters: { ...EMPTY_GAME_FILTERS },
+			favoriteGameId: null,
+		});
+	const favoriteGame =
+		(games ?? []).find((game) => game.appId === favoriteGameId) ?? null;
+	const toggleFavoriteFilter = (game: GamingGame) => {
+		onSelect(game.appId);
+		toggleFavoriteGame(game.appId);
+	};
 	const count = games?.length ?? 0;
 	const query = term.trim().toLowerCase();
 
 	useEffect(() => {
 		setVisibleCount(PAGE_SIZE);
-	}, [term]);
+	}, [term, sort, filters, favoritesOnly]);
+
+	// The pinned strip always shows every favorite, independent of the current
+	// search/filter, so a favorite stays reachable from anywhere on the page.
+	const favorites = useMemo(
+		() => (games ?? []).filter((game) => game.favorite),
+		[games],
+	);
+
+	useEffect(() => {
+		// Wait for the followed list before judging a stored favorite missing.
+		if (!favoriteGameId || !games) return;
+		if (games.some((game) => game.appId === favoriteGameId)) return;
+		updateFollowing({ favoriteGameId: null });
+	}, [favoriteGameId, games, updateFollowing]);
 
 	const filtered = useMemo(() => {
 		const all = games ?? [];
-		if (!query) return all;
-		return all.filter(
-			(game) =>
-				game.title.toLowerCase().includes(query) || game.appId.includes(query),
+		// Search covers the whole identity of a game: title, AppID and every
+		// cached publisher/developer value. Case-insensitive substring, so "2k"
+		// finds 2K, 2K Games and the three Civilization titles alike.
+		const matches = (game: (typeof all)[number]) =>
+			[
+				game.title,
+				game.appId,
+				game.publisher,
+				game.developer,
+				...(game.meta?.publishers ?? []),
+				...(game.meta?.developers ?? []),
+			].some(
+				(value) =>
+					typeof value === "string" &&
+					value.toLocaleLowerCase().includes(query),
+			);
+		const searched = !query ? all : all.filter(matches);
+		const pinned = favoritesOnly
+			? searched.filter((game) => game.favorite)
+			: searched;
+		const oneFavorite = favoriteGameId
+			? pinned.filter((game) => game.appId === favoriteGameId)
+			: pinned;
+		const scoped = oneFavorite.filter((game) =>
+			gameMatchesFilters(game.meta, filters),
 		);
-	}, [games, query]);
-	const visible = filtered.slice(0, visibleCount);
+		return sortGames(scoped, sort);
+	}, [games, query, filters, favoritesOnly, favoriteGameId, sort]);
+	// An active filter is a precise query, so show every match instead of
+	// hiding some behind Load More. Unfiltered browsing keeps its 10-card page.
+	const filtering = favoritesOnly || countActiveGameFilters(filters) > 0;
+	const visible = filtering ? filtered : filtered.slice(0, visibleCount);
 
 	return (
 		<section aria-labelledby="gaming-followed" className="min-w-0">
@@ -133,23 +216,148 @@ export function FollowingNav({
 				</GhostCard>
 			) : (
 				<>
-					<div className="mb-3">
-						<Input
-							icon="search"
-							value={term}
-							onChange={(event) => setTerm(event.target.value)}
-							placeholder={t("gaming.followingSearchPlaceholder")}
-							aria-label={t("gaming.followingSearchPlaceholder")}
+					<div className="mb-3 space-y-2">
+						<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
+							<Input
+								icon="search"
+								value={term}
+								onChange={(event) => setTerm(event.target.value)}
+								placeholder={t("gaming.followingSearchPlaceholder")}
+								aria-label={t("gaming.followingSearchPlaceholder")}
+							/>
+							<Select
+								value={sort}
+								onChange={(value) => setSort(value as SortKey)}
+								aria-label={t("gaming.sortLabel")}
+								options={[
+									{ value: "title-asc", label: t("gaming.sortTitleAsc") },
+									{ value: "title-desc", label: t("gaming.sortTitleDesc") },
+									{ value: "release-new", label: t("gaming.sortReleaseNew") },
+									{ value: "release-old", label: t("gaming.sortReleaseOld") },
+									{ value: "followed-new", label: t("gaming.sortFollowedNew") },
+									{ value: "notes-desc", label: t("gaming.sortNotesDesc") },
+									{
+										value: "publisher-asc",
+										label: t("gaming.sortPublisherAsc"),
+									},
+								]}
+							/>
+						</div>
+						<GameFilters
+							metas={(games ?? []).map((game) => game.meta)}
+							value={filters}
+							onChange={setFilters}
+							onClear={clearFilters}
+							extraActive={favoriteGameId ? 1 : 0}
 						/>
+						<div>
+							<Button
+								variant={favoritesOnly ? "secondary" : "ghost"}
+								size="sm"
+								icon={favoritesOnly ? "star" : "star_border"}
+								iconFill={favoritesOnly}
+								aria-pressed={favoritesOnly}
+								onClick={() =>
+									updateFollowing({ favoritesOnly: !favoritesOnly })
+								}
+							>
+								{t("gaming.favoritesOnly")}
+								<span className="rounded bg-primary-container px-1.5 py-0.5 font-mono text-[10px] text-on-primary-container">
+									{favorites.length}
+								</span>
+							</Button>
+						</div>
 					</div>
+
+					<GamingTip
+						id={GAMING_TIP_IDS.followingSort}
+						title={t("gaming.sortTipTitle")}
+						className="mb-3"
+					>
+						{t("gaming.sortTipBody")}
+					</GamingTip>
+
+					<section
+						aria-labelledby="gaming-favorites"
+						className="mb-3 rounded-lg border border-outline-variant bg-surface-container-lowest p-3"
+					>
+						<h4
+							id="gaming-favorites"
+							className="mb-2 flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-on-surface-variant"
+						>
+							<Icon name="star" fill className="text-[14px] text-secondary" />
+							{t("gaming.favorites")}
+							<span className="font-mono text-[11px] text-on-tertiary-container">
+								{favorites.length}
+							</span>
+						</h4>
+						{favorites.length === 0 ? (
+							<p className="font-body text-body-sm text-on-surface-variant">
+								{t("gaming.favoritesEmpty")}
+							</p>
+						) : (
+							<>
+								<ul role="list" className="flex flex-wrap gap-2">
+									{favorites.map((game) => (
+										<li key={game.appId} className="min-w-0">
+											<button
+												type="button"
+												onClick={() => toggleFavoriteFilter(game)}
+												aria-pressed={favoriteGameId === game.appId}
+												title={
+													favoriteGameId === game.appId
+														? t("gaming.favoriteFilterOff", {
+																game: game.title,
+															})
+														: t("gaming.favoriteFilterOn", {
+																game: game.title,
+															})
+												}
+												className={
+													favoriteGameId === game.appId
+														? "flex max-w-full items-center gap-1.5 rounded-full border border-primary bg-primary-container px-2.5 py-0.5 font-label text-label-sm text-on-primary-container"
+														: "flex max-w-full items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary"
+												}
+											>
+												<Icon
+													name="star"
+													fill
+													className="shrink-0 text-[13px] text-secondary"
+												/>
+												<span className="truncate">{game.title}</span>
+											</button>
+										</li>
+									))}
+								</ul>
+								<p className="mt-2 font-body text-body-sm text-on-tertiary-container">
+									{favoriteGame
+										? t("gaming.favoriteFilterActive", {
+												game: favoriteGame.title,
+											})
+										: t("gaming.favoriteFilterHint")}
+								</p>
+							</>
+						)}
+					</section>
 
 					{filtered.length === 0 ? (
 						<GhostCard className="flex flex-col items-start gap-2">
 							<p className="font-label text-label-md text-on-surface">
-								{t("gaming.followingSearchEmpty")}
+								{favoriteGameId
+									? t("gaming.favoriteFilterNoMatch")
+									: favoritesOnly
+										? t("gaming.favoritesNoMatch")
+										: t("gaming.followingSearchEmpty")}
 							</p>
-							<Button variant="ghost" size="sm" onClick={() => setTerm("")}>
-								{t("gaming.filterAll")}
+							<Button
+								variant="ghost"
+								size="sm"
+								onClick={() => {
+									setTerm("");
+									resetFollowing();
+								}}
+							>
+								{t("gaming.favoritesShowAll")}
 							</Button>
 						</GhostCard>
 					) : (
@@ -176,6 +384,8 @@ export function FollowingNav({
 										onFetchArtwork={() => onFetchArtwork(game.appId)}
 										fetchingArtwork={fetchingArtworkAppId === game.appId}
 										artworkFailed={artworkErrorAppId === game.appId}
+										onToggleFavorite={() => onFavorite(game, !game.favorite)}
+										favoritePending={favoritePendingId === game.appId}
 										canLaunchSteam={canLaunchSteam}
 									/>
 								))}
@@ -212,6 +422,8 @@ function GameNavItem({
 	onFetchArtwork,
 	fetchingArtwork,
 	artworkFailed,
+	onToggleFavorite,
+	favoritePending,
 	canLaunchSteam,
 }: {
 	game: GamingGame;
@@ -223,11 +435,14 @@ function GameNavItem({
 	onFetchArtwork: () => void;
 	fetchingArtwork: boolean;
 	artworkFailed: boolean;
+	onToggleFavorite: () => void;
+	favoritePending: boolean;
 	canLaunchSteam: boolean;
 }) {
 	const { t } = useTranslation();
 	const [broken, setBroken] = useState(false);
 	const artwork = useGamingArtwork(game.artworkUrl);
+	const flags = gameFlags(game.title);
 	const showArt = Boolean(artwork) && !broken;
 	// Imported local games start with no artwork (and no network request).
 	// Offer an explicit, bounded Steam fetch only while nothing is known.
@@ -238,8 +453,8 @@ function GameNavItem({
 			<div
 				className={
 					selected
-						? "overflow-hidden rounded-xl border-2 border-primary bg-surface-container-low"
-						: "overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low"
+						? "relative overflow-hidden rounded-xl border-2 border-primary bg-surface-container-low"
+						: "relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low"
 				}
 			>
 				<button
@@ -291,8 +506,41 @@ function GameNavItem({
 								<Badge label={t("gaming.localInstalled")} />
 							) : null}
 							{owned ? <Badge label={t("gaming.inSteamLibrary")} /> : null}
+							{flags.test ? (
+								<Badge label={t("gaming.badgeTest")} tone="warning" />
+							) : null}
+							{flags.demo ? (
+								<Badge label={t("gaming.badgeDemo")} tone="secondary" />
+							) : null}
 						</span>
 					</span>
+				</button>
+				<button
+					type="button"
+					onClick={onToggleFavorite}
+					aria-pressed={game.favorite}
+					aria-label={
+						game.favorite
+							? t("gaming.favoriteRemove", { game: game.title })
+							: t("gaming.favoriteAdd", { game: game.title })
+					}
+					title={
+						game.favorite
+							? t("gaming.favoriteRemove", { game: game.title })
+							: t("gaming.favoriteAdd", { game: game.title })
+					}
+					disabled={favoritePending}
+					className={
+						game.favorite
+							? "absolute start-2 top-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 p-0 text-secondary disabled:opacity-60"
+							: "absolute start-2 top-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface/90 p-0 text-on-surface-variant transition-colors hover:text-secondary disabled:opacity-60"
+					}
+				>
+					<Icon
+						name={game.favorite ? "star" : "star_border"}
+						fill={game.favorite}
+						className="text-[20px]"
+					/>
 				</button>
 				<div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant px-3 py-2">
 					{canLaunchSteam ? (
@@ -357,9 +605,23 @@ function GameNavItem({
 	);
 }
 
-function Badge({ label }: { label: string }) {
+function Badge({
+	label,
+	tone = "neutral",
+}: {
+	label: string;
+	tone?: "neutral" | "warning" | "secondary";
+}) {
+	const className =
+		tone === "warning"
+			? "bg-warning/15 text-warning"
+			: tone === "secondary"
+				? "bg-secondary-container text-on-secondary-container"
+				: "bg-surface-container-high text-on-surface-variant";
 	return (
-		<span className="rounded bg-surface-container-high px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider text-on-surface-variant">
+		<span
+			className={`rounded px-1.5 py-0.5 font-label text-[10px] uppercase tracking-wider ${className}`}
+		>
 			{label}
 		</span>
 	);
@@ -368,4 +630,57 @@ function Badge({ label }: { label: string }) {
 function initials(title: string): string {
 	const parts = title.trim().split(/\s+/).slice(0, 2);
 	return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
+}
+
+/** Local, stable sort over the followed list (provider data only). */
+function sortGames(games: GamingGame[], sort: SortKey): GamingGame[] {
+	const list = games.slice();
+	const byTitle = (a: GamingGame, b: GamingGame) =>
+		a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
+	switch (sort) {
+		case "title-desc":
+			return list.sort((a, b) => byTitle(b, a));
+		case "release-new":
+		case "release-old": {
+			const direction = sort === "release-new" ? -1 : 1;
+			return list.sort((a, b) => {
+				const left = releaseTime(a.releaseDate);
+				const right = releaseTime(b.releaseDate);
+				if (left === null && right === null) return byTitle(a, b);
+				if (left === null) return 1;
+				if (right === null) return -1;
+				return (left - right) * direction;
+			});
+		}
+		case "followed-new":
+			return list.sort((a, b) => b.followedAt - a.followedAt);
+		case "notes-desc":
+			return list.sort((a, b) => b.noteCount - a.noteCount || byTitle(a, b));
+		case "publisher-asc":
+			return list.sort((a, b) => {
+				const left = a.publisher ?? "\uffff";
+				const right = b.publisher ?? "\uffff";
+				return (
+					left.localeCompare(right, undefined, { sensitivity: "base" }) ||
+					byTitle(a, b)
+				);
+			});
+		default:
+			return list.sort(byTitle);
+	}
+}
+
+/** Steam's release date is free text; null when it cannot be parsed. */
+function releaseTime(value: string | null): number | null {
+	if (!value) return null;
+	const parsed = Date.parse(value);
+	if (Number.isFinite(parsed)) return parsed;
+	// Steam also uses "Q3 2025", "Coming soon" and similar. Only a concrete
+	// quarter can be ordered; everything else sorts after dated titles.
+	const quarter = /^Q([1-4])\s+(\d{4})$/i.exec(value.trim());
+	if (quarter) {
+		const month = (Number(quarter[1]) - 1) * 3;
+		return Date.UTC(Number(quarter[2]), month, 1);
+	}
+	return null;
 }

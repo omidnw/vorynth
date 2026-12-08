@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SidebarNavItem } from "@/components/shell/SidebarNav";
 import { ArchiveNavGroup } from "@/components/shell/ArchiveNavGroup";
 import { DocsNavGroup } from "@/components/shell/DocsNavGroup";
+import { GamingNavGroup } from "@/components/shell/GamingNavGroup";
 import { PluginNavGroup } from "@/components/shell/PluginNavGroup";
 import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { NotificationCenter } from "@/features/notifications/NotificationCenter.js";
@@ -70,13 +71,15 @@ export function ShellLayout() {
 
 	const openHistory = () => {
 		// Context-aware default: briefings on /brief, generated on /profile,
-		// searches everywhere else.
+		// Gaming's own history on /gaming, searches everywhere else.
 		const path = location.pathname;
-		const scope: HistoryScope = path.startsWith("/brief")
-			? "brief"
-			: path.startsWith("/profile")
-				? "generated"
-				: "search";
+		const scope: HistoryScope = path.startsWith("/gaming")
+			? "gaming"
+			: path.startsWith("/brief")
+				? "brief"
+				: path.startsWith("/profile")
+					? "generated"
+					: "search";
 		openDrawer(scope);
 	};
 
@@ -113,13 +116,7 @@ export function ShellLayout() {
 						icon="storage"
 						label={t("nav.sources")}
 					/>
-					{gamingEnabled ? (
-						<SidebarNavItem
-							to="/gaming"
-							icon="sports_esports"
-							label={t("nav.gaming")}
-						/>
-					) : null}
+					{gamingEnabled ? <GamingNavGroup /> : null}
 					{showPlugins ? (
 						<SidebarNavItem
 							to="/plugins"

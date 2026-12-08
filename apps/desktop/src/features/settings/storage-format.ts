@@ -2,16 +2,9 @@
  * Byte/duration formatting for the Storage & Usage settings (v1.8.0).
  *
  * Plain base-1024 units — the numbers the user sees match what the OS file
- * manager reports. Kept local to this feature; MediaPage has its own copy.
+ * manager reports.
  */
-export function formatBytes(bytes: number): string {
-	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-	if (bytes < 1024) return `${bytes} B`;
-	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-	if (bytes < 1024 * 1024 * 1024)
-		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-	return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
+export { formatBytes } from "@/lib/format-bytes.js";
 
 /** Seconds → "3h 12m" / "45m" / "42s". */
 export function formatDuration(seconds: number): string {

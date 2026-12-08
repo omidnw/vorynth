@@ -19,6 +19,8 @@ export const LLM_ERROR_CODE_TO_KEY: Record<string, string> = {
 	LLM_KEY_UNDECRYPTABLE: "llmError.keyUndecryptable",
 	LLM_AUTH_FAILED: "llmError.authFailed",
 	LLM_RATE_LIMITED: "llmError.rateLimited",
+	LLM_OVERLOADED: "llmError.overloaded",
+	LLM_TIMEOUT: "llmError.timeout",
 	LLM_UNREACHABLE: "llmError.unreachable",
 	LLM_ERROR: "llmError.error",
 };

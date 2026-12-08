@@ -8,7 +8,7 @@ import { create } from "zustand";
  * owns the interaction state: whether the drawer is open, whether we're in
  * list or detail view, multi-select state, and the entry currently shown.
  */
-export type HistoryScope = "search" | "brief" | "generated";
+export type HistoryScope = "search" | "brief" | "generated" | "gaming";
 
 interface HistoryState {
 	open: boolean;

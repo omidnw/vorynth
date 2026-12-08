@@ -458,6 +458,34 @@ export const he: TranslationCatalog = {
 		ollamaCloudHint:
 			"השירות המאוחסן של Ollama — מודלים גדולים ללא GPU מקומי. דורש מפתח API מ-ollama.com/settings/keys.",
 		removeAria: "הסרה",
+
+		editTitle: "עריכת ספק",
+		editModel: "עריכת מודל",
+		editAria: "עריכת {{label}}",
+		apiKeyKeep: "השאירו ריק כדי לשמור על המפתח הקיים",
+		saveChanges: "שמירת שינויים",
+		browseModels: "עיון במודלים",
+		browseModelsHint: "טעינת רשימת המודלים של הספק",
+		browseModelsSaveFirst: "שמרו את הספק תחילה, ואז עיינו ברשימת המודלים.",
+		loadingModels: "טוען…",
+		hideModels: "הסתרת מודלים",
+		modelHintLabel: "דוגמה:",
+		modelsUnavailable:
+			"לא ניתן לטעון את רשימת המודלים. הזינו את מזהה המודל ידנית.",
+		modelCatalog: "{{count}} מודלים · {{text}} מייצרים טקסט",
+		refreshModels: "רענון",
+		modelsFallback:
+			"הרשימה החיה אינה זמינה — מוצגים מודלים יציבים מוכרים. אפשר להקליד כל מזהה.",
+		pickModel: "בחרו מודל",
+		modelSearch: "חיפוש מודלים",
+		modelSearchEmpty: "אין מודל מתאים",
+		pickModelHint: "בחרו מודל כדי לראות תגיות ומגבלות.",
+		textGenerationYes: "יצירת טקסט",
+		textGenerationNo: "ללא יצירת טקסט",
+		deprecatedModel: "מיושן",
+		contextWindow: "הקשר {{tokens}} טוקנים",
+		maxOutput: "פלט מקסימלי {{tokens}} טוקנים",
+		noTextGeneration: "ללא טקסט",
 		modelRequired: "הזינו את שם המודל.",
 		geminiDocs: "מודלים של Gemini: ",
 		geminiFreeTip:
@@ -1739,6 +1767,8 @@ export const he: TranslationCatalog = {
 		rateLimited: "ספק ה-AI מגביל את הבקשות. המתינו רגע ונסו שוב.",
 		unreachable: "לא ניתן היה להגיע לספק ה-AI. בדקו את החיבור ונסו שוב.",
 		error: "בקשת ה-AI נכשלה. נסו שוב.",
+		overloaded: "ספק ה-AI עמוס כעת. המתינו רגע ונסו שוב.",
+		timeout: "ספק ה-AI לקח יותר מדי זמן. ייתכן שהוא עמוס — נסו שוב.",
 	},
 	// v1.8.0 — באנר עדכון גלובלי.
 	updates: {
@@ -1849,7 +1879,7 @@ export const he: TranslationCatalog = {
 		localUsing: "משתמש בספריית Steam של המכשיר",
 		localModeBadge: "מצב מקומי",
 		localNote:
-			"המצב המקומי מחפש רק במשחקי Steam המותקנים. גילוי ציבורי ושאילת מטא-נתונים כבויים, בלי נפילה חוזרת שקטה.",
+			"מצב מקומי מחפש רק משחקי Steam מותקנים. גילוי ציבורי כבוי. כשהרענון ברקע פועל, Vorynth שומר פרטי חנות Steam רשמיים (ז'אנר, תאריך יציאה) כדי שהמיון והסינון יעבדו — כבו את המתג כדי למנוע בקשות רקע.",
 		localOnlineNotes:
 			"הערות של משחקים מיובאים עדיין דורשות בקשה מקוונת ל-Steam.",
 		localSignInNote:
@@ -1861,6 +1891,9 @@ export const he: TranslationCatalog = {
 		localDisconnectMessage:
 			"המשחקים חוזרים למצב ציבורי. המשחקים במעקב וההערות השמורות נשארים במכשיר.",
 		localInstalled: "מותקן",
+
+		badgeTest: "בדיקה",
+		badgeDemo: "דמו",
 		localInstalledNote:
 			"אלה משחקים המותקנים במכשיר — לא רשימת רכישה, בעלות או החנות המלאה.",
 		localFilterAll: "כל המותקנים",
@@ -1875,7 +1908,7 @@ export const he: TranslationCatalog = {
 		localLibraryTitle: "ייבוא מספריית Steam",
 		localLibraryHint:
 			"בחרו את המשחקים המותקנים למעקב. הייבוא משתמש רק במטא-נתונים מקומיים — בלי רשת, גילוי או הורדת הערות.",
-		localSearchPlaceholder: "חיפוש במשחקים מותקנים",
+		localSearchPlaceholder: "חיפוש משחקים מותקנים — שם, מפיץ או מפתח",
 		localNoGames:
 			"לא נמצאו משחקים מותקנים. אם Steam מותקן במיקום לא סטנדרטי הוא עשוי לא להתגלות.",
 		localSelected: "{{count}} נבחרו",
@@ -1955,6 +1988,15 @@ export const he: TranslationCatalog = {
 		imagePreviewTitle: "תמונת הערת תיקון",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "לא ניתן היה לטעון את התמונה מ-CDN של Steam.",
+
+		imageLoading: "טוען תמונה…",
+		imageSizeProgress: "{{loaded}} מתוך {{total}} · {{percent}}%",
+		imageSizeUnknown: "{{loaded}} הורדו",
+		imageRemaining: "נותרו {{remaining}}",
+		imageLoadFailed: "התמונה לא נטענה.",
+		imageReload: "טעינה מחדש",
+		imageCreditLine:
+			"{{game}} · {{note}} — מקור: Steam (Valve) · נשמר עם Vorynth",
 		imageSaved: "נשמר במכשיר הזה",
 		imageSave: "שמור ב-Vorynth",
 		imageSaving: "שומר…",
@@ -1979,6 +2021,8 @@ export const he: TranslationCatalog = {
 		imagesEmptyBody:
 			"פתח הערת תיקון, בחר תמונה ולחץ שמור בתצוגה המקדימה. התמונות נשארות במכשיר עד שתסיר אותן.",
 		imagesOpenNote: "פתח את הערת התיקון",
+
+		imagesPreviewAria: "תצוגה מקדימה של התמונה השמורה מ־{{game}}",
 		imagesSavedAt: "נשמר {{date}}",
 		imagesDeleteTitle: "להסיר את התמונה השמורה?",
 		imagesDeleteMessage: "התמונה תימחק מהמכשיר. הערת התיקון השמורה נשארת.",
@@ -2050,11 +2094,24 @@ export const he: TranslationCatalog = {
 		aiCompare: "השוואה",
 		aiBriefHint: "הגרסה הקצרה: מה השתנה ולמה זה חשוב.",
 		aiSummaryHint: "קריאה מפורטת ומובנית של התיקון האחרון.",
-		aiCompareHint: "השוו את התיקון האחרון לתיקון קודם שתבחרו.",
+		aiCompareHint:
+			"השוו שתי הערות שמורות בטווח שנבחר; אתם בוחרים את שני הצדדים.",
+		aiCompareSides: "השוואת שתי הערות",
+		aiLatestLabel: "ההערה הראשונה",
 		aiBaselineLabel: "להשוות מול",
-		aiNoEarlier: "אין עדיין תיקון קודם שמור להשוואה.",
+		aiNoEarlier:
+			"נדרשת הערה שמורה שנייה בטווח הזה כדי להשוות. רעננו את המשחק או בחרו טווח אחר.",
+		aiCompareMixedTip:
+			"אפשר להשוות כאן הערת תיקון עם הכרזה, אבל זה כמעט ולא הגיוני — בחרו שתי הערות מאותו סוג להשוואה משמעותית.",
+		aiInvalidSelection: "בחרו הערות שמורות מהמשחק הזה בטווח שנבחר.",
 		aiGenerating: "יוצר…",
 		aiGeneratedAt: "נוצר ב-{{when}}",
+
+		aiRegenerate: "יצירה מחדש",
+		aiRegenerating: "יוצר מחדש…",
+		aiRegenerateHint:
+			"הפעלת ה-AI שוב על אותן הערות ושמירת רשומה חדשה בהיסטוריה.",
+		aiRegenerateFailed: "לא ניתן היה ליצור מחדש את הניתוח. נסו שוב.",
 		aiNoEvidence: "ה-AI לא החזיר טענות שניתן לאמת מול ההערות המצוטטות.",
 		aiHistoryTitle: "היסטוריית משחקים",
 		aiHistoryHint:
@@ -2093,13 +2150,31 @@ export const he: TranslationCatalog = {
 		aiCitationArchived: "ראיות ארכיוניות מהניתוח השמור",
 		aiHighlightedPassage: "הקטע המצוטט המודגש",
 		aiCitationLoading: "פותח את הקטע המצוטט…",
-		followingSearchPlaceholder: "חיפוש משחקים במעקב",
+		followingSearchPlaceholder: "חיפוש לפי שם, AppID, מפיץ או מפתח",
 		followingShowing: "מציג {{shown}} מתוך {{total}}",
+
+		favorites: "מועדפים",
+		favoritesOnly: "מועדפים בלבד",
+		favoritesEmpty:
+			"אין מועדפים עדיין. השתמשו בכוכב על משחק כדי לנעוץ אותו כאן.",
+		favoriteFilterOn: "הצג רק את {{game}}",
+		favoriteFilterOff: "הפסק להציג רק את {{game}}",
+		favoriteFilterActive:
+			"מוצג רק {{game}}. לחצו שוב על המועדף או נקו מסננים כדי להציג את כל המשחקים.",
+		favoriteFilterHint:
+			"לחצו על מועדף כדי להציג רק את המשחק הזה; לחצו שוב כדי להציג הכל.",
+		favoriteFilterNoMatch:
+			"המועדף הנבחר מוסתר על ידי החיפוש או המסננים הנוכחיים.",
+		favoritesNoMatch: "אין מועדפים שתואמים לחיפוש או למסננים הנוכחיים.",
+		favoritesShowAll: "הצג את כל המשחקים",
+		favoriteAdd: "הוספת {{game}} למועדפים",
+		favoriteRemove: "הסרת {{game}} מהמועדפים",
 		followingSearchEmpty: "אין משחק במעקב שמתאים לחיפוש הזה.",
 		loadMore: "הצג עוד",
 		localCombinedCount:
 			"{{installed}} מותקנים · {{account}} נוספים בספריית Steam — מציג {{shown}} מתוך {{total}}",
-		localSearchCombinedPlaceholder: "חיפוש משחקים מותקנים או בספריית Steam",
+		localSearchCombinedPlaceholder:
+			"חיפוש משחקים מותקנים או בספריית Steam — שם, מפיץ או מפתח",
 		localOwnedSearchHint:
 			"משחקים בספריית Steam שאינם מותקנים נכללים בחיפוש שלמעלה. מעקב אחריהם משתמש בנתוני חנות Steam (מקוון).",
 		noteImageAlt: "תמונת הערת תיקון מתוך {{game}}",
@@ -2111,7 +2186,7 @@ export const he: TranslationCatalog = {
 			"מוסיף את משחקים לסרגל הצד ושומר על הערות מעודכנות. כיבוי מסתיר את העמוד ועוצר בקשות, אך שומר על הנתונים עד שתנקו אותם.",
 		settingsAutoRefresh: "רענון ברקע",
 		settingsAutoRefreshHint:
-			"בודק משחקים במעקב כל 30 דקות כשמשחקים פעיל. כבוי = רק כפתור הרענון.",
+			"בודק משחקים במעקב כל 30 שניות ברקע; כל משחק מתרענן לכל היותר כל 30 דקות, ופרטי Steam נשמרים כדי שהסינון והמיון ימשיכו לעבוד. כבוי = רק כפתור הרענון מביא נתונים.",
 		settingsTitleSearch: "מציאת משחקים לפי שם (Wikidata)",
 		settingsTitleSearchHint:
 			"ממפה שם שהוקלד ל-Steam AppID דרך Wikidata (ללא מפתח). כבוי = הוספה לפי AppID בלבד.",
@@ -2127,5 +2202,126 @@ export const he: TranslationCatalog = {
 		settingsClearTitle: "לנקות את מטמון המשחקים?",
 		settingsClearMessage:
 			"ההערות והתמונות השמורות יוסרו מהמכשיר. המשחקים במעקב יישארו וההערות יורדו שוב ברענון הבא.",
+		navGamingExpand: "פתיחת תפריט המשחקים",
+		navGamingCollapse: "סגירת תפריט המשחקים",
+		tabGaming: "משחקים",
+		titleGaming: "היסטוריית משחקים",
+		fromGaming: "מהמשחקים",
+		tipDismiss: "לא להציג שוב",
+		detailsTitle: "פרטים",
+		detailsHint: "מידע ציבורי מחנות Steam עבור המשחק.",
+		detailsShow: "הצגת פרטים",
+		detailsHide: "הסתרת פרטים",
+		detailsLoading: "טוען פרטי Steam…",
+		detailsError: "פרטי Steam אינם זמינים כעת. נסו שוב בעוד רגע.",
+		detailsTipTitle: "מאיפה המידע",
+		detailsTipBody:
+			"הפרטים נשלפים מדף החנות הציבורי של Steam רק כשפותחים את הפאנל. אין צורך בחשבון או במפתח.",
+		detailsType: "סוג",
+		detailsReleased: "תאריך יציאה",
+		detailsComingSoon: "בקרוב",
+		detailsDevelopers: "מפתח",
+		detailsPublishers: "מפיץ",
+		detailsGenres: "ז'אנרים",
+		detailsCategories: "תכונות",
+		detailsPlatforms: "פלטפורמות",
+		detailsPrice: "מחיר",
+		detailsFree: "חינם",
+		detailsLanguages: "שפות",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "ביקורות Steam",
+		detailsWebsite: "אתר רשמי",
+		detailsScreenshots: "צילומי מסך",
+		detailsScreenshotAlt: "צילום מסך מ־{{game}}",
+
+		detailsScreenshotOpen: "תצוגה מקדימה של צילום מסך מ־{{game}}",
+		detailsAbout: "אודות המשחק",
+		detailsFetched: "נשלף {{when}}",
+		detailsSource: "מקור: חנות Steam (Valve)",
+		platformWindows: "Windows",
+		platformMac: "macOS",
+		platformLinux: "Linux",
+		aiJobTipTitle: "הניתוחים רצים ברקע",
+		aiJobTipBody:
+			"תקציר, סיכום והשוואה מפעילים משימת משחקים כדי שתוכלו להמשיך לקרוא. התוצאה נשמרת בהיסטוריית המשחקים עם המקורות.",
+		aiScope: "מכסה: {{scope}}",
+
+		aiCoversLabel: "מכסה",
+		aiScopeNewest: "ההערה החדשה ביותר",
+		aiWillAnalyze: "ינתח: {{title}} · {{date}}",
+		aiBriefScoped: "תקציר ({{scope}})",
+		aiSummaryScoped: "סיכום ({{scope}})",
+		aiScopeEmpty: "אין עדיין הערות שמורות מסוג זה. בחרו סינון אחר או רעננו.",
+		aiInvalid:
+			"תגובת ה-AI הייתה חסרה. לחצו נסו שוב — הניסיון השני מצליח בדרך כלל.",
+		sortLabel: "מיון משחקים",
+		sortTitleAsc: "שם א׳ → ת׳",
+		sortTitleDesc: "שם ת׳ → א׳",
+		sortReleaseNew: "החדש ביותר",
+		sortReleaseOld: "הישן ביותר",
+		sortFollowedNew: "נוסף לאחרונה",
+		sortNotesDesc: "הכי הרבה הערות",
+		sortPublisherAsc: "מפיץ א׳ → ת׳",
+
+		sortInstalledFirst: "מותקנים ראשונים",
+		sortMostPlayed: "הכי משוחקים",
+		sortGenreLabel: "סינון לפי ז'אנר",
+		sortGenreAll: "כל הז'אנרים",
+
+		filtersTitle: "מסננים",
+		filtersActive: "{{count}} פעילים",
+		filtersClear: "ניקוי מסננים",
+		filtersMissingMeta:
+			"ל-{{count}} משחקים אין עדיין פרטים שמורים והם מוסתרים כשמסנני המטא-נתונים פעילים.",
+		filtersSearch: "חיפוש ערכים",
+
+		filtersFree: "חינם",
+		filtersPaid: "בתשלום",
+		filtersRelease2y: "יצא בשנתיים האחרונות",
+		filtersRelease5y: "יצא בחמש השנים האחרונות",
+		filtersRelease10y: "יצא בעשר השנים האחרונות",
+		sortTipTitle: "מיינו וסננו את המשחקים",
+		sortTipBody:
+			"סדרו לפי שם, תאריך יציאה או מספר הערות, וצמצמו לפי ז'אנר כשסטים מכיר אותו.",
+		libraryFirstThreeTitle: "מוצגים רק שלושת הראשונים",
+		libraryFirstThreeBody:
+			"בספרייה שלכם יש כאן {{total}} משחקים. בחרו את המוצגים או השתמשו בהצגת הכול כדי לראות את הרשימה המלאה.",
+		localImportAll: "ייבוא הכול ({{count}})",
+		localImportAllTitle: "לייבא כל משחק מותקן?",
+		localImportAllMessage:
+			"{{count}} משחקים שאינם במעקב יתווספו למשחקים. מותקנים משתמשים במידע מקומי; משחקי ספריית Steam מנוהלים דרך חנות Steam (מקוון).",
+		localImportFollowed: "{{count}} נוספו למעקב מספריית Steam.",
+		localImportAllConfirm: "ייבוא {{count}} משחקים",
+		steamLibraryTipTitle: "כדי לטעון את כל הספרייה",
+		steamLibraryTipBody:
+			"Vorynth יכול להציג את כל משחקי חשבון Steam שלכם, לא רק המותקנים, אבל זה דורש מפתח Steam Web API אישי וחינמי מ-Valve.",
+		ownedExplain:
+			"טוען את כל ספריית חשבון Steam כדי למצוא ולעקוב אחרי משחקים שאינם מותקנים כאן.",
+		ownedValveBold: "Valve דורשת מפתח Steam Web API אישי וחינמי לחיפוש הזה.",
+		settingsDataTitle: "נתוני משחקים",
+		settingsDataHint:
+			"בטלו מעקב אחר כל המשחקים, או מחקו סוג אחד של נתוני משחקים בכל פעם. המחיקה קבועה.",
+		settingsUnfollowAll: "ביטול מעקב אחר כל המשחקים",
+		settingsUnfollowAllTitle: "לבטל מעקב אחר כל המשחקים?",
+		settingsUnfollowAllMessage:
+			"כל המשחקים במעקב וההערות והתמונות השמורות שלהם יוסרו מהמכשיר. תמונות שמורות והיסטוריית משחקים יישארו עד שתמחקו אותן.",
+		settingsDeleteHistory: "מחיקת היסטוריית ניתוח",
+		settingsDeleteImages: "מחיקת תמונות שמורות",
+		settingsDeleteOwned: "מחיקת ספריית Steam שנטענה",
+		settingsDeleteAll: "מחיקת כל נתוני המשחקים",
+		settingsDeleteTitle: "למחוק את נתוני המשחקים האלה?",
+		settingsDeleteConfirm: "מחיקה",
+		settingsDeleteMessage_history:
+			"הניתוחים השמורים (תקציר, סיכום, השוואה) יוסרו מהמכשיר.",
+		settingsDeleteMessage_images:
+			"כל תמונות הערות התיקון השמורות יוסרו מהמכשיר.",
+		settingsDeleteMessage_owned:
+			"רשימת משחקי חשבון Steam השמורה תוסר. המשחקים במעקב יישארו.",
+		settingsDeleteAllTitle: "למחוק את כל נתוני המשחקים?",
+		settingsDeleteAllMessage:
+			"כל משחק במעקב, הערה, תמונה, ניתוח ורשימת ספריית Steam יוסרו מהמכשיר. אין דרך חזרה.",
+		settingsDeleteDone: "נמחק. נתוני המשחקים הוסרו מהמכשיר.",
+		settingsDeleteFailed: "לא ניתן היה למחוק את נתוני המשחקים. נסו שוב.",
+		settingsResetTips: "הצגת טיפים של משחקים שוב",
 	},
 };

@@ -314,7 +314,9 @@ describe("wikidata discovery — mapping", () => {
 		await discovery.searchByTitle("The Finals");
 		expect(calls.length).toBeGreaterThan(0);
 		for (const call of calls) {
-			expect(call.headers["user-agent"]).toMatch(/Vorynth\/1\.8\.4/);
+			// The UA carries whatever version ships; assert its shape, not a
+			// specific release (version bumps must not break this contract).
+			expect(call.headers["user-agent"]).toMatch(/Vorynth\/\d+\.\d+\.\d+/);
 			expect(call.headers["user-agent"]).toContain("github.com/omidnw/vorynth");
 		}
 	});

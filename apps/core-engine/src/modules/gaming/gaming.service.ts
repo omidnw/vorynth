@@ -13,11 +13,14 @@ import { createHash } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { desc, eq, ne } from "drizzle-orm";
+import { desc, eq, inArray, ne } from "drizzle-orm";
 import type {
 	FollowGamingGameInput,
 	GamingCacheStats,
+	GamingDataDeletionResult,
+	GamingDataTarget,
 	GamingGame,
+	GamingGameDetails,
 	GamingLimits,
 	GamingMode,
 	GamingNote,
@@ -38,9 +41,12 @@ import {
 	resolveGamingImagesDir,
 } from "../../db/paths.js";
 import {
+	gamingAppDetails,
 	gamingArtwork,
 	gamingGames,
+	gamingIntelligence,
 	gamingNotes,
+	gamingOwnedCache,
 	gamingSavedImages,
 	type GamingArtworkRow,
 	type GamingGameRow,
@@ -71,6 +77,12 @@ import {
 	type SteamLibraryScan,
 } from "./steam-local.js";
 import { detectSteamAccount } from "./steam-account.js";
+import { SteamStoreService } from "./steam-store.service.js";
+import {
+	normalizeGameDetails,
+	splitLabels,
+	toGameMeta,
+} from "./gaming-meta.js";
 import {
 	SteamGamingProvider,
 	STEAM_ARTWORK_HOST_SUFFIX,
@@ -119,6 +131,11 @@ const MAX_NOTES_PER_REFRESH = 50;
 const MAX_SAVED_IMAGES = 200;
 const MAX_SAVED_IMAGE_BYTES = 60 * 1024 * 1024;
 const MAX_SAVED_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
+/** Explicit Details opens refresh after 10 minutes; background fills at 7 days. */
+const DETAILS_FRESH_MS = 10 * 60 * 1000;
+const DETAILS_BACKGROUND_TTL_MS = 7 * 86_400_000;
+/** One catalog fetch per tick keeps Steam's rate/daily caps healthy. */
+const DETAILS_PER_TICK = 1;
 
 /** The tiny slice of HistoryService this module needs (settings store). */
 export interface GamingSettingsReader {
@@ -133,7 +150,12 @@ export interface GamingPluginGate {
 
 /** The tiny slice of SchedulerService this module needs. */
 export interface GamingScheduler {
-	every(intervalMs: number, name: string, job: () => Promise<void>): () => void;
+	every(
+		intervalMs: number,
+		name: string,
+		job: () => Promise<void>,
+		quiet?: boolean,
+	): () => void;
 }
 
 export interface GamingServiceOptions {
@@ -163,6 +185,8 @@ export class GamingService implements OnModuleInit {
 	private readonly discovery: GamingDiscovery;
 	private readonly steamRoots: string[] | undefined;
 	private readonly localScanTtlMs: number;
+	/** Guards the 30s background tick against overlapping runs. */
+	private backgroundTickBusy = false;
 	/** Last opt-in library scan (in-memory only; never persisted). */
 	private lastScan: { at: number; scan: SteamLibraryScan } | null = null;
 
@@ -179,6 +203,9 @@ export class GamingService implements OnModuleInit {
 		@Inject(SchedulerService) private readonly scheduler: GamingScheduler,
 		@Optional() provider?: GamingProvider,
 		@Optional() options: GamingServiceOptions = {},
+		@Optional()
+		@Inject(SteamStoreService)
+		private readonly store?: SteamStoreService,
 	) {
 		this.provider = provider ?? new SteamGamingProvider();
 		this.minSpacingMs = options.minSpacingMs ?? MIN_REQUEST_SPACING_MS;
@@ -203,9 +230,17 @@ export class GamingService implements OnModuleInit {
 		// disabled plugin keeps its cache until the user clears it.
 		void this.pruneIfEnabled();
 		if (this.disableScheduler) return;
-		this.scheduler.every(this.refreshIntervalMs, "gaming-refresh", async () => {
-			await this.refreshAll(false);
-		});
+		// v1.8.5 — a quiet 30s pass: refresh games that are due (the 30-minute
+		// per-game interval still applies) and fill one missing app-details
+		// cache entry. It runs on the scheduler, never as a visible job.
+		this.scheduler.every(
+			30_000,
+			"gaming-refresh",
+			async () => {
+				await this.backgroundTick();
+			},
+			true,
+		);
 	}
 
 	/** Prune only while the plugin is enabled (a no-op opt-out keeps data). */
@@ -215,6 +250,156 @@ export class GamingService implements OnModuleInit {
 		} catch (err) {
 			this.logger.warn(`gaming cache prune failed: ${errMessage(err)}`);
 		}
+	}
+
+	/**
+	 * v1.8.5 background pass (every 30s, no jobs entry).
+	 *
+	 * `refreshAll(false)` is cheap when nothing is due, so the 30-minute
+	 * per-game refresh cadence is preserved while a followed game's status is
+	 * re-checked often. Then exactly one missing/stale app-details entry is
+	 * filled — followed games first, then installed/local and account-library
+	 * games — so sorting and genre filters keep working for followed AND
+	 * unfollowed library titles without hammering Steam.
+	 */
+	private async backgroundTick(): Promise<void> {
+		if (this.backgroundTickBusy) return;
+		this.backgroundTickBusy = true;
+		try {
+			if (!(await this.plugins.isEnabled(GAMING_PLUGIN_ID))) return;
+			// Background work is opt-in: turning "Refresh in the background"
+			// off means only the explicit Refresh/Details actions fetch.
+			if (!this.setting("gaming.autoRefresh", true)) return;
+			await this.refreshAll(false);
+			await this.enrichOneDetail();
+		} catch (err) {
+			this.logger.warn(`gaming background tick failed: ${errMessage(err)}`);
+		} finally {
+			this.backgroundTickBusy = false;
+		}
+	}
+
+	/** Fill one missing/stale app-details entry (followed → installed → owned). */
+	private async enrichOneDetail(): Promise<void> {
+		if (!this.store) return;
+		const candidates = this.detailCandidates();
+		if (candidates.length === 0) return;
+		const cached = this.appDetailsRows(candidates);
+		const now = Date.now();
+		let picked = 0;
+		for (let index = 0; index < DETAILS_PER_TICK; index += 1) {
+			const appId = candidates.find((id) => {
+				const at = cached.get(id);
+				return at === undefined || now - at > DETAILS_BACKGROUND_TTL_MS;
+			});
+			if (!appId) return;
+			try {
+				const details = await this.store.appDetails(appId);
+				if (!details) return;
+				await this.storeDetails(appId, details);
+				cached.set(appId, details.fetchedAt);
+				picked += 1;
+			} catch (err) {
+				this.logger.debug(
+					`gaming detail enrichment paused (${appId}): ${errMessage(err)}`,
+				);
+				return;
+			}
+		}
+		if (picked > 0) {
+			this.logger.debug(`gaming metadata pass filled ${picked} app detail(s)`);
+		}
+	}
+
+	/** AppIds that need metadata, in priority order (deduplicated). */
+	private detailCandidates(): string[] {
+		const out = new Set<string>();
+		const games = this.db.rawDb
+			.prepare("SELECT app_id FROM gaming_games")
+			.all() as Array<{ app_id: string }>;
+		for (const row of games) out.add(row.app_id);
+		if (this.mode() === "local") {
+			try {
+				for (const app of this.scanLocal().apps) out.add(app.appId);
+			} catch {
+				/* Steam not readable — account library still counts */
+			}
+		}
+		try {
+			const rows = this.db.rawDb
+				.prepare("SELECT games FROM gaming_owned_cache")
+				.all() as Array<{ games: string }>;
+			for (const row of rows) {
+				const parsed = JSON.parse(row.games) as Array<{ appId?: unknown }>;
+				if (!Array.isArray(parsed)) continue;
+				for (const game of parsed) {
+					if (
+						typeof game?.appId === "string" &&
+						/^\d{1,10}$/.test(game.appId)
+					) {
+						out.add(game.appId);
+					}
+				}
+			}
+		} catch {
+			/* an unreadable cache is skipped, not fatal */
+		}
+		return [...out];
+	}
+
+	/** appId → fetchedAt for the given ids (one query, no payloads). */
+	private appDetailsRows(appIds: string[]): Map<string, number> {
+		if (appIds.length === 0) return new Map();
+		const rows = this.db.rawDb
+			.prepare(
+				`SELECT app_id, fetched_at FROM gaming_app_details
+				 WHERE app_id IN (${appIds.map(() => "?").join(",")})`,
+			)
+			.all(...appIds) as Array<{ app_id: string; fetched_at: number }>;
+		return new Map(rows.map((row) => [row.app_id, row.fetched_at]));
+	}
+
+	private async cachedDetails(
+		appId: string,
+	): Promise<{ details: GamingGameDetails; fetchedAt: number } | null> {
+		const rows = await this.db.db
+			.select()
+			.from(gamingAppDetails)
+			.where(eq(gamingAppDetails.appId, appId))
+			.limit(1);
+		const row = rows[0];
+		return row
+			? { details: row.payload, fetchedAt: row.fetchedAt.getTime() }
+			: null;
+	}
+
+	/** Persist one details payload and sync the followed-game metadata. */
+	private async storeDetails(
+		appId: string,
+		details: GamingGameDetails,
+	): Promise<void> {
+		const fetchedAt = new Date(details.fetchedAt);
+		await this.db.db
+			.insert(gamingAppDetails)
+			.values({ appId, payload: details, fetchedAt })
+			.onConflictDoUpdate({
+				target: gamingAppDetails.appId,
+				set: { payload: details, fetchedAt },
+			})
+			.run();
+		await this.applyDetails(appId, details);
+	}
+
+	/** Cached details for a set of AppIDs (library rows). */
+	private async detailsFor(
+		appIds: string[],
+	): Promise<Map<string, GamingGameDetails>> {
+		if (appIds.length === 0) return new Map();
+		const rows = await this.db.db
+			.select()
+			.from(gamingAppDetails)
+			.where(inArray(gamingAppDetails.appId, appIds));
+		return new Map(rows.map((row) => [row.appId, row.payload]));
 	}
 
 	// ── Status / settings ────────────────────────────────────────────────────
@@ -365,10 +550,17 @@ export class GamingService implements OnModuleInit {
 					.all() as Array<{ app_id: string }>
 			).map((row) => row.app_id),
 		);
-		return scan.apps.map((app) => ({
-			...app,
-			imported: imported.has(app.appId),
-		}));
+		const details = await this.detailsFor(scan.apps.map((app) => app.appId));
+		return scan.apps.map((app) => {
+			const meta = details.get(app.appId);
+			return {
+				...app,
+				imported: imported.has(app.appId),
+				releaseDate: meta?.releaseDate ?? null,
+				genres: meta?.genres ?? [],
+				meta: meta ? toGameMeta(meta) : null,
+			};
+		});
 	}
 
 	/** Case-insensitive/fuzzy title search limited to the local library. */
@@ -516,6 +708,14 @@ export class GamingService implements OnModuleInit {
 		} catch (err) {
 			this.logger.warn(`gaming artwork failed (${appId}): ${errMessage(err)}`);
 		}
+		// v1.8.5 — best-effort public app details (developer/publisher, release
+		// date, genres) so sorting and the Details panel work without a second
+		// click. Failure never blocks following.
+		try {
+			await this.enrichFromDetails(appId);
+		} catch (err) {
+			this.logger.warn(`gaming details failed (${appId}): ${errMessage(err)}`);
+		}
 		try {
 			await this.syncNotes(appId);
 			await this.db.db
@@ -624,9 +824,18 @@ export class GamingService implements OnModuleInit {
 			authorized && this.mode() === "local"
 				? new Set(this.scanLocal().apps.map((app) => app.appId))
 				: null;
-		return rows.map((row) =>
-			this.toGameDto(row, counts, installed ? installed.has(row.appId) : null),
-		);
+		const details = await this.detailsFor(rows.map((row) => row.appId));
+		return rows.map((row) => {
+			const meta = details.get(row.appId);
+			return {
+				...this.toGameDto(
+					row,
+					counts,
+					installed ? installed.has(row.appId) : null,
+				),
+				meta: meta ? toGameMeta(meta) : null,
+			};
+		});
 	}
 
 	/**
@@ -791,6 +1000,206 @@ export class GamingService implements OnModuleInit {
 			.where(eq(gamingGames.id, row.id))
 			.run();
 		return { removed: true };
+	}
+
+	/**
+	 * Pin or unpin a followed game (v1.8.5).
+	 *
+	 * A favorite is user ownership, not provider data: it survives refreshes,
+	 * and no provider response can set it. Local-mode follows stay private, so
+	 * an unauthorized caller cannot see or mutate them.
+	 */
+	async setFavorite(
+		appIdParam: string,
+		favorite: boolean,
+		authorized = true,
+	): Promise<GamingGame> {
+		await this.assertEnabled();
+		const appId = this.normalizeAppId(appIdParam);
+		const row = await this.gameRow(appId);
+		if (!row) {
+			throw new NotFoundException(`game ${appId} is not followed`);
+		}
+		if (!authorized && row.source === "local") {
+			throw new NotFoundException(`game ${appId} is not followed`);
+		}
+		await this.db.db
+			.update(gamingGames)
+			.set({ favorite })
+			.where(eq(gamingGames.id, row.id))
+			.run();
+		const updated = await this.gameRow(appId);
+		if (!updated) throw new Error("gaming: follow row vanished");
+		return this.toGameDto(updated);
+	}
+
+	/**
+	 * Unfollow every followed game (v1.8.5 — Settings). Removes games, notes and
+	 * artwork like a per-game unfollow; user-kept saved images and the Gaming
+	 * history are separate ownership and stay until the user deletes them.
+	 */
+	async unfollowAll(): Promise<{ removed: number }> {
+		// Explicit data removal is allowed while the plugin is off, exactly like
+		// Clear cache: turning Gaming off keeps data until the user removes it.
+		const games = await this.db.db
+			.select({ appId: gamingGames.appId })
+			.from(gamingGames);
+		await this.db.db.delete(gamingNotes).run();
+		const art = await this.db.db.select().from(gamingArtwork);
+		const dir = resolveGamingArtworkDir();
+		for (const row of art) {
+			await rm(join(dir, row.fileName), { force: true }).catch(() => undefined);
+		}
+		await this.db.db.delete(gamingArtwork).run();
+		await this.db.db.delete(gamingGames).run();
+		return { removed: games.length };
+	}
+
+	/**
+	 * Explicit, per-category Gaming data removal (v1.8.5 — Settings).
+	 *
+	 * `cache` keeps follows and user-kept images; `images`, `history` and
+	 * `owned` remove only that category; `all` clears every Gaming data class
+	 * (follows, notes, artwork, saved images, AI history, cached account list).
+	 * The caller confirms each target in the UI before it runs.
+	 */
+	async deleteData(
+		target: GamingDataTarget,
+	): Promise<GamingDataDeletionResult> {
+		const removed = {
+			games: 0,
+			notes: 0,
+			artwork: 0,
+			images: 0,
+			history: 0,
+			owned: 0,
+		};
+		const clearImages = async () => {
+			const rows = await this.db.db.select().from(gamingSavedImages);
+			const dir = resolveGamingImagesDir();
+			for (const row of rows) {
+				await rm(join(dir, row.fileName), { force: true }).catch(
+					() => undefined,
+				);
+			}
+			await this.db.db.delete(gamingSavedImages).run();
+			removed.images = rows.length;
+		};
+		const clearHistory = async () => {
+			const rows = await this.db.db
+				.select({ id: gamingIntelligence.id })
+				.from(gamingIntelligence);
+			await this.db.db.delete(gamingIntelligence).run();
+			removed.history = rows.length;
+		};
+		const clearOwned = async () => {
+			const rows = await this.db.db
+				.select({ steamId: gamingOwnedCache.steamId })
+				.from(gamingOwnedCache);
+			await this.db.db.delete(gamingOwnedCache).run();
+			removed.owned = rows.length;
+		};
+
+		if (target === "history") {
+			await clearHistory();
+		} else if (target === "images") {
+			await clearImages();
+		} else if (target === "owned") {
+			await clearOwned();
+		} else if (target === "cache") {
+			removed.notes = this.count("gaming_notes");
+			removed.artwork = this.count("gaming_artwork");
+			await this.clearCache();
+		} else if (target === "all") {
+			removed.games = this.count("gaming_games");
+			removed.notes = this.count("gaming_notes");
+			removed.artwork = this.count("gaming_artwork");
+			await this.unfollowAll();
+			await clearImages();
+			await clearHistory();
+			await clearOwned();
+			await this.db.db.delete(gamingAppDetails).run();
+		} else {
+			throw new BadRequestException({
+				code: "GAMING_INVALID_DATA_TARGET",
+				message: "Choose which Gaming data to delete.",
+			});
+		}
+		return { target, removed };
+	}
+
+	// ── Details ──────────────────────────────────────────────────────────────
+
+	/**
+	 * Public Steam Store app details for a followed game (v1.8.5).
+	 *
+	 * One explicit, bounded Steam request (the store service handles spacing,
+	 * caching and the daily cap). Successful values are stored so the list can
+	 * sort/filter by release date and genre; nothing is invented when Steam is
+	 * unreachable (returns null and the UI says so).
+	 */
+	async gameDetails(
+		appIdParam: string,
+		authorized = true,
+	): Promise<GamingGameDetails | null> {
+		await this.assertEnabled();
+		const appId = this.normalizeAppId(appIdParam);
+		const row = await this.gameRow(appId);
+		if (!row) throw new NotFoundException(`game ${appId} is not followed`);
+		if (!authorized && row.source === "local") {
+			throw new NotFoundException(`game ${appId} is not followed`);
+		}
+		if (!this.store) return null;
+		const cached = await this.cachedDetails(appId);
+		if (cached && Date.now() - cached.fetchedAt < DETAILS_FRESH_MS) {
+			// A fresh cache is served without another Steam request; opening the
+			// panel repeatedly must not spend the daily cap.
+			return normalizeGameDetails(cached.details);
+		}
+		const details = await this.store.appDetails(appId);
+		if (!details) {
+			return cached ? normalizeGameDetails(cached.details) : null;
+		}
+		await this.storeDetails(appId, details);
+		return normalizeGameDetails(details);
+	}
+
+	/** Fill stored provider metadata from a details lookup (best effort). */
+	private async enrichFromDetails(appId: string): Promise<void> {
+		if (!this.store) return;
+		const cached = await this.cachedDetails(appId);
+		if (cached && Date.now() - cached.fetchedAt < DETAILS_BACKGROUND_TTL_MS) {
+			await this.applyDetails(appId, cached.details);
+			return;
+		}
+		const details = await this.store.appDetails(appId);
+		if (details) await this.storeDetails(appId, details);
+	}
+
+	private async applyDetails(
+		appId: string,
+		details: GamingGameDetails,
+	): Promise<void> {
+		const row = await this.gameRow(appId);
+		if (!row) return;
+		const patch: Partial<typeof gamingGames.$inferInsert> = {
+			genres: details.genres,
+			detailsFetchedAt: new Date(details.fetchedAt),
+		};
+		if (details.releaseDate) patch.releaseDate = details.releaseDate;
+		const developers = splitLabels(details.developers);
+		const publishers = splitLabels(details.publishers);
+		if (developers[0]) patch.developer = developers[0];
+		if (publishers[0]) patch.publisher = publishers[0];
+		if (details.name && /^Steam app \d+$/.test(row.title)) {
+			patch.title = details.name;
+		}
+		// R-C03: awaited — a fire-and-forget Drizzle write silently vanishes.
+		await this.db.db
+			.update(gamingGames)
+			.set(patch)
+			.where(eq(gamingGames.id, row.id))
+			.run();
 	}
 
 	// ── Notes ────────────────────────────────────────────────────────────────
@@ -1195,6 +1604,29 @@ export class GamingService implements OnModuleInit {
 			noteUrl: note.url,
 			url,
 		});
+	}
+
+	/**
+	 * Download bytes for one validated Steam-CDN note image (v1.8.5). Used by
+	 * the reader's Download action so the webview gets a same-origin blob it can
+	 * rasterize with a credit bar. Strictly allowlisted and size-bounded.
+	 */
+	async noteImageBytes(
+		url: string,
+	): Promise<{ bytes: Uint8Array; contentType: string; ext: string }> {
+		if (!isSteamImageUrl(url)) {
+			throw new BadRequestException(
+				"gaming: a valid Steam-CDN image URL is required",
+			);
+		}
+		const fetched = await this.downloadNoteImage(url);
+		if (!fetched) {
+			throw new ServiceUnavailableException({
+				code: "GAMING_IMAGE_UNAVAILABLE",
+				message: "That image could not be downloaded from Steam right now.",
+			});
+		}
+		return fetched;
 	}
 
 	/** Remove one saved image and its local file. Idempotent. */
@@ -1762,7 +2194,9 @@ export class GamingService implements OnModuleInit {
 		return row?.last ?? null;
 	}
 
-	private count(table: "gaming_games" | "gaming_notes"): number {
+	private count(
+		table: "gaming_games" | "gaming_notes" | "gaming_artwork",
+	): number {
 		const row = this.db.rawDb
 			.prepare(`SELECT COUNT(*) AS c FROM ${table}`)
 			.get() as { c: number } | undefined;
@@ -1803,6 +2237,9 @@ export class GamingService implements OnModuleInit {
 			artworkCached,
 			installed,
 			releaseDate: row.releaseDate,
+			genres: row.genres,
+			detailsFetchedAt: row.detailsFetchedAt?.getTime() ?? null,
+			favorite: row.favorite,
 			followedAt: row.followedAt.getTime(),
 			lastRefreshedAt: row.lastRefreshedAt?.getTime() ?? null,
 			lastError: row.lastError,

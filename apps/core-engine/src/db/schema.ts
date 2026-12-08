@@ -8,6 +8,7 @@ import {
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import type {
+	GamingGameDetails,
 	GamingNoteImage,
 	PluginSecurityReport,
 	SourceConfiguration,
@@ -561,6 +562,21 @@ export const gamingGames = sqliteTable("gaming_games", {
 	artworkUrl: text("artwork_url"),
 	releaseDate: text("release_date"),
 	/**
+	 * Steam genres (v1.8.5) — provider-supplied labels used only for the local
+	 * sort/filter controls. Empty until the app-details lookup succeeds.
+	 */
+	genres: text("genres", { mode: "json" })
+		.$type<string[]>()
+		.notNull()
+		.default(sql`'[]'`),
+	/** When Steam app details were last stored, epoch ms (v1.8.5). */
+	detailsFetchedAt: integer("details_fetched_at", { mode: "timestamp_ms" }),
+	/**
+	 * User-owned pin (v1.8.5): survives refresh, unfollow-all is a separate
+	 * explicit action. Never derived from a provider signal.
+	 */
+	favorite: integer("favorite", { mode: "boolean" }).notNull().default(false),
+	/**
 	 * Provenance (v1.8.4): "public" follows came from public discovery;
 	 * "local" follows were imported from this device's Steam library. Local
 	 * provenance is private — public HTTP never sees or mutates these rows.
@@ -610,6 +626,20 @@ export const gamingNotes = sqliteTable("gaming_notes", {
 	fetchedAt: integer("fetched_at", { mode: "timestamp_ms" })
 		.notNull()
 		.default(sql`(unixepoch() * 1000)`),
+});
+
+/**
+ * Steam app details cache (v1.8.5). One normalized public-store payload per
+ * AppID, used by the Details panel and by the background metadata pass that
+ * fills genres/release dates for followed AND library games (so sorting and
+ * filtering work without opening each game). Local-only, never redistributed.
+ */
+export const gamingAppDetails = sqliteTable("gaming_app_details", {
+	appId: text("app_id").primaryKey(),
+	payload: text("payload", { mode: "json" })
+		.$type<GamingGameDetails>()
+		.notNull(),
+	fetchedAt: integer("fetched_at", { mode: "timestamp_ms" }).notNull(),
 });
 
 export const gamingArtwork = sqliteTable("gaming_artwork", {

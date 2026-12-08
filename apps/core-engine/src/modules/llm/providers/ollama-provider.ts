@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import type { LlmModelInfo } from "@vorynth/types";
 import type {
 	AnalyzeInput,
 	GenerateInput,
@@ -6,6 +7,7 @@ import type {
 	LlmProvider,
 } from "../llm-provider.js";
 import { buildAnalyzePrompt } from "../prompts/analyze.prompt.js";
+import { modelTags } from "./model-tags.js";
 import { parseDraft, splitGeneratePrompt } from "./openai-provider.js";
 
 interface OllamaChatMessage {
@@ -51,7 +53,10 @@ export class OllamaProvider implements LlmProvider {
 	}
 
 	/** One non-streaming `/api/chat` round trip (native Ollama protocol). */
-	private async chat(messages: OllamaChatMessage[]): Promise<string> {
+	private async chat(
+		messages: OllamaChatMessage[],
+		timeoutMs = 120_000,
+	): Promise<string> {
 		const res = await fetch(`${this.baseUrl}/api/chat`, {
 			method: "POST",
 			headers: {
@@ -59,8 +64,15 @@ export class OllamaProvider implements LlmProvider {
 				// Cloud auth — a bearer header; local servers ignore it entirely.
 				...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
 			},
-			body: JSON.stringify({ model: this.model, messages, stream: false }),
-			signal: AbortSignal.timeout(60_000),
+			body: JSON.stringify({
+				model: this.model,
+				messages,
+				stream: false,
+				// v1.8.5 — a bounded, generous completion budget so long JSON
+				// analyses are not cut off by a small model default.
+				options: { num_predict: 4096 },
+			}),
+			signal: AbortSignal.timeout(timeoutMs),
 		});
 		if (!res.ok) {
 			const body = await res.text().catch(() => "");
@@ -70,6 +82,53 @@ export class OllamaProvider implements LlmProvider {
 		const text = data.message?.content ?? "";
 		if (!text) throw new Error("Ollama returned an empty response");
 		return text;
+	}
+
+	/** Local/cloud model list from Ollama's native `/api/tags`. */
+	async listModels(): Promise<LlmModelInfo[]> {
+		const res = await fetch(`${this.baseUrl}/api/tags`, {
+			headers: {
+				accept: "application/json",
+				...(this.apiKey ? { authorization: `Bearer ${this.apiKey}` } : {}),
+			},
+			signal: AbortSignal.timeout(15_000),
+		});
+		if (!res.ok) throw new Error(`Ollama model list failed with ${res.status}`);
+		const body = (await res.json()) as {
+			models?: Array<{
+				name?: string;
+				size?: number;
+				details?: {
+					family?: string;
+					parameter_size?: string;
+					quantization_level?: string;
+				};
+			}>;
+		};
+		const origin = /ollama\.com/i.test(this.baseUrl) ? "cloud" : "local";
+		return (body.models ?? [])
+			.filter(
+				(entry) => typeof entry.name === "string" && entry.name.length > 0,
+			)
+			.map((entry) => {
+				const id = entry.name as string;
+				const family = entry.details?.family;
+				const size = entry.details?.parameter_size;
+				return {
+					id,
+					label: id,
+					description:
+						[family, size, entry.details?.quantization_level]
+							.filter(Boolean)
+							.join(" · ") || null,
+					textGeneration: true,
+					tags: modelTags(id, [origin, ...(family ? [family] : [])]),
+					contextWindow: null,
+					maxOutputTokens: null,
+					deprecated: false,
+				};
+			})
+			.sort((a, b) => a.id.localeCompare(b.id));
 	}
 
 	async verify(): Promise<boolean> {
@@ -96,10 +155,13 @@ export class OllamaProvider implements LlmProvider {
 
 	async generate(input: GenerateInput): Promise<string> {
 		const { system, user } = splitGeneratePrompt(input);
-		return this.chat([
-			{ role: "system", content: system },
-			{ role: "user", content: user },
-		]);
+		return this.chat(
+			[
+				{ role: "system", content: system },
+				{ role: "user", content: user },
+			],
+			input.timeoutMs,
+		);
 	}
 }
 

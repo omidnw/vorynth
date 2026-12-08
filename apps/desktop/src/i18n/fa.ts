@@ -467,6 +467,34 @@ export const fa: TranslationCatalog = {
 		ollamaCloudHint:
 			"سرویس میزبانی‌شدهٔ Ollama — مدل‌های بزرگ بدون GPU محلی. به کلید API از ollama.com/settings/keys نیاز دارد.",
 		removeAria: "حذف",
+
+		editTitle: "ویرایش ارائه‌دهنده",
+		editModel: "ویرایش مدل",
+		editAria: "ویرایش {{label}}",
+		apiKeyKeep: "برای نگه‌داشتن کلید ذخیره‌شده خالی بگذارید",
+		saveChanges: "ذخیرهٔ تغییرات",
+		browseModels: "مرور مدل‌ها",
+		browseModelsHint: "فهرست مدل‌های این ارائه‌دهنده را بگیر",
+		browseModelsSaveFirst:
+			"اول ارائه‌دهنده را ذخیره کنید، سپس فهرست مدل‌ها را ببینید.",
+		loadingModels: "در حال بارگذاری…",
+		hideModels: "بستن مدل‌ها",
+		modelHintLabel: "مثال:",
+		modelsUnavailable: "فهرست مدل‌ها دریافت نشد. شناسهٔ مدل را دستی وارد کنید.",
+		modelCatalog: "{{count}} مدل · {{text}} مدل متن‌ساز",
+		refreshModels: "به‌روزرسانی",
+		modelsFallback:
+			"فهرست زنده در دسترس نیست — مدل‌های پایدار شناخته‌شده نشان داده می‌شوند. هر شناسه‌ای را می‌توانید وارد کنید.",
+		pickModel: "یک مدل انتخاب کنید",
+		modelSearch: "جست‌وجوی مدل",
+		modelSearchEmpty: "مدلی پیدا نشد",
+		pickModelHint: "یک مدل انتخاب کنید تا برچسب‌ها و محدودیت‌هایش را ببینید.",
+		textGenerationYes: "تولید متن",
+		textGenerationNo: "بدون تولید متن",
+		deprecatedModel: "منسوخ",
+		contextWindow: "زمینه {{tokens}} توکن",
+		maxOutput: "حداکثر خروجی {{tokens}} توکن",
+		noTextGeneration: "بدون متن",
 		modelRequired: "نام مدل را وارد کنید.",
 		geminiDocs: "مدل‌های Gemini: ",
 		geminiFreeTip:
@@ -1786,6 +1814,10 @@ export const fa: TranslationCatalog = {
 		unreachable:
 			"امکان دسترسی به ارائه‌دهندهٔ هوش مصنوعی وجود نداشت. اتصال خود را بررسی و دوباره تلاش کنید.",
 		error: "درخواست هوش مصنوعی ناموفق بود. دوباره تلاش کنید.",
+		overloaded:
+			"ارائه‌دهندهٔ هوش مصنوعی الان شلوغ است. کمی صبر کنید و دوباره تلاش کنید.",
+		timeout:
+			"پاسخ ارائه‌دهندهٔ هوش مصنوعی بیش از حد طول کشید. ممکن است شلوغ باشد؛ دوباره تلاش کنید.",
 	},
 	// v1.8.0 — بنر سراسری به‌روزرسانی.
 	updates: {
@@ -1898,7 +1930,7 @@ export const fa: TranslationCatalog = {
 		localUsing: "استفاده از کتابخانهٔ استیم این دستگاه",
 		localModeBadge: "حالت محلی",
 		localNote:
-			"حالت محلی فقط بازی‌های نصب‌شدهٔ استیم شما را جست‌وجو می‌کند. کشف عمومی و واکشی فراداده خاموش است و بازگشت خودکاری وجود ندارد.",
+			"حالت محلی فقط بازی‌های نصب‌شدهٔ Steam را جست‌وجو می‌کند. کشف عمومی خاموش است. با روشن بودن «به‌روزرسانی در پس‌زمینه»، Vorynth جزئیات رسمی فروشگاه Steam (ژانر، تاریخ انتشار) را برای مرتب‌سازی و فیلترها ذخیره می‌کند؛ برای توقف درخواست‌های پس‌زمینه آن را خاموش کنید.",
 		localOnlineNotes:
 			"یادداشت‌های بازی‌های واردشده هنوز به یک درخواست آنلاین استیم نیاز دارند.",
 		localSignInNote:
@@ -1910,6 +1942,9 @@ export const fa: TranslationCatalog = {
 		localDisconnectMessage:
 			"بازی به حالت عمومی برمی‌گردد. بازی‌های دنبال‌شده و یادداشت‌های ذخیره‌شده روی این دستگاه می‌مانند.",
 		localInstalled: "نصب‌شده",
+
+		badgeTest: "تست",
+		badgeDemo: "دمو",
 		localInstalledNote:
 			"این‌ها بازی‌های نصب‌شده روی این دستگاه هستند — نه فهرست خرید، مالکیت یا کل فروشگاه.",
 		localFilterAll: "همهٔ نصب‌شده‌ها",
@@ -1924,7 +1959,8 @@ export const fa: TranslationCatalog = {
 		localLibraryTitle: "وارد کردن از کتابخانهٔ استیم",
 		localLibraryHint:
 			"بازی‌های نصب‌شده‌ای را که می‌خواهید دنبال کنید انتخاب کنید. وارد کردن فقط از فرادادهٔ محلی استفاده می‌کند — بدون شبکه، کشف یا دانلود یادداشت.",
-		localSearchPlaceholder: "جست‌وجوی بازی‌های نصب‌شده",
+		localSearchPlaceholder:
+			"جست‌وجوی بازی‌های نصب‌شده — عنوان، ناشر یا توسعه‌دهنده",
 		localNoGames:
 			"بازی نصب‌شده‌ای پیدا نشد. اگر استیم جای دیگری نصب شده، ممکن است در مسیرهای پیش‌فرض شناخته‌شده نباشد.",
 		localSelected: "{{count}} انتخاب‌شده",
@@ -2007,6 +2043,15 @@ export const fa: TranslationCatalog = {
 		imagePreviewTitle: "تصویر یادداشت پچ",
 		imageSourceLabel: "{{game}} · {{note}}",
 		imagePreviewError: "این تصویر از CDN استیم بارگذاری نشد.",
+
+		imageLoading: "در حال بارگذاری تصویر…",
+		imageSizeProgress: "{{loaded}} از {{total}} · {{percent}}٪",
+		imageSizeUnknown: "{{loaded}} دانلود شد",
+		imageRemaining: "{{remaining}} باقی‌مانده",
+		imageLoadFailed: "این تصویر بارگذاری نشد.",
+		imageReload: "بارگذاری دوباره",
+		imageCreditLine:
+			"{{game}} · {{note}} — منبع: Steam (Valve) · ذخیره‌شده با Vorynth",
 		imageSaved: "روی این دستگاه ذخیره شد",
 		imageSave: "ذخیره در وریانت",
 		imageSaving: "در حال ذخیره…",
@@ -2031,6 +2076,8 @@ export const fa: TranslationCatalog = {
 		imagesEmptyBody:
 			"یک یادداشت پچ را باز کنید، تصویری را انتخاب کنید و در پیش‌نمایش ذخیره را بزنید. تصاویر تا وقتی حذف نکنید روی این دستگاه می‌مانند.",
 		imagesOpenNote: "باز کردن یادداشت پچ",
+
+		imagesPreviewAria: "پیش‌نمایش تصویر ذخیره‌شده از {{game}}",
 		imagesSavedAt: "ذخیره {{date}}",
 		imagesDeleteTitle: "این تصویر ذخیره‌شده حذف شود؟",
 		imagesDeleteMessage:
@@ -2105,11 +2152,25 @@ export const fa: TranslationCatalog = {
 		aiCompare: "مقایسه",
 		aiBriefHint: "نسخهٔ کوتاه: چه چیزی تغییر کرد و چرا مهم است.",
 		aiSummaryHint: "خوانش مفصل و ساخت‌یافته از آخرین پچ.",
-		aiCompareHint: "آخرین پچ را با یک پچ پیشین که انتخاب می‌کنید مقایسه کنید.",
+		aiCompareHint:
+			"دو یادداشت ذخیره‌شده در محدودهٔ انتخابی را مقایسه کنید؛ هر دو طرف را خودتان انتخاب می‌کنید.",
+		aiCompareSides: "مقایسهٔ دو یادداشت",
+		aiLatestLabel: "یادداشت اول",
 		aiBaselineLabel: "مقایسه با",
-		aiNoEarlier: "هنوز پچ پیشینی برای مقایسه ذخیره نشده است.",
+		aiNoEarlier:
+			"برای مقایسه به یادداشت دوم ذخیره‌شده در این محدوده نیاز است. بازی را تازه‌سازی کنید یا گزینهٔ محدودهٔ دیگری برگزینید.",
+		aiCompareMixedTip:
+			"می‌توانید یک یادداشت پچ را با یک اعلان مقایسه کنید، اما معمولاً معنی‌دار نیست — برای مقایسهٔ مفید دو یادداشت از یک نوع را انتخاب کنید.",
+		aiInvalidSelection:
+			"یادداشت‌های ذخیره‌شده از این بازی را در محدودهٔ انتخابی برگزینید.",
 		aiGenerating: "در حال تولید…",
 		aiGeneratedAt: "تولیدشده در {{when}}",
+
+		aiRegenerate: "بازتولید",
+		aiRegenerating: "در حال بازتولید…",
+		aiRegenerateHint:
+			"همین یادداشت‌ها دوباره با هوش مصنوعی تحلیل می‌شوند و یک ورودی تازه در تاریخچه ساخته می‌شود.",
+		aiRegenerateFailed: "بازتولید این تحلیل ممکن نشد. دوباره تلاش کنید.",
 		aiNoEvidence:
 			"هوش مصنوعی هیچ ادعایی برنگرداند که با یادداشت‌های ارجاع‌شده قابل تأیید باشد.",
 		aiHistoryTitle: "تاریخچهٔ بازی",
@@ -2152,14 +2213,32 @@ export const fa: TranslationCatalog = {
 		aiCitationArchived: "شواهد بایگانی‌شده از تحلیل ذخیره‌شده",
 		aiHighlightedPassage: "بخش ارجاع‌شدهٔ برجسته‌شده",
 		aiCitationLoading: "در حال باز کردن بخش ارجاع‌شده…",
-		followingSearchPlaceholder: "جست‌وجوی بازی‌های دنبال‌شده",
+		followingSearchPlaceholder: "جست‌وجوی عنوان، AppID، ناشر یا توسعه‌دهنده",
 		followingShowing: "نمایش {{shown}} از {{total}}",
+
+		favorites: "علاقه‌مندی‌ها",
+		favoritesOnly: "فقط علاقه‌مندی‌ها",
+		favoritesEmpty:
+			"هنوز علاقه‌مندی ندارید. با ستارهٔ روی بازی آن را اینجا سنجاق کنید.",
+		favoriteFilterOn: "فقط {{game}} نشان داده شود",
+		favoriteFilterOff: "توقف نمایش فقط {{game}}",
+		favoriteFilterActive:
+			"فقط {{game}} نمایش داده می‌شود. برای نمایش همه، دوباره روی علاقه‌مندی بزنید یا فیلترها را پاک کنید.",
+		favoriteFilterHint:
+			"برای نمایش فقط یک بازی روی علاقه‌مندی آن بزنید؛ برای نمایش همه دوباره بزنید.",
+		favoriteFilterNoMatch:
+			"علاقه‌مندی انتخاب‌شده با جست‌وجو یا فیلترهای فعلی پنهان شده است.",
+		favoritesNoMatch:
+			"هیچ علاقه‌مندی‌ای با جست‌وجو یا فیلترهای فعلی مطابقت ندارد.",
+		favoritesShowAll: "نمایش همهٔ بازی‌ها",
+		favoriteAdd: "افزودن {{game}} به علاقه‌مندی‌ها",
+		favoriteRemove: "حذف {{game}} از علاقه‌مندی‌ها",
 		followingSearchEmpty: "هیچ بازی دنبال‌شده‌ای با این جست‌وجو مطابقت ندارد.",
 		loadMore: "نمایش بیشتر",
 		localCombinedCount:
 			"{{installed}} نصب‌شده · {{account}} مورد دیگر در کتابخانهٔ استیم — نمایش {{shown}} از {{total}}",
 		localSearchCombinedPlaceholder:
-			"جست‌وجوی بازی‌های نصب‌شده یا کتابخانهٔ استیم",
+			"جست‌وجو در بازی‌های نصب‌شده یا کتابخانه Steam — عنوان، ناشر یا توسعه‌دهنده",
 		localOwnedSearchHint:
 			"بازی‌های کتابخانهٔ استیم که نصب نشده‌اند هم در جست‌وجوی بالا می‌آیند. دنبال‌کردن هرکدام از فرادادهٔ فروشگاه استیم استفاده می‌کند (آنلاین).",
 		noteImageAlt: "تصویر یادداشت پچ از {{game}}",
@@ -2171,7 +2250,7 @@ export const fa: TranslationCatalog = {
 			"بازی را به نوار کنار اضافه می‌کند و یادداشت‌ها را تازه نگه می‌دارد. خاموش کردن صفحه را پنهان و درخواست‌ها را متوقف می‌کند، اما داده‌های ذخیره‌شده تا پاک‌کردن می‌مانند.",
 		settingsAutoRefresh: "به‌روزرسانی در پس‌زمینه",
 		settingsAutoRefreshHint:
-			"هر ۳۰ دقیقه بازی‌های دنبال‌شده را بررسی می‌کند تا وقتی بازی روشن است. خاموش = فقط دکمهٔ به‌روزرسانی.",
+			"هر ۳۰ ثانیه بازی‌های دنبال‌شده را در پس‌زمینه بررسی می‌کند؛ هر بازی حداکثر هر ۳۰ دقیقه به‌روزرسانی می‌شود و جزئیات Steam برای کارکرد فیلترها و مرتب‌سازی ذخیره می‌شود. خاموش = فقط دکمهٔ به‌روزرسانی داده می‌گیرد.",
 		settingsTitleSearch: "یافتن بازی با عنوان (ویکی‌داده)",
 		settingsTitleSearchHint:
 			"عنوان را از طریق ویکی‌داده به AppID استیم نگاشت می‌دهد (بدون کلید). خاموش = افزودن فقط با AppID.",
@@ -2187,5 +2266,128 @@ export const fa: TranslationCatalog = {
 		settingsClearTitle: "حافظهٔ بازی پاک شود؟",
 		settingsClearMessage:
 			"یادداشت‌ها و تصاویر ذخیره‌شده از این دستگاه حذف می‌شوند. بازی‌های دنبال‌شده می‌مانند و در به‌روزرسانی بعدی دوباره دانلود می‌شوند.",
+		navGamingExpand: "باز کردن منوی بازی",
+		navGamingCollapse: "بستن منوی بازی",
+		tabGaming: "بازی",
+		titleGaming: "تاریخچهٔ بازی",
+		fromGaming: "از بخش بازی",
+		tipDismiss: "دوباره نشان نده",
+		detailsTitle: "جزئیات",
+		detailsHint: "اطلاعات عمومی فروشگاه Steam برای این بازی.",
+		detailsShow: "نمایش جزئیات",
+		detailsHide: "بستن جزئیات",
+		detailsLoading: "در حال دریافت جزئیات از Steam…",
+		detailsError: "جزئیات Steam الان در دسترس نیست. کمی بعد دوباره تلاش کنید.",
+		detailsTipTitle: "منبع این اطلاعات",
+		detailsTipBody:
+			"جزئیات فقط وقتی این بخش را باز می‌کنید از صفحهٔ عمومی فروشگاه Steam گرفته می‌شود. به حساب یا کلید نیازی نیست.",
+		detailsType: "نوع",
+		detailsReleased: "تاریخ انتشار",
+		detailsComingSoon: "به‌زودی",
+		detailsDevelopers: "سازنده",
+		detailsPublishers: "ناشر",
+		detailsGenres: "ژانرها",
+		detailsCategories: "ویژگی‌ها",
+		detailsPlatforms: "پلتفرم‌ها",
+		detailsPrice: "قیمت",
+		detailsFree: "رایگان",
+		detailsLanguages: "زبان‌ها",
+		detailsMetacritic: "Metacritic",
+		detailsRecommendations: "نظرات Steam",
+		detailsWebsite: "وب‌سایت رسمی",
+		detailsScreenshots: "تصاویر",
+		detailsScreenshotAlt: "تصویر از {{game}}",
+
+		detailsScreenshotOpen: "پیش‌نمایش تصویر از {{game}}",
+		detailsAbout: "دربارهٔ این بازی",
+		detailsFetched: "دریافت‌شده در {{when}}",
+		detailsSource: "منبع: فروشگاه Steam (Valve)",
+		platformWindows: "ویندوز",
+		platformMac: "macOS",
+		platformLinux: "لینوکس",
+		aiJobTipTitle: "تحلیل‌ها در پس‌زمینه اجرا می‌شوند",
+		aiJobTipBody:
+			"خلاصهٔ کوتاه، خلاصه و مقایسه یک کار Gaming شروع می‌کنند تا خواندن را ادامه دهید. نتیجه همراه با منابع در تاریخچهٔ Gaming ذخیره می‌شود.",
+		aiScope: "محدوده: {{scope}}",
+
+		aiCoversLabel: "محدوده",
+		aiScopeNewest: "جدیدترین یادداشت",
+		aiWillAnalyze: "تحلیل می‌شود: {{title}} · {{date}}",
+		aiBriefScoped: "خلاصهٔ کوتاه ({{scope}})",
+		aiSummaryScoped: "خلاصه ({{scope}})",
+		aiScopeEmpty:
+			"هنوز یادداشتی از این نوع ذخیره نشده است. فیلتر دیگری بگذارید یا به‌روزرسانی کنید.",
+		aiInvalid:
+			"پاسخ AI ناقص بود. «دوباره تلاش» را بزنید؛ تلاش دوم معمولاً موفق می‌شود.",
+		sortLabel: "مرتب‌سازی بازی‌ها",
+		sortTitleAsc: "نام الف → ی",
+		sortTitleDesc: "نام ی → الف",
+		sortReleaseNew: "تازه‌ترین انتشار",
+		sortReleaseOld: "قدیمی‌ترین انتشار",
+		sortFollowedNew: "اخیراً دنبال‌شده",
+		sortNotesDesc: "بیشترین یادداشت",
+		sortPublisherAsc: "ناشر الف → ی",
+
+		sortInstalledFirst: "نصب‌شده‌ها اول",
+		sortMostPlayed: "بیشترین بازی",
+		sortGenreLabel: "فیلتر بر اساس ژانر",
+		sortGenreAll: "همهٔ ژانرها",
+
+		filtersTitle: "فیلترها",
+		filtersActive: "{{count}} فعال",
+		filtersClear: "پاک کردن فیلترها",
+		filtersMissingMeta:
+			"{{count}} بازی هنوز جزئیات ذخیره‌شده ندارد و تا فعال بودن فیلترهای فراداده پنهان است.",
+		filtersSearch: "جست‌وجوی مقادیر",
+
+		filtersFree: "رایگان",
+		filtersPaid: "پرداختی",
+		filtersRelease2y: "انتشار در ۲ سال اخیر",
+		filtersRelease5y: "انتشار در ۵ سال اخیر",
+		filtersRelease10y: "انتشار در ۱۰ سال اخیر",
+		sortTipTitle: "بازی‌ها را مرتب و فیلتر کنید",
+		sortTipBody:
+			"بر اساس نام، تاریخ انتشار یا تعداد یادداشت مرتب کنید و اگر Steam ژانر را بداند بر اساس آن محدود کنید.",
+		libraryFirstThreeTitle: "فقط سه بازی اول نمایش داده می‌شود",
+		libraryFirstThreeBody:
+			"کتابخانهٔ شما {{total}} بازی دارد. بازی‌های دیده‌شده را انتخاب کنید یا «نمایش همه» را بزنید تا فهرست کامل را ببینید.",
+		localImportAll: "ورود همه ({{count}})",
+		localImportAllTitle: "همهٔ بازی‌های نصب‌شده وارد شوند؟",
+		localImportAllMessage:
+			"{{count}} بازی که هنوز دنبال نمی‌شوند به Gaming اضافه می‌شوند. بازی‌های نصب‌شده از دادهٔ محلی و بازی‌های کتابخانهٔ حساب Steam از فروشگاه Steam (آنلاین) افزوده می‌شوند.",
+		localImportFollowed: "{{count}} بازی از کتابخانهٔ Steam دنبال شد.",
+		localImportAllConfirm: "ورود {{count}} بازی",
+		steamLibraryTipTitle: "برای بارگذاری کل کتابخانه",
+		steamLibraryTipBody:
+			"Vorynth می‌تواند همهٔ بازی‌های حساب Steam شما را فهرست کند، نه فقط نصب‌شده‌ها؛ اما این کار به یک کلید رایگان شخصی Steam Web API از Valve نیاز دارد.",
+		ownedExplain:
+			"کل کتابخانهٔ حساب Steam شما را بارگذاری می‌کند تا بازی‌های نصب‌نشده را هم پیدا و دنبال کنید.",
+		ownedValveBold:
+			"Valve برای این جست‌وجو یک کلید رایگان شخصی Steam Web API لازم دارد.",
+		settingsDataTitle: "داده‌های Gaming",
+		settingsDataHint:
+			"همهٔ بازی‌ها را از دنبال‌کردن خارج کنید یا یک نوع از دادهٔ Gaming را جداگانه پاک کنید. حذف برگشت‌ناپذیر است.",
+		settingsUnfollowAll: "لغو دنبال‌کردن همهٔ بازی‌ها",
+		settingsUnfollowAllTitle: "همهٔ بازی‌ها از دنبال‌کردن خارج شوند؟",
+		settingsUnfollowAllMessage:
+			"همهٔ بازی‌های دنبال‌شده و یادداشت‌ها و تصاویر ذخیره‌شدهٔ آن‌ها از این دستگاه حذف می‌شوند. تصاویر ذخیره‌شده و تاریخچهٔ Gaming تا وقتی خودتان پاک نکنید می‌مانند.",
+		settingsDeleteHistory: "پاک کردن تاریخچهٔ تحلیل",
+		settingsDeleteImages: "پاک کردن تصاویر ذخیره‌شده",
+		settingsDeleteOwned: "پاک کردن کتابخانهٔ بارگذاری‌شدهٔ Steam",
+		settingsDeleteAll: "پاک کردن همهٔ داده‌های Gaming",
+		settingsDeleteTitle: "این دادهٔ Gaming پاک شود؟",
+		settingsDeleteConfirm: "پاک کردن",
+		settingsDeleteMessage_history:
+			"تحلیل‌های ذخیره‌شدهٔ Brief، Summary و Compare از این دستگاه حذف می‌شوند.",
+		settingsDeleteMessage_images:
+			"همهٔ تصاویر ذخیره‌شدهٔ یادداشت‌های پچ از این دستگاه حذف می‌شوند.",
+		settingsDeleteMessage_owned:
+			"فهرست ذخیره‌شدهٔ بازی‌های حساب Steam حذف می‌شود. بازی‌های دنبال‌شده می‌مانند.",
+		settingsDeleteAllTitle: "همهٔ داده‌های Gaming پاک شوند؟",
+		settingsDeleteAllMessage:
+			"همهٔ بازی‌های دنبال‌شده، یادداشت‌ها، تصاویر، تحلیل‌ها و فهرست کتابخانهٔ Steam از این دستگاه حذف می‌شوند. این کار برگشت‌ناپذیر است.",
+		settingsDeleteDone: "پاک شد. داده‌های Gaming از این دستگاه حذف شدند.",
+		settingsDeleteFailed: "این داده‌های Gaming پاک نشد. دوباره تلاش کنید.",
+		settingsResetTips: "نمایش دوبارهٔ نکته‌های Gaming",
 	},
 };

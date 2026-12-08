@@ -27,7 +27,7 @@ export const gamingSection: DocsSection = {
 					icon: "auto_awesome",
 					label: "Generate a cited Brief/Summary/Compare",
 				},
-				{ icon: "history", label: "Reopen from Gaming history" },
+				{ icon: "history", label: "Reopen from Gaming → History" },
 			],
 		},
 		{
@@ -46,7 +46,12 @@ export const gamingSection: DocsSection = {
 				{
 					icon: "view_list",
 					label: "Following and selection",
-					text: "Following is a card grid above the Patch Notes reader. A search filters the followed games by title or AppID; the first 10 matching cards are shown, and Load More reveals the rest. Selecting a card makes it the current reading target and shows its notes below. Each card keeps the game's artwork, title, AppID, publisher, note count, and only the badges that are verified.",
+					text: "Following is a card grid above the Patch Notes reader. A search filters the followed games by title or AppID; the first 10 matching cards are shown, and Load More reveals the rest. A sort control orders the list by name (A→Z or Z→A), newest or oldest release, recently followed, note count, or publisher. A collapsible Filters panel narrows the same list by any cached Steam metadata: type, release window, developer, publisher, genre, feature, platform, price and language. Publisher stays a searchable list; Steam sometimes returns several publishers in one comma-separated value, so each comma part becomes its own option (2K, Aspyr (Mac), …). Text filters compare case-insensitively by substring, so picking 2K also finds 2K Games. The search box above the list matches title, AppID, publisher and developer as well. While a filter is active the list shows every match instead of just the first page. Games without cached details are named when a metadata filter hides them, and one click clears every filter. Every card has a star for Favorites: pinned games appear in the Favorites strip above the list (always reachable, regardless of the current search). Clicking a favorite narrows the list to that game and selects it for reading; clicking it again removes the filter. The favorite counts as an active filter, so Clear filters resets it along with the metadata filters. The separate Favorites only button stays a quick action that switches the list to all pinned games at once. Favorites are yours, stored locally by the engine and never derived from Steam. Selecting a card makes it the current reading target and shows its notes below. Each card keeps the game's artwork, title, AppID, publisher, note count, and only the badges that are verified. Titles that explicitly contain TEST / test server (or PTR) carry a Test badge, and titles containing Demo carry a Demo badge; these are name-derived labels and change no behavior.",
+				},
+				{
+					icon: "restore",
+					label: "Remembered choices",
+					text: "Gaming remembers the choices you make: the selected game, the note-type filter, the Following sort, metadata filters, the selected favorite and the Favorites-only switch, and the My Library sort and filters. They are stored in your local settings (gaming.ui) and come back when you leave the page or restart the app. A clear action resets them — Clear filters in the Filters panel and Show all games write the defaults back. The search box is intentionally transient and starts empty each visit.",
 				},
 				{
 					icon: "campaign",
@@ -56,7 +61,12 @@ export const gamingSection: DocsSection = {
 				{
 					icon: "auto_awesome",
 					label: "Cited AI Brief, Summary & Compare",
-					text: "In the patch reader, Brief, Summary and Compare are explicit actions — nothing is generated automatically. Brief is the short gamer-first version; Summary is the detailed structured read; Compare is the latest patch against an earlier baseline (the previous cached patch by default, or an earlier one you select). Repeated identical requests reopen the same stored result instead of spending tokens again. Every result is labelled AI-generated and may be wrong, and every button is disabled when no AI model is configured.",
+					text: "In the patch reader, Brief, Summary and Compare are explicit actions — nothing is generated automatically. Brief and Summary use an explicit Covers selector — Newest note (any type, the default), Patch notes, Announcements or Other coverage — and the panel names the exact note title and date it will analyse, so nothing is ambiguous. The reading filter seeds the selector, and you can change it without changing the list. Brief (Newest note) analyses the newest cached note of any type, while the other options analyse the newest note of that type. Compare follows the same scope and gives you two pickers — First note and Compare against — so you choose both sides yourself; the defaults are the two newest notes, and both sides must be different. In Newest note scope you can compare different note types, and the panel says that is allowed but rarely meaningful; picking two notes of the same type gives a useful comparison. Each click starts a visible Gaming background job, so a slow provider never blocks the reader; the progress appears in the jobs tray and the panel, and the stored result opens when it finishes. Repeated identical requests reopen the same stored result instead of spending tokens again. Every result is labelled AI-generated and may be wrong, and the buttons are disabled when no AI model is configured.",
+				},
+				{
+					icon: "history",
+					label: "History citations and Regenerate",
+					text: "Clicking a citation inside Gaming History opens the Gaming page at that record's note, restores the analysis's Covers scope and compare sides, and highlights the exact cited passage — the stored record itself is shown in the AI panel, not just the note. Regenerate is available on the stored analysis and on any result in the AI panel: it re-runs the AI on the exact same notes and saves a new history entry, so the earlier result is never overwritten.",
 				},
 				{
 					icon: "link",
@@ -66,7 +76,7 @@ export const gamingSection: DocsSection = {
 				{
 					icon: "history",
 					label: "Gaming history",
-					text: "The Gaming overflow menu (⋮) opens a dedicated Gaming history. It stores only Gaming patch-intelligence records — never News or Archive history — and filters by game, provider and type. Reopening a record shows the cited Brief, Summary or Compare with the exact source snapshots and comparison baseline used at generation time.",
+					text: "Gaming now has its own submenu in the sidebar (Gaming, History, Saved images), and the top-bar History button also offers a Gaming tab whenever you are on a Gaming page. That tab lists only Gaming patch-intelligence records — never News or Archive history — and every row names the game, whether it is a Brief, Summary or Compare, and which note type it covered. Reopening a record shows the cited analysis with the exact source snapshots and comparison baseline used at generation time.",
 				},
 				{
 					icon: "lock",
@@ -86,17 +96,17 @@ export const gamingSection: DocsSection = {
 				{
 					icon: "computer",
 					label: "Local Steam mode (optional)",
-					text: "If Steam is installed on this device, Settings offers 'Use Steam on this device'. Before you opt in, only Steam's presence is checked. After opt-in, Vorynth reads only known Steam metadata files — libraryfolders.vdf and appmanifest_*.acf to list your installed games across every library, plus config/loginusers.vdf only to detect the last-used account's SteamID64 and persona name for the optional account-library lookup. It never asks for, reads, or controls your Steam login; signing in (if needed) happens inside Steam. Disconnecting returns to Public mode explicitly and keeps every followed game and cached note. These local reads and consent/import actions are authorized only by the Vorynth desktop shell; other pages or LAN clients are refused even when the engine's network mode is enabled.",
+					text: "If Steam is installed on this device, Settings offers 'Use Steam on this device'. Before you opt in, only Steam's presence is checked. After opt-in, Vorynth reads only known Steam metadata files — libraryfolders.vdf and appmanifest_*.acf to list your installed games across every library, plus config/loginusers.vdf only to detect the last-used account's SteamID64 and persona name for the optional account-library lookup. It never asks for, reads, or controls your Steam login; signing in (if needed) happens inside Steam. With 'Refresh in the background' on, the quiet metadata pass still caches official Steam Store details (genres, release date) for sorting; turn that toggle off to stop all background requests. Disconnecting returns to Public mode explicitly and keeps every followed game and cached note. These local reads and consent/import actions are authorized only by the Vorynth desktop shell; other pages or LAN clients are refused even when the engine's network mode is enabled.",
 				},
 				{
 					icon: "folder_open",
 					label: "My Library import",
-					text: "My Library is a separate, collapsed-by-default library tool — it never replaces the Store search. Expanding it shows three rows at first, searches the entire installed list before limiting, and preserves checkbox selection across searches. Nothing is imported until you select games and press Import. Artwork is not downloaded on import; each followed game offers an explicit, bounded Fetch artwork action that only uses Steam's CDN.",
+					text: "My Library is a separate, collapsed-by-default library tool — it never replaces the Store search. Expanding it shows the first three rows, searches the entire installed + Steam Library list before limiting, and preserves checkbox selection across searches. Every row has a checkbox, including account-library games — not just the Follow button. A sort control orders the list by name, release date (newest/oldest), installed-first or most played, and the same Filters panel (type, release window, developer, publisher, genre, feature, platform, price, language) uses cached Steam details. A tip explains that only three are visible and points at the prominent Show all button; Import selected imports installed games locally and follows Steam-library games through the store, while Import all applies to every not-yet-followed row in the current filter after one confirmation. Nothing is imported until you choose it. Artwork is not downloaded on import; each followed game offers an explicit, bounded Fetch artwork action that only uses Steam's CDN.",
 				},
 				{
 					icon: "manage_search",
 					label: "Account library search",
-					text: "The optional GetOwnedGames lookup no longer asks you to type a SteamID64: Vorynth reads the last-used account on this device (id and persona name only) and shows it as Steam account. Valve requires a personal Web API key for this lookup, so the first use is a one-step activation — open Valve's key page, paste the key once, and keep the optional 'Remember this key on this device' ticked. After that, Load my library is one click. The key is stored only in the desktop webview on this device, never in the engine database or settings API and never logged, and Forget saved key removes it. Manual SteamID64 and key entry stays available under Advanced for a different account. A successful list is cached in the engine by SteamID64, so the next visit shows it immediately — no key and no request; Refresh library fetches it again, and Clear library data removes the cache. My Library then also searches games visible in the account's library that are not installed; those rows are labelled In Steam Library — membership, never a purchase.",
+					text: "The optional GetOwnedGames lookup loads games visible in your Steam library that are not installed. Vorynth reads the last-used account on this device (id and persona name only) and shows it as Steam account. A tip above the card states plainly that loading the whole library needs a free personal Steam Web API key from Valve, and that requirement is shown in bold. The first use is a one-step activation — open Valve's key page, paste the key once, and keep the optional 'Remember this key on this device' ticked. After that, Load my library is one click. The key is stored only in the desktop webview on this device, never in the engine database or settings API and never logged, and Forget saved key removes it. Manual SteamID64 and key entry stays available under Advanced for a different account. A successful list is cached in the engine by SteamID64, so the next visit shows it immediately — no key and no request; Refresh library fetches it again, and Clear library data removes the cache. Those rows are labelled In Steam Library — membership, never a purchase.",
 				},
 				{
 					icon: "image",
@@ -126,12 +136,17 @@ export const gamingSection: DocsSection = {
 				{
 					icon: "photo_library",
 					label: "Patch-note images",
-					text: "Images embedded in a patch note are shown inline at the position where they appeared, not dumped at the end. They load lazily from Steam's CDN (fastly) only as they enter the viewport, with a placeholder while loading and broken images hidden. Clicking an image opens a Vorynth preview modal — never a raw browser tab — with the full image, the game and patch-note title, and a link to the original post. Saving is opt-in: press Save to Vorynth for one image, or enable 'Save patch-note images automatically' in Settings → Gaming. The first time, a small suggestion explains this; 'Don't show me this again' hides it until you use 'Show image tips again' in Settings.",
+					text: "Images embedded in a patch note are shown inline at the position where they appeared, not dumped at the end. They load lazily from Steam's CDN (fastly) only as they enter the viewport, with a placeholder while loading; if one fails, the slot stays visible with a Reload action instead of silently disappearing. Clicking an image opens a Vorynth preview modal — never a raw browser tab — with the full image, the game and patch-note title, and a link to the original post. Saving is opt-in: press Save to Vorynth for one image, or enable 'Save patch-note images automatically' in Settings → Gaming. The first time, a small suggestion explains this; 'Don't show me this again' hides it until you use 'Show image tips again' in Settings.",
 				},
 				{
 					icon: "collections_bookmark",
 					label: "Saved images",
-					text: "Saved images are your own data, kept apart from the note cache. The Gaming overflow menu opens a dedicated Saved images view: each card shows the game, the patch-note title and when it was saved, with Open the patch note jumping back to that note in the reader (the image preview opens there) and Remove deleting the local copy. Clear cache never deletes saved images; only removing them does. Images are downloaded through the engine from Steam's CDN and served only to the trusted desktop.",
+					text: "Saved images are your own data, kept apart from the note cache. The Gaming sidebar submenu opens a dedicated Saved images view: each card shows an attribution line under the image (game · patch note — source: Steam (Valve) · saved with Vorynth), the game, the patch-note title and when it was saved, with the thumbnail opening the same preview modal, Open the patch note jumping back to that note in the reader (the image preview opens there) and Remove deleting the local copy. The image preview repeats the same credit under the image, and its Download action saves a copy to your Downloads folder with that credit rendered into a footer band under the picture (game, patch note, Steam (Valve), and downloaded via Vorynth). Saved image cards offer the same Download action. While an image or a download is in progress, the UI shows the real byte size, what has been transferred and how much remains, with a progress bar; a failed load offers Reload. Clear cache never deletes saved images; only removing them does. Images are downloaded through the engine from Steam's CDN and served only to the trusted desktop.",
+				},
+				{
+					icon: "info",
+					label: "Game details",
+					text: "Below the reader header, Details opens Steam's public app-details payload for the selected game: type, release date, developer, publisher, genres, features, platforms, price (or Free), supported languages, Metacritic score, Steam review count, official website, screenshots and the store description. Clicking a screenshot opens the Vorynth preview with its Download action (credit is rendered into the file); screenshots are not note images, so Save to Vorynth is not offered for them. It is fetched only when you expand the panel — one bounded Steam request, cached by the engine — and missing fields are omitted rather than invented. A quiet background pass checks followed games every 30 seconds, refreshes games only when their 30-minute window is due, and fills one missing app-details cache entry at a time (followed first, then installed and Steam-library games), so sort and genre filters work for games you have not opened. It never appears as a jobs-tray entry.",
 				},
 				{
 					icon: "cloud_off",
@@ -154,6 +169,11 @@ export const gamingSection: DocsSection = {
 					text: "Clearing removes cached notes and artwork but keeps your followed games. It is explicit — turning Gaming off does not delete anything.",
 				},
 				{
+					icon: "cleaning_services",
+					label: "Gaming data cleanup",
+					text: "Settings → Gaming also offers housekeeping: Unfollow all games (with confirmation), Delete analysis history, Delete saved images, Delete loaded Steam library, and Delete all Gaming data — each confirmed first and permanent. Show Gaming tips again restores every tip you chose not to see, and the same dismissal/reset applies to the tips in the reader, My Library, sorting and Game details.",
+				},
+				{
 					icon: "toggle_on",
 					label: "On/off in Settings",
 					text: "Settings → General → Gaming switches the plugin. Off hides the Gaming page and sidebar entry, stops its background requests, and keeps cached data until you clear it. Back on restores everything exactly as it was.",
@@ -166,15 +186,15 @@ export const gamingSection: DocsSection = {
 		},
 		{
 			type: "paragraph",
-			text: "Limits in this release: Vorynth does not offer a Steam account sign-in. Valve publishes no supported QR-login API for third-party apps, and the client-protocol tokens available to unofficial libraries are broader than read-only; Vorynth will not ask for a password or Steam Guard code, read tokens from the Steam client, or present a Connect flow it cannot support safely. Local mode reads installed-game metadata only for its local scan; the separate optional account lookup lists games visible in the Steam library and says 'In Steam Library', never 'owned' or 'purchased'. Genre and ownership filters are not offered because that metadata is not trustworthy from local manifests. Prices are not shown: no permitted price provider is configured, and Vorynth does not scrape or invent prices.",
+			text: "Limits in this release: Vorynth does not offer a Steam account sign-in. Valve publishes no supported QR-login API for third-party apps, and the client-protocol tokens available to unofficial libraries are broader than read-only; Vorynth will not ask for a password or Steam Guard code, read tokens from the Steam client, or present a Connect flow it cannot support safely. Local mode reads installed-game metadata only for its local scan; the separate optional account lookup lists games visible in the Steam library and says 'In Steam Library', never 'owned' or 'purchased'. Genre details and prices come from Steam's public app-details endpoint only when you open Details; until then they are absent, and nothing is estimated. Local-mode imports are never enriched or sorted by genre automatically.",
 		},
 		{
 			type: "bullets",
 			items: [
 				"Store Search is the top of the page in every state; Following is navigation and Patch Notes is the primary reading panel, while My Library is a separate compact import tool.",
-				"Brief, Summary and Compare are explicit click-only actions; no AI call runs on mount, on a timer, or on a local import.",
+				"Brief, Summary and Compare are explicit click-only actions that run as visible Gaming jobs; no AI call runs on mount, on a timer, or on a local import.",
 				"AI results cite the exact cached notes/sections or original Steam posts; citations and before/after values are validated server-side against the sanitized snapshots, and a missing baseline is never guessed.",
-				"Gaming history is a dedicated store (opened from the Gaming overflow menu) — it never mixes with News, Archive or FTS history.",
+				"Gaming history is a dedicated store reachable from the Gaming sidebar submenu and the History drawer's Gaming tab — it never mixes with News, Archive or FTS history.",
 				"Citation clicks stay inside the reader: they select the correct game/patch, highlight the exact verified passage after the reader mounts, focus it for keyboard/screen-reader users, support repeated clicks, and respect RTL and reduced motion. The URL carries only trusted ids; the stored record supplies the verified anchor.",
 				"Only the sanitized cached notes required for the request reach the configured AI provider; Steam keys, account data and unrelated records are never sent.",
 				"Turn Gaming off and the page and its sidebar entry disappear immediately — no restart.",
