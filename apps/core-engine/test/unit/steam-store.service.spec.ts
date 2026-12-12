@@ -288,7 +288,7 @@ describe("Steam app details (v1.8.5)", () => {
 			<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/anim.gif" />
 			<p>Before video.</p>
 			<video class="bb_img" autoplay muted loop playsinline poster="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.poster.avif">
-				<source src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.webm?t=1" type="video/webm; codecs=vp9">
+				<source data-label="Steam src=https://shared.akamai.steamstatic.com/wrong.webm" SRC=https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.WEBM?t=1&amp;size=2>
 				<source src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.mp4?t=1" type="video/mp4">
 			</video>
 			<p>After.</p>
@@ -332,7 +332,9 @@ describe("Steam app details (v1.8.5)", () => {
 			} => block.type === "video",
 		);
 		expect(video?.mp4).toContain("v.mp4");
-		expect(video?.webm).toContain("v.webm");
+		expect(video?.webm).toBe(
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.WEBM?t=1&size=2",
+		);
 		expect(video?.poster).toContain("v.poster.avif");
 		// The disallowed host is dropped, not shown or saved.
 		expect(

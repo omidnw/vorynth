@@ -902,15 +902,16 @@ function parseDescriptionBlocks(html: string | null): GamingDescriptionBlock[] {
 
 /** Read one HTML attribute, quoted or bare; entities are decoded. */
 function readHtmlAttribute(attrs: string, name: string): string | null {
-	const pattern = new RegExp(
-		`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`,
-		"i",
-	);
-	const match = pattern.exec(attrs);
-	const value = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "")
-		.replace(/&amp;/gi, "&")
-		.trim();
-	return value || null;
+	const attributes =
+		/(?:^|\s)([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+	for (const match of attrs.matchAll(attributes)) {
+		if (match[1]?.toLowerCase() !== name) continue;
+		const value = (match[2] ?? match[3] ?? match[4] ?? "")
+			.replace(/&amp;/gi, "&")
+			.trim();
+		return value || null;
+	}
+	return null;
 }
 
 /** Only https URLs on Steam's own CDN may be shown or saved. */
@@ -951,12 +952,10 @@ function pickVideoSource(
 	candidates: VideoSourceCandidate[],
 	kind: "mp4" | "webm",
 ): string | null {
+	const extension = kind === "mp4" ? /\.mp4(?:[?#]|$)/i : /\.webm(?:[?#]|$)/i;
 	for (const candidate of candidates) {
 		const type = candidate.type?.toLowerCase() ?? "";
-		if (
-			type.includes(kind) ||
-			new RegExp(`\\.${kind}(?:[?#]|$)`, "i").test(candidate.src)
-		) {
+		if (type.includes(kind) || extension.test(candidate.src)) {
 			return candidate.src;
 		}
 	}
