@@ -1343,7 +1343,7 @@ export interface TodaysBrief {
  * `/status` endpoint, the Settings page, the Changelog) reads this same
  * constant so they never drift.
  */
-export const VORYNTH_VERSION = "1.8.5";
+export const VORYNTH_VERSION = "1.8.6";
 
 /** Engine status surfaced to the UI (e.g. onboarding, settings). */
 export interface EngineStatus {
@@ -1353,6 +1353,13 @@ export interface EngineStatus {
 		configured: boolean;
 		providerKind: string | null;
 		mode: "intelligence" | "news";
+		/**
+		 * v1.8.6 — the `llm_providers.id` the engine actually resolves as
+		 * active (null when none is usable, or when the provider comes from an
+		 * env-var fallback and has no row). Settings marks this row as Active
+		 * instead of guessing the first enabled provider.
+		 */
+		activeProviderId: string | null;
 	};
 	sources: {
 		total: number;
@@ -1524,7 +1531,13 @@ export interface AiPreferences {
 // LLM providers
 // ──────────────────────────────────────────────────────────────────────────
 
-export type LlmProviderKind = "gemini" | "openai" | "anthropic" | "ollama";
+export type LlmProviderKind =
+	| "gemini"
+	| "openai"
+	| "anthropic"
+	| "ollama"
+	// v1.8.6 — OpenCode Zen / Go (OpenAI-compatible endpoint).
+	| "opencode";
 
 export interface LlmProviderConfig {
 	id: string;
@@ -1534,6 +1547,11 @@ export interface LlmProviderConfig {
 	apiKeyStored: boolean;
 	defaultModel: string | null;
 	baseUrl: string | null; // for ollama / self-hosted
+	/**
+	 * v1.8.6 — reasoning effort sent to the provider (e.g. "low", "high").
+	 * null = the provider default (no effort field is sent).
+	 */
+	reasoningEffort: string | null;
 	enabled: boolean;
 }
 
@@ -1543,6 +1561,8 @@ export interface SaveLlmProviderInput {
 	apiKey?: string;
 	defaultModel?: string;
 	baseUrl?: string;
+	/** v1.8.6 — omitted/null keeps the provider default. */
+	reasoningEffort?: string | null;
 	enabled?: boolean;
 }
 
@@ -1565,6 +1585,13 @@ export interface LlmModelInfo {
 	maxOutputTokens: number | null;
 	/** Provider marked it as deprecated/legacy when known. */
 	deprecated: boolean;
+	/**
+	 * v1.8.6 — reasoning efforts the model advertises (OpenCode). Absent means
+	 * the provider did not report capability data (the UI offers a safe default
+	 * set); an empty array means the model reports no reasoning support.
+	 * Presentation-only, never changes which model is called.
+	 */
+	reasoningEfforts?: string[];
 }
 
 /** Result of a model-list lookup for one saved provider. */
@@ -1577,6 +1604,39 @@ export interface LlmModelCatalog {
 	fetchedAt: number;
 	/** Why the live list failed (shown with the manual-entry fallback). */
 	error: string | null;
+}
+
+/**
+ * OpenCode Go allowance meter (v1.8.6). Go reports three windows: a rolling
+ * 5-hour limit, a weekly limit, and the monthly allowance.
+ */
+export interface OpenCodeUsageMeter {
+	status: "ok" | "rate-limited" | string;
+	/** Used share of the limit, 0–100. */
+	percent: number;
+	/** ISO 8601 timestamp when the window resets. */
+	resetsAt: string;
+}
+
+export interface OpenCodeUsage {
+	rolling: OpenCodeUsageMeter;
+	weekly: OpenCodeUsageMeter;
+	monthly: OpenCodeUsageMeter;
+}
+
+/**
+ * Result of a provider usage lookup (v1.8.6). Only OpenCode Go exposes
+ * allowance meters; Zen is pay-as-you-go and returns none.
+ */
+export interface LlmProviderUsage {
+	providerId: string;
+	kind: LlmProviderKind;
+	/** "zen" | "go" for OpenCode, null for every other provider. */
+	plan: "zen" | "go" | null;
+	meters: OpenCodeUsage | null;
+	/** Why meters are unavailable (network/auth failure); null when fine. */
+	error: string | null;
+	fetchedAt: number;
 }
 
 // ──────────────────────────────────────────────────────────────────────────
@@ -1983,6 +2043,33 @@ export type AppSettings = Record<string, unknown> & {
 	 * on the Archive page (the pre-1.8.1 behavior).
 	 */
 	"ui.archiveNavMode"?: "sidebar" | "inpage";
+	/**
+	 * v1.8.6 — which icons the navigation rails show: none (default), main
+	 * category titles, sub-section titles, or both. Settings and Profile are
+	 * configured separately; `ui.navIcons` is the pre-split shared value kept
+	 * only as a fallback.
+	 */
+	"ui.settingsNavIcons"?: "none" | "main" | "sub" | "both";
+	"ui.profileNavIcons"?: "none" | "main" | "sub" | "both";
+	/**
+	 * v1.8.6 — icons of the page content itself (category headings and card
+	 * headings), separate from the sidebar. Configured per page.
+	 */
+	"ui.settingsContentIcons"?: "none" | "main" | "sub" | "both";
+	"ui.profileContentIcons"?: "none" | "main" | "sub" | "both";
+	/**
+	 * v1.8.6 — how each page's section menu is laid out: responsive ("auto"),
+	 * always a sidebar, or always action-button chips.
+	 */
+	"ui.settingsNavLayout"?: "auto" | "sidebar" | "buttons";
+	"ui.profileNavLayout"?: "auto" | "sidebar" | "buttons";
+	/**
+	 * v1.8.6 — section-search behavior on both Settings and Profile:
+	 * "follow" (default) pins the search panel and cycles through matches on
+	 * Enter; "jump" scrolls to the first match and leaves the search in place.
+	 */
+	"ui.sectionSearchMode"?: "follow" | "jump";
+	"ui.navIcons"?: "none" | "main" | "sub" | "both";
 	/**
 	 * v1.9.0 — the story-card footer action order (Settings → General → Story
 	 * card actions). The four ids are `readSource` (the "Read source" link),
@@ -2519,11 +2606,31 @@ export interface SteamStoreSearchResponse {
  * `store.steampowered.com/api/appdetails` payload, normalized and bounded.
  * Values are provider-supplied and never invented; absent fields stay null.
  */
+/** One piece of Steam's About description, in original document order. */
+export type GamingDescriptionBlock =
+	| { type: "text"; text: string }
+	| { type: "image"; url: string }
+	| {
+			type: "video";
+			mp4: string | null;
+			webm: string | null;
+			poster: string | null;
+	  };
+
 export interface GamingGameDetails {
 	appId: string;
 	name: string;
 	type: string | null;
 	shortDescription: string | null;
+	/** Marketing "about this game" text (Steam's `about_the_game`). */
+	aboutTheGame?: string | null;
+	/**
+	 * v1.8.6 — the About description in document order. Steam's marketing
+	 * descriptions embed images/GIFs and silent looping videos between
+	 * paragraphs; these keep that order so the reader can render (and save)
+	 * them where they belong instead of dropping the media.
+	 */
+	descriptionBlocks?: GamingDescriptionBlock[];
 	detailedDescription: string | null;
 	developers: string[];
 	publishers: string[];
@@ -2538,6 +2645,8 @@ export interface GamingGameDetails {
 		final: number;
 		discountPercent: number;
 		formatted: string;
+		/** Pre-discount formatted price when Steam supplies one. */
+		initialFormatted?: string | null;
 	} | null;
 	isFree: boolean;
 	metacritic: { score: number; url: string | null } | null;
@@ -2545,9 +2654,71 @@ export interface GamingGameDetails {
 	website: string | null;
 	supportedLanguages: string | null;
 	headerImage: string | null;
+	/** Wide store background image (v1.8.6). */
+	backgroundImage?: string | null;
+	/** Portrait/landscape capsule art (v1.8.6). */
+	capsuleImage?: string | null;
 	screenshots: string[];
-	movies: Array<{ name: string; thumbnail: string | null }>;
+	movies: Array<{
+		name: string;
+		thumbnail: string | null;
+		webm?: string | null;
+		mp4?: string | null;
+		/** HLS master playlist (modern Steam trailers; native in WebKit). */
+		hls?: string | null;
+		/** DASH manifest when Steam provides only an adaptive stream. */
+		dash?: string | null;
+	}>;
+	/** v1.8.6 — remaining public Store data, optional for older caches. */
+	requiredAge?: number;
+	controllerSupport?: "full" | "partial" | null;
+	achievements?: number | null;
+	dlcIds?: string[];
+	/** Languages with Steam's full-audio marker preserved. */
+	languageSupport?: Array<{ name: string; fullAudio: boolean }>;
+	/** Sanitized minimum/recommended requirements per platform. */
+	requirements?: {
+		windows: string | null;
+		mac: string | null;
+		linux: string | null;
+	};
+	support?: { url: string | null; email: string | null };
+	ratings?: Array<{ board: string; rating: string }>;
+	contentDescriptorNotes?: string | null;
+	legalNotice?: string | null;
+	drmNotice?: string | null;
+	accountNotice?: string | null;
+	/** Purchase options Steam lists for the default region (edition names). */
+	editions?: string[];
 	/** When this payload was fetched from Steam, epoch ms. */
+	fetchedAt: number;
+	/**
+	 * Cached-payload schema version (v1.8.6). Older rows lack the expanded
+	 * Store fields, so the service refetches them once instead of serving a
+	 * partial details view.
+	 */
+	detailsVersion?: number;
+}
+
+/**
+ * One Steam region's public price for an app (v1.8.6). Steam's `appdetails`
+ * endpoint is region-scoped, so the engine fetches one `cc` at a time and the
+ * panel fills the table as each region resolves.
+ */
+export interface GamingRegionalPrice {
+	appId: string;
+	/** ISO 3166-1 alpha-2 country code used as Steam's `cc` (uppercase). */
+	region: string;
+	currency: string | null;
+	initial: number | null;
+	initialFormatted: string | null;
+	final: number | null;
+	discountPercent: number;
+	/** Provider-formatted final price, e.g. "39,99€". */
+	formatted: string | null;
+	isFree: boolean;
+	/** True when Steam returned a price, or the game is free in this region. */
+	available: boolean;
 	fetchedAt: number;
 }
 

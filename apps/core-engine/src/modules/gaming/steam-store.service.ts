@@ -8,7 +8,9 @@ import {
 } from "@nestjs/common";
 import { eq, inArray } from "drizzle-orm";
 import type {
+	GamingDescriptionBlock,
 	GamingGameDetails,
+	GamingRegionalPrice,
 	SteamOwnedGame,
 	SteamOwnedGamesInput,
 	SteamOwnedGamesResult,
@@ -18,7 +20,7 @@ import type {
 import { DatabaseService } from "../../db/database.service.js";
 import { gamingAppDetails, gamingOwnedCache } from "../../db/schema.js";
 import { sanitizeGamingText, sanitizeGamingTitle } from "./gaming.sanitize.js";
-import { toGameMeta } from "./gaming-meta.js";
+import { parseSteamLanguageSupport, toGameMeta } from "./gaming-meta.js";
 
 /**
  * Steam Store search + optional GetOwnedGames (v1.8.4).
@@ -50,9 +52,19 @@ const MAX_RESULTS = 20;
 const MAX_QUERY_LENGTH = 200;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_MAX = 50;
+const PRICE_CACHE_TTL_MS = 30 * 60 * 1000;
+const PRICE_UNAVAILABLE_TTL_MS = 5 * 60 * 1000;
+const PRICE_CACHE_MAX = 200;
 const MIN_SPACING_MS = 1_500;
 const DAILY_CAP = 500;
 const APP_ID_RE = /^\d{1,10}$/;
+/** About-description parsing budgets (HTML is untrusted provider content). */
+const MAX_DESCRIPTION_HTML = 40_000;
+const MAX_DESCRIPTION_TEXT = 20_000;
+const MAX_DESCRIPTION_MEDIA = 24;
+const MAX_DESCRIPTION_BLOCKS = 90;
+/** Steam's `cc` is a two-letter country code. */
+const REGION_RE = /^[A-Za-z]{2}$/;
 /** Bound the account-library payload so a huge account stays manageable. */
 const MAX_OWNED_GAMES = 5_000;
 const OWNED_NOTE =
@@ -119,6 +131,10 @@ export class SteamStoreService {
 	private readonly detailsCache = new Map<
 		string,
 		{ expiresAt: number; value: GamingGameDetails }
+	>();
+	private readonly priceCache = new Map<
+		string,
+		{ expiresAt: number; value: GamingRegionalPrice }
 	>();
 	private nextRequestAt = 0;
 	private requestDay = "";
@@ -323,33 +339,9 @@ export class SteamStoreService {
 		const cached = this.detailsCache.get(appId);
 		if (cached && cached.expiresAt > this.now()) return cached.value;
 
-		const url = new URL(`https://${SEARCH_HOST}/api/appdetails`);
-		url.searchParams.set("appids", appId);
-		url.searchParams.set("l", "english");
-		url.searchParams.set("cc", "US");
-		await this.beforeRequest();
-		let body: Record<string, { success?: boolean; data?: unknown }>;
-		try {
-			const res = await this.fetchImpl(url.toString(), {
-				headers: { "user-agent": USER_AGENT, accept: "application/json" },
-				redirect: "follow",
-				signal: AbortSignal.timeout(TIMEOUT_MS),
-			});
-			if (!res.ok) return null;
-			const text = await res.text();
-			if (text.length > MAX_DETAILS_BYTES) return null;
-			body = JSON.parse(text) as Record<
-				string,
-				{ success?: boolean; data?: unknown }
-			>;
-		} catch {
-			return null;
-		}
-		const entry = body?.[appId];
-		if (!entry?.success || !entry.data || typeof entry.data !== "object") {
-			return null;
-		}
-		const value = normalizeAppDetails(appId, entry.data, this.now());
+		const data = await this.fetchAppDetailsData(appId, "US");
+		if (!data) return null;
+		const value = normalizeAppDetails(appId, data, this.now());
 		this.detailsCache.set(appId, {
 			expiresAt: this.now() + CACHE_TTL_MS,
 			value,
@@ -360,6 +352,92 @@ export class SteamStoreService {
 			this.detailsCache.delete(oldest);
 		}
 		return value;
+	}
+
+	/**
+	 * One Steam region's public price for an app (v1.8.6). The `appdetails`
+	 * endpoint is region-scoped, so the Details panel requests the regions it
+	 * wants and this method caches each `app:region` result. `available: false`
+	 * means Steam did not sell the app there (or returned no price).
+	 */
+	async appPrice(
+		appIdParam: string,
+		regionParam: string,
+	): Promise<GamingRegionalPrice | null> {
+		const appId = (appIdParam ?? "").trim();
+		if (!APP_ID_RE.test(appId)) return null;
+		const region = (regionParam ?? "").trim().toUpperCase();
+		if (!REGION_RE.test(region)) return null;
+		const key = `${appId}:${region}`;
+		const cached = this.priceCache.get(key);
+		if (cached && cached.expiresAt > this.now()) return cached.value;
+
+		const data = await this.fetchAppDetailsData(appId, region);
+		const record = isPlainObject(data) ? data : null;
+		const price =
+			record && isPlainObject(record.price_overview)
+				? record.price_overview
+				: null;
+		const isFree = record?.is_free === true;
+		const value: GamingRegionalPrice = {
+			appId,
+			region,
+			currency: price ? text(price.currency, 8) : null,
+			initial: price ? finiteNumber(price.initial, 0) : null,
+			initialFormatted: price ? text(price.initial_formatted, 120) : null,
+			final: price ? finiteNumber(price.final, 0) : null,
+			discountPercent: price
+				? Math.max(0, finiteNumber(price.discount_percent, 0))
+				: 0,
+			formatted: price ? text(price.final_formatted, 120) : null,
+			isFree,
+			available: Boolean(price) || isFree,
+			fetchedAt: this.now(),
+		};
+		this.priceCache.set(key, {
+			expiresAt:
+				this.now() +
+				(value.available ? PRICE_CACHE_TTL_MS : PRICE_UNAVAILABLE_TTL_MS),
+			value,
+		});
+		while (this.priceCache.size > PRICE_CACHE_MAX) {
+			const oldest = this.priceCache.keys().next().value;
+			if (oldest === undefined) break;
+			this.priceCache.delete(oldest);
+		}
+		return value;
+	}
+
+	/** Fetch Steam's raw appdetails `data` for one region (or null). */
+	private async fetchAppDetailsData(
+		appId: string,
+		region: string,
+	): Promise<unknown | null> {
+		const url = new URL(`https://${SEARCH_HOST}/api/appdetails`);
+		url.searchParams.set("appids", appId);
+		url.searchParams.set("l", "english");
+		url.searchParams.set("cc", region);
+		await this.beforeRequest();
+		try {
+			const res = await this.fetchImpl(url.toString(), {
+				headers: { "user-agent": USER_AGENT, accept: "application/json" },
+				redirect: "follow",
+				signal: AbortSignal.timeout(TIMEOUT_MS),
+			});
+			if (!res.ok) return null;
+			const text = await res.text();
+			if (text.length > MAX_DETAILS_BYTES) return null;
+			const body = JSON.parse(text) as Record<
+				string,
+				{ success?: boolean; data?: unknown }
+			>;
+			const entry = body?.[appId];
+			return entry?.success && entry.data && typeof entry.data === "object"
+				? entry.data
+				: null;
+		} catch {
+			return null;
+		}
 	}
 
 	/** Overlay cached release/genres so My Library can sort/filter them. */
@@ -620,10 +698,31 @@ function normalizeAppDetails(
 	const recommendations = isPlainObject(data.recommendations)
 		? data.recommendations
 		: null;
+	const supportInfo = isPlainObject(data.support_info)
+		? data.support_info
+		: null;
+	const contentDescriptors = isPlainObject(data.content_descriptors)
+		? data.content_descriptors
+		: null;
+	const achievements = isPlainObject(data.achievements)
+		? data.achievements
+		: null;
 	const genres = namedList(data.genres);
 	const screenshotUrls = listOfObjects(data.screenshots)
 		.map((entry) => text(entry.path_full, 2048))
 		.filter((url) => Boolean(url) && isAllowedImage(url!));
+	const dlcIds = Array.isArray(data.dlc)
+		? data.dlc
+				.map((id) => Number(id))
+				.filter((id) => Number.isInteger(id) && id > 0)
+				.slice(0, 50)
+				.map(String)
+		: [];
+	const supportedLanguages = text(data.supported_languages, 4000);
+	// Keep the raw marketing HTML long enough to reach media near the end;
+	// the ordered blocks below are what the reader renders.
+	const aboutHtml = text(data.about_the_game, MAX_DESCRIPTION_HTML);
+	const detailedHtml = text(data.detailed_description, MAX_DESCRIPTION_HTML);
 
 	return {
 		appId,
@@ -631,8 +730,9 @@ function normalizeAppDetails(
 		type: text(data.type, 40),
 		shortDescription:
 			sanitizeGamingText(text(data.short_description, 2000)) || null,
-		detailedDescription:
-			sanitizeGamingText(text(data.detailed_description, 12_000)) || null,
+		aboutTheGame: sanitizeGamingText(aboutHtml, 12_000) || null,
+		descriptionBlocks: parseDescriptionBlocks(aboutHtml ?? detailedHtml),
+		detailedDescription: sanitizeGamingText(detailedHtml, 12_000) || null,
 		developers: stringList(data.developers, 12, 120),
 		publishers: stringList(data.publishers, 12, 120),
 		genres,
@@ -651,6 +751,7 @@ function normalizeAppDetails(
 					final: finiteNumber(price.final, 0),
 					discountPercent: Math.max(0, finiteNumber(price.discount_percent, 0)),
 					formatted: text(price.final_formatted, 120) ?? "",
+					initialFormatted: text(price.initial_formatted, 120),
 				}
 			: null,
 		isFree: data.is_free === true,
@@ -664,17 +765,264 @@ function normalizeAppDetails(
 			? Math.max(0, Math.trunc(finiteNumber(recommendations.total, 0)))
 			: null,
 		website: safeWebUrl(data.website),
-		supportedLanguages: text(data.supported_languages, 1000),
+		supportedLanguages,
 		headerImage: safeSteamImage(data.header_image),
+		backgroundImage: safeSteamImage(data.background_raw ?? data.background),
+		capsuleImage: safeSteamImage(data.capsule_imagev5 ?? data.capsule_image),
 		screenshots: screenshotUrls.slice(0, 8) as string[],
 		movies: listOfObjects(data.movies)
 			.slice(0, 6)
-			.map((entry) => ({
-				name: text(entry.name, 200) ?? "",
-				thumbnail: safeSteamImage(entry.thumbnail),
-			})),
+			.map((entry) => {
+				const webm = isPlainObject(entry.webm)
+					? text(entry.webm.max, 2048)
+					: null;
+				const mp4 = isPlainObject(entry.mp4) ? text(entry.mp4.max, 2048) : null;
+				// Modern Steam trailers expose HLS/DASH only; HLS plays natively
+				// in the macOS webview, so keep both validated.
+				const hls = text(entry.hls_h264, 2048);
+				const dash = text(entry.dash_h264 ?? entry.dash_av1, 2048);
+				return {
+					name: text(entry.name, 200) ?? "",
+					thumbnail: safeSteamImage(entry.thumbnail),
+					webm: webm && isAllowedImage(webm) ? webm : null,
+					mp4: mp4 && isAllowedImage(mp4) ? mp4 : null,
+					hls: hls && isAllowedImage(hls) ? hls : null,
+					dash: dash && isAllowedImage(dash) ? dash : null,
+				};
+			}),
+		requiredAge: Math.max(0, Math.trunc(finiteNumber(data.required_age, 0))),
+		controllerSupport:
+			data.controller_support === "full" ||
+			data.controller_support === "partial"
+				? data.controller_support
+				: null,
+		achievements: achievements
+			? Math.max(0, Math.trunc(finiteNumber(achievements.total, 0)))
+			: null,
+		dlcIds,
+		languageSupport: parseSteamLanguageSupport(supportedLanguages),
+		requirements: {
+			windows: normalizeRequirementsBlock(data.pc_requirements),
+			mac: normalizeRequirementsBlock(data.mac_requirements),
+			linux: normalizeRequirementsBlock(data.linux_requirements),
+		},
+		support: supportInfo
+			? {
+					url: safeWebUrl(supportInfo.url),
+					email: text(supportInfo.email, 200),
+				}
+			: undefined,
+		ratings: normalizeRatings(data.ratings),
+		contentDescriptorNotes: contentDescriptors
+			? text(contentDescriptors.notes, 1000)
+			: null,
+		legalNotice: htmlToText(text(data.legal_notice, 4000)),
+		drmNotice: htmlToText(text(data.drm_notice, 2000)),
+		accountNotice: htmlToText(text(data.ext_user_account_notice, 2000)),
+		editions: normalizeEditions(data.packages, data.package_groups),
 		fetchedAt: now,
+		// v1.8.6 — bump when the normalized payload gains required fields so
+		// old DB cache rows are refreshed instead of shown partially.
+		// Keep in sync with DETAILS_VERSION in gaming.service.ts.
+		detailsVersion: 4,
 	};
+}
+
+/** Steam requirement blocks are HTML with the Minimum/Recommended labels. */
+function normalizeRequirementsBlock(raw: unknown): string | null {
+	if (!isPlainObject(raw)) return null;
+	const parts = [raw.minimum, raw.recommended]
+		.map((value) => htmlToText(text(value, 4000)))
+		.filter((value): value is string => Boolean(value));
+	return parts.length > 0 ? parts.join("\n\n") : null;
+}
+
+/**
+ * Parse Steam's marketing description into ordered text/media blocks.
+ *
+ * Steam's `about_the_game` interleaves paragraphs with `<img>` elements (often
+ * GIF/WebP) and silent looping `<video>` elements whose sources live on its
+ * CDN. The plain-text fields intentionally drop markup, so those media pieces
+ * are extracted here, allowlisted (https Steam CDN only) and kept in document
+ * order — the reader can then show and save them where they belong.
+ */
+function parseDescriptionBlocks(html: string | null): GamingDescriptionBlock[] {
+	if (!html) return [];
+	const source = html.slice(0, MAX_DESCRIPTION_HTML);
+	const blocks: GamingDescriptionBlock[] = [];
+	let cursor = 0;
+	let textBudget = MAX_DESCRIPTION_TEXT;
+	let mediaCount = 0;
+
+	const pushText = (chunk: string) => {
+		if (textBudget <= 0 || blocks.length >= MAX_DESCRIPTION_BLOCKS) return;
+		const text = sanitizeGamingText(
+			chunk,
+			Math.min(MAX_DESCRIPTION_TEXT, textBudget),
+		);
+		if (!text) return;
+		blocks.push({ type: "text", text });
+		textBudget -= text.length;
+	};
+
+	const media = /<video\b([^>]*)>([\s\S]*?)<\/video\s*>|<img\b([^>]*?)\/?>/gi;
+	let match: RegExpExecArray | null;
+	while (
+		(match = media.exec(source)) &&
+		blocks.length < MAX_DESCRIPTION_BLOCKS
+	) {
+		pushText(source.slice(cursor, match.index));
+		cursor = match.index + match[0].length;
+		const isVideo = match[0].toLowerCase().startsWith("<video");
+		const attrs = (isVideo ? match[1] : match[3]) ?? "";
+		if (!isVideo) {
+			if (mediaCount >= MAX_DESCRIPTION_MEDIA) continue;
+			const url = steamMediaUrl(readHtmlAttribute(attrs, "src"));
+			if (!url) continue;
+			blocks.push({ type: "image", url });
+			mediaCount += 1;
+			continue;
+		}
+		if (mediaCount >= MAX_DESCRIPTION_MEDIA) continue;
+		const candidates = videoSourceCandidates(attrs, match[2] ?? "");
+		const mp4 = pickVideoSource(candidates, "mp4");
+		const webm = pickVideoSource(candidates, "webm");
+		if (!mp4 && !webm) continue;
+		blocks.push({
+			type: "video",
+			mp4,
+			webm,
+			poster: steamMediaUrl(readHtmlAttribute(attrs, "poster")),
+		});
+		mediaCount += 1;
+	}
+	pushText(source.slice(cursor));
+	return blocks;
+}
+
+/** Read one HTML attribute, quoted or bare; entities are decoded. */
+function readHtmlAttribute(attrs: string, name: string): string | null {
+	const pattern = new RegExp(
+		`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`,
+		"i",
+	);
+	const match = pattern.exec(attrs);
+	const value = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "")
+		.replace(/&amp;/gi, "&")
+		.trim();
+	return value || null;
+}
+
+/** Only https URLs on Steam's own CDN may be shown or saved. */
+function steamMediaUrl(raw: string | null): string | null {
+	return raw && isAllowedImage(raw) ? raw : null;
+}
+
+interface VideoSourceCandidate {
+	src: string;
+	type: string | null;
+}
+
+function videoSourceCandidates(
+	videoAttrs: string,
+	inner: string,
+): VideoSourceCandidate[] {
+	const out: VideoSourceCandidate[] = [];
+	const direct = steamMediaUrl(readHtmlAttribute(videoAttrs, "src"));
+	if (direct) {
+		out.push({
+			src: direct,
+			type: readHtmlAttribute(videoAttrs, "type"),
+		});
+	}
+	const source = /<source\b([^>]*)>/gi;
+	let match: RegExpExecArray | null;
+	while ((match = source.exec(inner))) {
+		const attrs = match[1] ?? "";
+		const src = steamMediaUrl(readHtmlAttribute(attrs, "src"));
+		if (src) {
+			out.push({ src, type: readHtmlAttribute(attrs, "type") });
+		}
+	}
+	return out;
+}
+
+function pickVideoSource(
+	candidates: VideoSourceCandidate[],
+	kind: "mp4" | "webm",
+): string | null {
+	for (const candidate of candidates) {
+		const type = candidate.type?.toLowerCase() ?? "";
+		if (
+			type.includes(kind) ||
+			new RegExp(`\\.${kind}(?:[?#]|$)`, "i").test(candidate.src)
+		) {
+			return candidate.src;
+		}
+	}
+	return null;
+}
+
+function normalizeRatings(
+	raw: unknown,
+): Array<{ board: string; rating: string }> {
+	if (!isPlainObject(raw)) return [];
+	const out: Array<{ board: string; rating: string }> = [];
+	for (const [board, entry] of Object.entries(raw)) {
+		if (!isPlainObject(entry)) continue;
+		const rating = text(entry.rating, 80);
+		if (rating) out.push({ board: board.toUpperCase(), rating });
+		if (out.length >= 10) break;
+	}
+	return out;
+}
+
+/** Purchase options Steam lists for the default region (edition names). */
+function normalizeEditions(
+	packages: unknown,
+	packageGroups: unknown,
+): string[] {
+	const out: string[] = [];
+	const push = (value: string | null) => {
+		if (value && !out.includes(value)) out.push(value);
+	};
+	if (Array.isArray(packages)) {
+		for (const group of packages) {
+			if (!Array.isArray(group)) continue;
+			for (const option of group) push(text(option, 200));
+		}
+	}
+	if (out.length === 0 && Array.isArray(packageGroups)) {
+		for (const group of packageGroups) {
+			if (!isPlainObject(group)) continue;
+			const subs = Array.isArray(group.subs) ? group.subs : [];
+			for (const sub of subs) {
+				if (isPlainObject(sub)) push(text(sub.option_text, 200));
+			}
+		}
+	}
+	return out.slice(0, 10);
+}
+
+/** Turn Steam's HTML comments into readable, line-broken text. */
+function htmlToText(value: string | null): string | null {
+	if (!value) return null;
+	const plain = value
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<\/(p|li|div|h[1-6])>/gi, "\n")
+		.replace(/<[^>]*>/g, " ")
+		.replace(/&nbsp;/gi, " ")
+		.replace(/&amp;/gi, "&")
+		.replace(/&lt;/gi, "<")
+		.replace(/&gt;/gi, ">")
+		.replace(/&quot;/gi, '"')
+		.replace(/&#39;/gi, "'")
+		.replace(/&reg;/gi, "®")
+		.replace(/[ \t]+/g, " ")
+		.replace(/\n[ \t]+/g, "\n")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+	return plain || null;
 }
 
 function namedList(value: unknown): string[] {

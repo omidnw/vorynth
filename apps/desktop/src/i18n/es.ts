@@ -232,6 +232,35 @@ export const es: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"Texto junto a los iconos de historial, tema y notificaciones en la barra superior. Desactívalo para un encabezado compacto.",
 		navigationTitle: "Navegación",
+		navIconsTitle: "Iconos",
+		navIconsHint:
+			"Elige qué iconos aparecen en la barra lateral y en el contenido de la página. Ajustes y Perfil se configuran por separado; los iconos de la barra lateral empiezan ocultos y los del contenido visibles.",
+		sidebarIconsTitle: "Iconos de la barra lateral",
+		contentIconsTitle: "Iconos del contenido",
+		navLayoutTitle: "Menú de secciones",
+		navLayoutHint:
+			"Elige cómo aparece el menú de secciones en cada página: barra lateral, botones de acción o automático (barra lateral en ventanas anchas y botones en estrechas). Ajustes y Perfil se configuran por separado.",
+		navLayoutAuto: "Automático",
+		navLayoutSidebar: "Barra lateral",
+		navLayoutButtons: "Botones de acción",
+		chipsTip:
+			"Consejo: mantén el cursor sobre una sección 1,5 segundos para ver sus subsecciones.",
+		chipsTipReset: "Mostrar de nuevo el consejo del menú de secciones",
+		searchBehaviorTitle: "Búsqueda de secciones",
+		searchBehaviorHint:
+			"Elige cómo se comporta la búsqueda en Ajustes y Perfil. «Seguir resultados» fija el campo y recorre las coincidencias con Intro; «Ir al primer resultado» desplaza una vez y deja el campo donde está.",
+		searchBehaviorFollow: "Seguir resultados",
+		searchBehaviorJump: "Ir al primer resultado",
+		searchMatchCounter: "{{current}} de {{total}}",
+		navIconsSettingsPage: "Página de ajustes",
+		navIconsProfilePage: "Página de perfil",
+		navIconsNone: "Ninguno",
+		navIconsMain: "Títulos principales",
+		navIconsSub: "Títulos secundarios",
+		navIconsBoth: "Ambos",
+		navExpand: "Expandir {{label}}",
+		navCollapse: "Contraer {{label}}",
+
 		navSidebar: "Barra lateral",
 		navInpage: "En la página",
 		navigationHint:
@@ -406,6 +435,28 @@ export const es: TranslationCatalog = {
 		fontFamily: "Fuente",
 		fontDefault: "Predeterminada (Geist)",
 		fontSize: "Tamaño del texto",
+		fontSizeHint:
+			"El tamaño global se aplica a todas las ventanas. El modo avanzado permite ajustar cada ventana por separado; al cambiarla, deja de seguir el valor global.",
+		fontSizeCompact: "Compacto (< 640 px)",
+		fontSizeTablet: "Tableta (640–1023 px)",
+		fontSizeDesktop: "Escritorio (1024–1919 px)",
+		fontSizeLarge: "Grande (1920 px o más)",
+		fontFamilyTip:
+			"La fuente global se aplica a todos los idiomas de la interfaz. En el modo avanzado puedes dar a un idioma su propia fuente; ese idioma deja de seguir la elección global.",
+		fontAdvanced: "Fuentes avanzadas por idioma",
+		fontAdvancedHint:
+			"Muestra una fuente independiente para cada idioma de interfaz.",
+		fontLanguageOverrides: "Fuentes por idioma",
+		fontUseGlobal: "Usar fuente global",
+		fontSizeGlobal: "Tamaño de texto global",
+		fontPx: "{{px}} px",
+		fontPxInput: "Tamaño del texto base en píxeles",
+		fontSizeAdvanced: "Tamaños avanzados por ventana",
+		fontSizeAdvancedHint:
+			"Muestra un tamaño de texto independiente para cada rango de ventana.",
+		fontFollowingGlobal: "Siguiendo el global",
+		fontCustom: "Personalizado",
+		fontResetGlobal: "Restablecer global",
 		fontSearch: "Buscar fuentes…",
 		fontImport: "Importar fuente personalizada",
 		fontReset: "Restablecer",
@@ -513,6 +564,30 @@ export const es: TranslationCatalog = {
 		ollamaDocs: "Documentación de Ollama: ",
 		ollamaHostTip:
 			"Ollama actúa como proveedor HOST: sus modelos pueden ofrecerse de forma distinta en distintos momentos; consulta su documentación para ver la lista actual.",
+		opencodeDocs: "Modelos de OpenCode: ",
+		opencodePlan: "Plan",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"Acceso de pago por uso a los modelos de Console. Compra créditos en OpenCode Console.",
+		opencodeGoHint:
+			"Suscripción con límites mensuales. El uso se descuenta de tu cuota de Go.",
+		opencodeFreeHint:
+			"Los modelos Zen gratuitos solo funcionan dentro de OpenCode; los modelos de pago y Go funcionan aquí.",
+		test: "Probar",
+		testing: "Probando…",
+		testOk: "Accesible",
+		testFail: "Inaccesible — comprueba la clave/red",
+		reasoningEffort: "Esfuerzo de razonamiento",
+		reasoningEffortHint:
+			"El valor predeterminado no envía esfuerzo. Solo lo usan los modelos de razonamiento.",
+		effortDefault: "Predeterminado",
+		effortMinimal: "Mínimo",
+		effortLow: "Bajo",
+		effortMedium: "Medio",
+		effortHigh: "Alto",
+		effortXHigh: "Muy alto",
+		effortMax: "Máximo",
 	},
 	onboarding: {
 		welcome: "Bienvenido a Vorynth",
@@ -1742,6 +1817,18 @@ export const es: TranslationCatalog = {
 		breakdownLine: "{{requests}} petic. · {{tokens}} tok",
 		sinceHint:
 			"Cuenta desde {{date}}. Los conteos de tokens se estiman (4 caracteres ≈ 1 token) cuando un proveedor no expone metadatos.",
+		opencodeGoTitle: "Cuota de OpenCode Go",
+		opencodeRolling: "Ventana de 5 horas",
+		opencodeWeekly: "Semanal",
+		opencodeMonthly: "Mensual",
+		opencodeResets: "Se restablece el {{date}}",
+		opencodeOk: "Correcto",
+		opencodeRateLimited: "Límite alcanzado",
+		opencodePercent: "{{used}}% usado · {{remaining}}% restante",
+		opencodeUsageUnavailable:
+			"Uso no disponible — comprueba la conexión del proveedor.",
+		opencodeZenNote:
+			"Zen es de pago por uso. Consulta tu saldo en OpenCode Console.",
 	},
 	retention: {
 		title: "Eliminar automáticamente historias antiguas",
@@ -1942,6 +2029,7 @@ export const es: TranslationCatalog = {
 		localArtworkNote:
 			"La ilustración no se descarga al importar. Usa «Obtener ilustración» en un juego seguido cuando la quieras (en línea).",
 		artworkAlt: "Imagen de {{game}}",
+		artworkPreview: "Ilustración del juego",
 		cachedBadge: "Guardado",
 		unknownPublisher: "Editor no indicado",
 		noteCount: "{{count}} notas",
@@ -2087,6 +2175,13 @@ export const es: TranslationCatalog = {
 		imageRemaining: "Quedan {{remaining}}",
 		imageLoadFailed: "Esta imagen no se cargó.",
 		imageReload: "Recargar",
+		imageZoomHint:
+			"Desplázate o pellizca para ampliar · arrastra para mover · doble clic para alternar",
+		imageViewerLabel:
+			"Vista previa de la imagen. Desplázate o pellizca para ampliar, arrastra para mover, pulsa + o − para ampliar y 0 para restablecer.",
+		imageZoomIn: "Acercar",
+		imageZoomOut: "Alejar",
+		imageZoomReset: "Ajustar imagen",
 		imageCreditLine:
 			"{{game}} · {{note}} — fuente: Steam (Valve) · guardado con Vorynth",
 		imageSaved: "Guardada en este dispositivo",
@@ -2214,6 +2309,7 @@ export const es: TranslationCatalog = {
 		aiHistoryHint:
 			"Análisis citados guardados en este dispositivo. Reabre uno para ver sus fuentes y la base de comparación.",
 		aiFilterGame: "Filtrar por juego",
+		aiFilterGamePlaceholder: "Nombre del juego, AppID o URL de Steam",
 		aiFilterProvider: "Proveedor",
 		aiFilterType: "Tipo",
 		aiHistoryError: "No se pudo cargar el historial de Gaming.",
@@ -2262,14 +2358,17 @@ export const es: TranslationCatalog = {
 		favoritesOnly: "Solo favoritos",
 		favoritesEmpty:
 			"Aún no hay favoritos. Usa la estrella de un juego para fijarlo aquí.",
-		favoriteFilterOn: "Mostrar solo {{game}}",
-		favoriteFilterOff: "Dejar de mostrar solo {{game}}",
+		favoriteFilterOn: "Añadir {{game}} a los favoritos seleccionados",
+		favoriteFilterOff: "Quitar {{game}} de los favoritos seleccionados",
 		favoriteFilterActive:
-			"Se muestra solo {{game}}. Pulsa el favorito otra vez o borra los filtros para ver todos los juegos.",
+			"Mostrando los favoritos seleccionados ({{count}}). Haz clic de nuevo en uno para quitarlo, o usa Borrar filtros para ver todos los juegos.",
 		favoriteFilterHint:
-			"Pulsa un favorito para mostrar solo ese juego; pulsa otra vez para mostrar todos.",
+			"Haz clic en varios favoritos para seleccionarlos a la vez. La selección se recuerda hasta que la borres.",
 		favoriteFilterNoMatch:
-			"El favorito seleccionado está oculto por la búsqueda o los filtros actuales.",
+			"Los favoritos seleccionados están ocultos por la búsqueda o los filtros actuales.",
+		favoritesMultiTipTitle: "Selecciona varios favoritos",
+		favoritesMultiTipBody:
+			"Haz clic en cualquier favorito para añadirlo a la vista y otra vez para quitarlo. Pueden quedar varios seleccionados a la vez, y la selección se mantiene al navegar y reiniciar hasta que borres los filtros o elijas Mostrar todos los juegos.",
 		favoritesNoMatch:
 			"Ningún favorito coincide con la búsqueda o los filtros actuales.",
 		favoritesShowAll: "Mostrar todos los juegos",
@@ -2343,8 +2442,104 @@ export const es: TranslationCatalog = {
 
 		detailsScreenshotOpen: "Ver captura de {{game}}",
 		detailsAbout: "Acerca de este juego",
+		detailsAboutVideo: "Vídeo",
 		detailsFetched: "Obtenido {{when}}",
 		detailsSource: "Fuente: Steam Store (Valve)",
+		detailsFacts: "Datos de la tienda",
+		detailsPriceRegionTitle: "Precios por región",
+		detailsPriceRegionHint:
+			"Precio público de Steam en cada región. Los precios y la disponibilidad cambian.",
+		detailsPriceAddRegion: "Añadir otra región…",
+		detailsPriceSearchRegion: "Buscar regiones…",
+		detailsPriceNoRegion: "No hay ninguna región coincidente",
+		detailsPriceUnavailable: "No se vende en esta región",
+		detailsPriceFailed: "Precio no disponible",
+		detailsPriceLocal: "Tu región",
+		detailsReviews: "Reseñas y valoraciones",
+		detailsAchievements: "Logros",
+		detailsController: "Compatibilidad con mando",
+		detailsControllerFull: "Completa",
+		detailsControllerPartial: "Parcial",
+		detailsAgeRating: "Clasificación por edad",
+		detailsDlcCount: "{{count}} DLC",
+		detailsRequirements: "Requisitos del sistema",
+		detailsVideos: "Vídeos",
+		detailsPlayVideo: "Reproducir vídeo",
+		videoPlay: "Reproducir",
+		videoPause: "Pausar",
+		videoMute: "Silenciar",
+		videoUnmute: "Activar sonido",
+		videoVolume: "Volumen",
+		videoSeek: "Buscar",
+		videoFullscreen: "Pantalla completa",
+		videoExitFullscreen: "Salir de pantalla completa",
+		detailsHelpAbout: "Acerca de {{field}}",
+		detailsFactsHelp:
+			"Los metadatos oficiales de Steam para este juego: tipo, fecha de lanzamiento, estudios, géneros, características, plataformas, compatibilidad con mando, logros y clasificación por edad.",
+		detailsTypeHelp:
+			"Lo que Steam vende en esta página: un juego, DLC, una demo o similar.",
+		detailsReleasedHelp:
+			"La fecha de lanzamiento de Steam para esta página y si aún está por llegar.",
+		detailsDevelopersHelp: "Los estudios que desarrollaron el juego.",
+		detailsPublishersHelp: "Las empresas que publican el juego.",
+		detailsGenresHelp:
+			"Las etiquetas de género de Steam, usadas para explorar, filtrar y recomendar.",
+		detailsCategoriesHelp:
+			"Las etiquetas de características de Steam, como un jugador, cooperativo, logros o guardado en la nube.",
+		detailsPlatformsHelp:
+			"Los sistemas operativos en los que funciona esta versión, según Steam.",
+		detailsControllerHelp:
+			"Si Steam indica compatibilidad total o parcial con mando.",
+		detailsAchievementsHelp: "El número de logros de Steam del juego.",
+		detailsAgeRatingHelp:
+			"La edad requerida por Steam en esta página. Los organismos de abajo otorgan clasificaciones nacionales.",
+		detailsDlcCountHelp:
+			"Contenido adicional descargable que Steam lista para este juego, gratuito o de pago.",
+		detailsReviewsHelp:
+			"Puntuaciones de la crítica, recomendaciones de jugadores y clasificaciones oficiales. Miden cosas distintas, por eso se muestran por separado.",
+		detailsMetacriticHelp:
+			"La puntuación agregada de la crítica de Metacritic, sobre 100.",
+		detailsRecommendationsHelp:
+			"Cuántos usuarios de Steam recomendaron el juego: un recuento, no un porcentaje.",
+		detailsRatingsLabel: "Clasificaciones por edad",
+		detailsRatingsHelp:
+			"Clasificaciones de edad oficiales de organismos nacionales. USK es Alemania, DEJUS es Brasil y Steam Germany es la clasificación alemana de Steam.",
+		detailsContentNotes: "Notas de contenido",
+		detailsContentNotesHelp:
+			"Avisos de contenido asociados a las clasificaciones, como violencia o lenguaje soez.",
+		detailsLanguagesHelp:
+			"Idiomas que Steam lista para la interfaz y los subtítulos; el icono de altavoz indica audio completo.",
+		detailsRequirementsHelp:
+			"El hardware mínimo y recomendado que Steam lista para cada plataforma.",
+		detailsScreenshotsHelp:
+			"Capturas oficiales de la página de Steam. Haz clic para verlas y descargar una copia.",
+		detailsVideosHelp:
+			"Tráileres oficiales de Steam. Se reproducen en el reproductor de Vorynth, con pantalla completa.",
+		detailsEditionsHelp:
+			"Las opciones de compra que lista Steam: el juego base y las ediciones a la venta.",
+		detailsAboutHelp:
+			"La descripción del juego del editor, tal como se publica en Steam.",
+		detailsSupportHelp:
+			"Dónde obtener ayuda con el juego, además de los avisos legales, de DRM y de cuenta de Steam.",
+		detailsPriceRegionsHelp:
+			"El precio público de Steam en cada región. Los precios dependen de la región y pueden diferir del pago de tu cuenta.",
+		detailsEditions: "Opciones de compra",
+		detailsSupport: "Soporte",
+		detailsNotices: "Avisos",
+		detailsLegalNotice: "Aviso legal",
+		detailsDrmNotice: "Aviso de DRM",
+		detailsAccountNotice: "Aviso de cuenta",
+		detailsFullAudio: "Audio completo",
+		detailsVideoStreamOnly:
+			"Steam ofrece este tráiler como un flujo adaptativo; abre la página de la tienda para guardarlo.",
+		detailsVideoUnavailable: "No se pudo reproducir este tráiler aquí.",
+		settingsPriceRegion: "Región de precio",
+		settingsPriceRegionHint:
+			"Se usa en los detalles del juego para mostrar el precio público de Steam en tu región y marcarlo. Los precios de Steam varían según el país.",
+		settingsPriceRegionSearch: "Buscar regiones…",
+		detailsPriceTooltip:
+			"US es el precio base de Steam. La tabla marca tu región ({{region}}); cámbiala en Ajustes → Juegos.",
+		detailsPriceTooltipLabel: "Acerca del precio y la región",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

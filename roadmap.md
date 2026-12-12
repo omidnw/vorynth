@@ -1,6 +1,6 @@
 # Vorynth — Roadmap & Status
 
-> Live document. Last updated: 2026-08-10.
+> Live document. Last updated: 2026-12-12.
 >
 > How to read this file: it maps where Vorynth stands against the spec in
 > [project-details.md](./project-details.md) — what is fully implemented,
@@ -11,17 +11,17 @@
 
 ## 1. Where we are — snapshot
 
-| Item            | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current release | **v1.8.0 "Extend The Signal"**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Release history | v1.0.0 → v1.8.0 (11 releases)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| Working tree    | v1.8.1 UX pass landed, **uncommitted**: onboarding provider model + official-sources prompt fix; brief search + default-view selector + insight-first auto-switch; view chips; persisted mark-as-read + viewed-history check; script-based title translation; auto-generate missing insights after collect (Intelligence mode); docs search; per-card settings search; history drawer (all surfaces + filter) + search-page history; archive sidebar submenu (inpage fallback); header icon labels + bigger icons; scroll-to-top; large-monitor scaling; dark-theme contrast; Add Source required fields + Test validation; network/Developer settings (earlier) + packaged-Linux engine fix (sidecar path) + per-OS smoke tests + macOS Intel cross-compile + landing download modal. Latest: source tags (live suggestions), Profile education fields, Settings backup list (download/delete), story-view history tab, Takeaway relabel, auto-translate after collect (LLM-gated), insight-first card view, robust back-button detection (trailing-slash fix), ui-ux-approval skill, POLICY.md (first policy: connector sourcing) |
-| Core engine     | NestJS + Fastify + better-sqlite3 + Drizzle ORM — 21 modules                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Desktop         | React 18 + Vite + Tailwind + Tauri v2 — 32 pages (+ in-app docs)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Shared types    | `@vorynth/types` — single source of truth for version (`VORYNTH_VERSION`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| DB              | Single SQLite file, FTS5 full-text search (title+content+author), auto-migrate on boot, archive spine (`content_items`) + bookmarks + collections                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Tests           | Jest (engine, incl. domain invariants) + Vitest (UI) + Storybook + Playwright (planned)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Target users    | Software / AI engineers, researchers, developers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Item            | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current release | **v1.8.6 "Choose Your Engine"**                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Release history | v1.0.0 → v1.8.6 (17 releases)                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Working tree    | v1.8.6 changes, **uncommitted**: OpenCode provider (Zen/Go) with reasoning effort, live model catalog and allowance meters; Game Details full Steam store view with regional prices, in-app media viewer and multi-favorite Following; Settings/Profile expandable navigation, per-page icon display and global/advanced font settings; Linux AppImage AppStream metadata with the real Today's Brief screenshot. Earlier v1.8.1→v1.8.5 work is tagged. |
+| Core engine     | NestJS + Fastify + better-sqlite3 + Drizzle ORM — 21 modules                                                                                                                                                                                                                                                                                                                                                                                            |
+| Desktop         | React 18 + Vite + Tailwind + Tauri v2 — 32 pages (+ in-app docs)                                                                                                                                                                                                                                                                                                                                                                                        |
+| Shared types    | `@vorynth/types` — single source of truth for version (`VORYNTH_VERSION`)                                                                                                                                                                                                                                                                                                                                                                               |
+| DB              | Single SQLite file, FTS5 full-text search (title+content+author), auto-migrate on boot, archive spine (`content_items`) + bookmarks + collections                                                                                                                                                                                                                                                                                                       |
+| Tests           | Jest (engine, incl. domain invariants) + Vitest (UI) + Storybook + Playwright (planned)                                                                                                                                                                                                                                                                                                                                                                 |
+| Target users    | Software / AI engineers, researchers, developers                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **One-line summary:** the core product loop works end-to-end — collect from
 your sources (RSS, GitHub releases, arXiv, plus HTML-crawler / Sitemap /
@@ -32,6 +32,9 @@ the **plugin system** (source adapters + runtime UI plugins + offline icon/font
 pack), the **Plugins page**, **official connectors via the GitHub registry**,
 and **10 bundled UI languages**. v1.6.0 added the Archive (collections, tags,
 notes, bookmarks), in-app Documentation, and the first automated test suites.
+v1.8.6 adds the **OpenCode provider** (Zen pay-as-you-go or Go subscription)
+and a much deeper Gaming experience — a full Steam store view, regional prices
+and an in-app media viewer.
 The biggest open gaps are scheduled **weekly/monthly reports**,
 **LLM-assisted archive organization**, and **community-authored connectors**
 (the registry + install flow exist; real off-build connectors come later).
@@ -67,8 +70,9 @@ Analyzer → Localizer` (`intelligence/workflows/intelligence.workflow.ts`).
 
 ### LLM providers (project-details §24, §32.2)
 
-- ✅ 4 providers: **Gemini, OpenAI, Anthropic, Ollama** (local) — all through
-  one abstraction (`llm-provider.ts`, `providers/`).
+- ✅ 5 providers: **Gemini, OpenAI, Anthropic, Ollama** (local), and
+  **OpenCode** (Zen pay-as-you-go or Go subscription) — all through one
+  abstraction (`llm-provider.ts`, `providers/`).
 - ✅ API keys encrypted at rest (AES-256-GCM, machine-bound master key).
 - ✅ Rate limiter (5 req/min, sliding window, `VORYNTH_LLM_RPM` override).
 - ✅ Usage tracking (tokens + requests per op/provider) surfaced in Settings.
@@ -148,7 +152,7 @@ Analyzer → Localizer` (`intelligence/workflows/intelligence.workflow.ts`).
 - ✅ Fixed port 34117 agreement between engine and frontend.
 - ✅ CI: Windows (x64 + ARM64), macOS, Linux, **FreeBSD**, **HarmonyOS**
   pipelines; doc-only changes skip CI.
-- ✅ GitHub Pages landing page (`omidnw.github.io/vorynth/`) with OS/arch
+- ✅ GitHub Pages landing page (`vorynth.omidrezakeshtkar.dev`) with OS/arch
   auto-detect download button.
 - ✅ Backup / restore / delete-all (`.vorynth-backup` snapshots).
 - ✅ Changelog page + version codenames; 5-file version sync script.
@@ -225,26 +229,28 @@ Truthful list — some of these are known and deferred, others are silent gaps.
 
 ## 4. In-flight work (uncommitted — working tree) 🚧
 
-These are the changes sitting in the working tree right now (~400 files).
-The v1.8.0 feature set (below) is landed but **uncommitted**; the landing
-work from this session is on top:
+These are the changes sitting in the working tree right now. The v1.8.6
+release notes are already written in `changelog-data.ts`; this checkout is
+the working copy on top of the last tagged release:
 
-1. **v1.8.0 — plugins & adapters** — HTML-crawler, Sitemap, and JSON-API
-   adapters; Plugins page (enable/disable, badges, In use/Idle);
-   runtime UI plugins (sidebar page, Settings section, Docs guide, theme);
-   Reference Plugin; theme picker; offline Icon Pack; install/remove of
-   `.vorynth-plugin` packages.
-2. **v1.8.0 — official connectors & curated lists** — connector health check,
-   GitHub connector registry (arXiv first), 24-feed starter list, community
-   list import, in-place source editing.
-3. **v1.8.0 — i18n & themes** — 10 bundled UI languages with RTL, searchable
-   language pickers, plugin themes with custom icons and canvas.
-4. **v1.6.0 + v1.7.0 (committed)** — archive spine + bookmarks + collections
-   - in-app Documentation (v1.6.0 "Navigate the Maze"); Collections page,
-     Archive redesign, docs deep-links (v1.7.0 "Organize The Signal").
-5. **This session — landing product story + docs pages** — origin / FAQ /
-   "not an AI chat" copy, English-only preview, and new `#/changelog` +
-   `#/roadmap` pages on the landing site.
+1. **v1.8.6 — OpenCode provider** — Zen (pay-as-you-go) and Go
+   (subscription) through an OpenAI-compatible endpoint, a live model catalog,
+   reasoning effort per model, a per-provider Test action, and Go allowance
+   meters in Usage.
+2. **v1.8.6 — Gaming depth** — full Steam store view in Game Details
+   (facts, languages, ratings, requirements, purchase options, support/legal),
+   regional prices with a configurable base region, in-app screenshot/trailer
+   viewer with element fullscreen, inline description media, and multi-select
+   Following favorites.
+3. **v1.8.6 — Settings & Profile** — expandable section navigation per page,
+   a unified search mode (follow results or jump to first match), per-page icon
+   display, and one global text-size/font choice with per-viewport and
+   per-language advanced overrides.
+4. **v1.8.6 — Linux packaging** — the AppImage ships AppStream metadata with
+   Vorynth's real Today's Brief screenshot, plus a CI guard that verifies the
+   metainfo, launcher and default screenshot inside the built AppImage.
+5. **This session — landing / GitHub Pages** — provider counts and roadmap
+   status refreshed to v1.8.6, stale links corrected to the custom domain.
 
 > ⚠️ Per workspace rules, this work is **uncommitted and unreviewed** — it is
 > not yet part of a tagged release commit.
@@ -257,8 +263,8 @@ work from this session is on top:
   code before closing out `sess_ed965272` (§3).
 - Mixed `.vorynth-backup` / `.sqlite` backup naming.
 - FTS5 keyword search can't do cross-script synonyms (delegated to Ask AI).
-- Automated tests exist and grow (engine Jest ~306, desktop Vitest ~324);
-  Playwright e2e journeys still planned.
+- Automated tests exist and grow (engine Jest, desktop Vitest — 643 desktop
+  tests at v1.8.6); Playwright e2e journeys still planned.
 - Intel macOS DMG published since v1.8.1 (cross-compiled); FreeBSD/HarmonyOS CI historically flaky.
 - Several early-session fixes (verify-button real request, SearchService DI,
   time-scoped summaries) were listed as pending; most were later confirmed

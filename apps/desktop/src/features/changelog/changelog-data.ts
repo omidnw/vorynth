@@ -38,6 +38,137 @@ export interface Release {
 
 export const RELEASES: Release[] = [
 	{
+		version: "1.8.6",
+		codename: "Choose Your Engine",
+		date: "2026-12-08",
+		summary:
+			"OpenCode joined Vorynth's AI providers, with both Zen (pay-as-you-go) and Go (subscription) — a new OpenAI-compatible route to the open models OpenCode curates. Pick the plan, paste a Console key, browse the live catalog, and let the analysis run on it. Reasoning effort is now a first-class choice for those models, and Go users can see their 5-hour, weekly and monthly allowance meters in Usage.",
+		changes: [
+			{
+				type: "new",
+				text: "OpenCode provider — connect with Zen (pay-as-you-go Console credits) or Go (subscription with a monthly allowance) using an OpenAI-compatible endpoint and a Console API key.",
+			},
+			{
+				type: "new",
+				text: "Browse the live OpenCode model catalog: display names, context and output limits, and reasoning, vision and free-tier tags, with any model id still typeable by hand.",
+			},
+			{
+				type: "new",
+				text: "Reasoning effort for OpenCode models — Default, Low, Medium, High, Extra high or Max. Default sends no effort, so the model keeps its own setting.",
+			},
+			{
+				type: "new",
+				text: "Usage now shows OpenCode Go's allowance meters — the rolling 5-hour window, the weekly limit and the monthly allowance, with used/remaining percentages and reset times.",
+			},
+			{
+				type: "improved",
+				text: "Every saved provider has a Test button that checks it directly without making it the active provider.",
+			},
+			{
+				type: "improved",
+				text: "The welcome screen offers OpenCode alongside Gemini, OpenAI, Anthropic and Ollama, so it can be configured during first-run setup.",
+			},
+			{
+				type: "improved",
+				text: "Gaming Brief, Summary and Compare jobs now name the real step in parentheses — loading the cached notes, sending them to the AI, checking its answer against the notes, saving — instead of a generic line. A reused saved analysis says so and never pretends to call the model.",
+			},
+			{
+				type: "improved",
+				text: "Patch-note and screenshot previews are now a real image viewer: scroll or pinch to zoom around the cursor, drag to pan while zoomed, double-click to toggle, and use the zoom-in, zoom-out and fit controls (or the +, − and 0 keys). Fine print in a patch image is readable without opening the original page.",
+			},
+			{
+				type: "improved",
+				text: "Gaming History's game filter now accepts a game title, AppID, provider name, or a pasted Steam URL (the AppID is extracted), and the field's prompt says so instead of the vague 'Filter by game'.",
+			},
+			{
+				type: "improved",
+				text: "Game Details is now a full Steam store view with fitted artwork and clearly divided sections: store facts (type, release, studios, genres, features, platforms, controller support, achievements, age rating, DLC), languages with full-audio markers, ratings and content notes, system requirements, purchase options, support/legal notices and the full description. Screenshots and trailers open in-app: modern HLS trailers play natively, direct video files also offer Download, and adaptive-only trailers link to the store page. It also shows prices by region — the US base price plus GB, DE, JP, BR, TR and any region you add, with discounts and a clear 'not sold in this region' state. Regional prices load only while the panel is open and are cached.",
+			},
+			{
+				type: "improved",
+				text: "Selected favorites now use a colored outline and a filled star while keeping normal text contrast, instead of a saturated fill that hid the label. Input and Select controls share one consistent height, so the sort and filter rows in Gaming and Gaming History line up instead of mixing sizes.",
+			},
+			{
+				type: "improved",
+				text: "Game Details now explains itself: every section and fact label has a small ? button that describes what the field means, and raw Steam age-rating codes are readable (USK 12 becomes USK · Germany · 12+, DEJUS 14 becomes DEJUS · Brazil · 14+, STEAM_GERMANY 16 becomes Steam Germany · 16+).",
+			},
+			{
+				type: "improved",
+				text: "The sticky action-button bar is now a raised panel with clear padding, pinned flush against the header with no empty band above it. Hovering (or focusing) a section for 1.5 seconds opens a spaced, titled sub-section list popover with a pointer, header and hover rows; moving between sections swaps it in place, clicking an entry now jumps to that card and closes it, and the tip can be dismissed and restored from the Section menu settings.",
+			},
+			{
+				type: "improved",
+				text: "Text size and font now follow one global choice, with an Advanced mode for overrides: per-viewport text sizes and a font per UI language. Sizes are shown and editable in pixels, changing one band or language takes it out of global, and the default Geist entry always stays visible. Body copy now scales too (the body-sm token was missing), line heights scale with the text, and the Reset button restores every default. Search behavior in Settings and Profile is one shared choice, configured in Appearance: Follow results (default) pins the search, shows the match position and steps through matches on Enter; Jump to first match scrolls once to the first matched card without pinning anything.",
+			},
+			{
+				type: "improved",
+				text: "The Settings and Profile section menu is now configurable per page — Sidebar, Action buttons, or Auto — and the sticky rail keeps a 16px gap below the app header. On narrow or button layouts the chips stay pinned under the header while scrolling, so you can always jump between sections.",
+			},
+			{
+				type: "improved",
+				text: "Linux AppImage releases now ship AppStream metadata with Vorynth's real Today's Brief screenshot, so the AppImage catalog shows the main window instead of its automated first-run capture.",
+			},
+			{
+				type: "fixed",
+				text: "Pressing Enter in Settings search no longer hides the search field under the app header: the floating panel now sticks 16px below the header and the matched section scrolls into view underneath it.",
+			},
+			{
+				type: "improved",
+				text: "Settings and Profile now use the full window width and adapt when the window grows or goes fullscreen, while keeping exactly two columns on desktop: the fixed navigation rail and one content column (chips plus one column on narrow screens). The search field stretches with the content like every other section, and the cards never split into extra columns.",
+			},
+			{
+				type: "improved",
+				text: "The Settings and Profile sidebars now list every main title and expand to its sub-sections (Intelligence → Intelligence Provider, Usage, Summary original language, Regenerate insights, Translate stories), each linking straight to its card. Titles start collapsed and clicking one scrolls to that section without opening it; only the arrow expands. The rail uses a fixed width so it never resizes. Icon display now covers both the rail and the page content, each independently and per page: Sidebar icons and Content icons for Settings and for Profile, with None, main titles, sub-titles, or both. Sidebar icons stay off by default; content icons stay visible by default. Content icons treat section headings (General) and card headings (Gaming) as titles, and the icon-labelled rows inside cards as sub-titles; they never touch the sidebar or action buttons.",
+			},
+			{
+				type: "new",
+				text: "About this game now keeps Steam's embedded media in place: images, GIFs and silent looping clips render between the paragraphs where they belong, load only when the description is expanded, and open the normal preview/trailer player with Download. GIFs download unchanged so they keep animating; other images keep the Vorynth credit.",
+			},
+			{
+				type: "improved",
+				text: "Favorites are now multi-select: click several favorite chips to narrow Following to exactly those games, click one again to remove it, and the selection is remembered across navigation and restarts until you clear it. A dismissible tip explains the mode.",
+			},
+			{
+				type: "fixed",
+				text: "The Game Details hero artwork and the small game image beside the Notes title now open the image preview with Download, and the notes image is fitted to its frame instead of being cropped.",
+			},
+			{
+				type: "fixed",
+				text: "Trailer fullscreen now works on macOS and expands the video player itself — not the whole application window. The desktop shell enables WKWebView element fullscreen (wry's macos-private-api feature), the player element fills the display with its own controls, and Escape or the Exit button returns to the modal. If a platform refuses element fullscreen, the player expands inside the window instead of failing silently.",
+			},
+			{
+				type: "new",
+				text: "Game Details trailers now use Vorynth's own player instead of the browser's native video controls: play/pause, a buffering seek bar, elapsed and total time, volume, and fullscreen with an in-window fallback. Keyboard transport works while the player is focused (Space/K play, M mute, F fullscreen, arrows seek or change volume). Screenshot previews keep their Download action and are covered by tests, alongside the region-marked price table.",
+			},
+			{
+				type: "new",
+				text: "Settings → Gaming now has a Price region control: pick the country whose Steam price you want marked in Game Details (it falls back to your system region until you choose). An info button beside the US base price explains the base price and the region you selected.",
+			},
+		],
+		technical: [
+			{
+				type: "new",
+				text: "Dedicated OpenCodeProvider: Zen/Go endpoint resolution, Vorynth user agent, stable x-opencode-session, OpenCode model mapping, and Go /v1/usage meters.",
+			},
+			{
+				type: "new",
+				text: "New endpoints: POST /llm/providers/:id/verify and GET /llm/providers/:id/usage.",
+			},
+			{
+				type: "new",
+				text: "Additive llm_providers.reasoning_effort column (NULL = provider default); the OpenCode plan is inferred from the stored endpoint, mirroring Ollama local/cloud.",
+			},
+			{
+				type: "new",
+				text: "GamingIntelligenceService.generate accepts an optional onProgress callback; the gaming job composes the phase prefix with the real stage and fraction.",
+			},
+			{
+				type: "new",
+				text: "Steam app details normalize achievements, controller support, DLC, language audio markers, requirements, ratings, support/legal notices, videos, editions and store art; GET /gaming/games/:appId/price?region= serves one cached region price.",
+			},
+		],
+	},
+	{
 		version: "1.8.5",
 		codename: "Intelligent Filtering",
 		date: "2026-12-08",

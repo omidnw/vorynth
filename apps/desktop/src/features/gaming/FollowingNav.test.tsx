@@ -306,9 +306,69 @@ describe("FollowingNav favorites", () => {
 		await waitFor(() =>
 			expect(mocks.patchSettings).toHaveBeenLastCalledWith({
 				"gaming.ui": expect.objectContaining({
-					following: expect.objectContaining({ favoriteGameId: null }),
+					following: expect.objectContaining({ favoriteGameIds: [] }),
 				}),
 			}),
+		);
+	});
+
+	it("keeps several favorites selected together and remembers them (v1.8.6)", async () => {
+		const user = userEvent.setup();
+		cleanup();
+		const GAMMA = game("300", "Gamma", true);
+		renderNav([ALPHA, BETA, GAMMA]);
+
+		const beta = screen.getByRole("button", { name: "Beta" });
+		const gamma = screen.getByRole("button", { name: "Gamma" });
+		await user.click(beta);
+		await user.click(gamma);
+
+		expect(beta).toHaveAttribute("aria-pressed", "true");
+		expect(gamma).toHaveAttribute("aria-pressed", "true");
+		expect(
+			screen.getByRole("button", { name: "Notes for Beta" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("button", { name: "Notes for Gamma" }),
+		).toBeInTheDocument();
+		expect(
+			screen.queryByRole("button", { name: "Notes for Alpha" }),
+		).toBeNull();
+		// The tip explains the multi-select mode.
+		expect(screen.getByText("Select several favorites")).toBeInTheDocument();
+		await waitFor(() =>
+			expect(mocks.patchSettings).toHaveBeenLastCalledWith({
+				"gaming.ui": expect.objectContaining({
+					following: expect.objectContaining({
+						favoriteGameIds: ["200", "300"],
+					}),
+				}),
+			}),
+		);
+	});
+
+	it("restores several selected favorites from settings", () => {
+		cleanup();
+		renderNav([ALPHA, BETA], vi.fn(), vi.fn(), {
+			following: { favoriteGameIds: ["200"] },
+		});
+		expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute(
+			"aria-pressed",
+			"true",
+		);
+		expect(
+			screen.queryByRole("button", { name: "Notes for Alpha" }),
+		).toBeNull();
+	});
+
+	it("migrates a legacy single favorite selection", () => {
+		cleanup();
+		renderNav([ALPHA, BETA], vi.fn(), vi.fn(), {
+			following: { favoriteGameId: "200" },
+		});
+		expect(screen.getByRole("button", { name: "Beta" })).toHaveAttribute(
+			"aria-pressed",
+			"true",
 		);
 	});
 

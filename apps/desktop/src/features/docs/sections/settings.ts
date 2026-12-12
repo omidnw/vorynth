@@ -10,7 +10,7 @@ export const settingsSection: DocsSection = {
 	blocks: [
 		{
 			type: "paragraph",
-			text: "Settings is where Vorynth's behavior is configured: which mode it runs in, which LLM provider powers the intelligence, how long data is kept, and what you own and control. The settings are grouped into categories — General, Intelligence, Data & Health, Sources, and Plugins — with a category rail on the left (chips on narrow screens) that anchors to each group, and a search box that filters the groups by name or keyword. Every option remains visible; nothing is hidden behind tabs.",
+			text: "Settings is where Vorynth's behavior is configured: which mode it runs in, which LLM provider powers the intelligence, how long data is kept, and what you own and control. The settings are grouped into categories — General, Intelligence, Data & Health, Sources, and Plugins — with a category rail on the left (chips on narrow screens). Each main title in the rail expands to its sub-sections — for example Intelligence shows Intelligence Provider, Usage, Summary original language, Regenerate insights and Translate stories — and clicking one jumps straight to that card. The search box filters the groups by name or keyword. Its Enter behavior is one shared setting for Settings and Profile: “Follow results” (default) pins the search under the header, shows the current match position and cycles through the matched cards on each Enter; “Jump to first match” scrolls once to the first matched card and leaves the search where it is. Every option remains visible; nothing is hidden behind tabs. The page uses the full window width and adapts as it grows. It always stays two columns when the rail is used — the navigation rail and one content column — and switches to chips above a single content column on narrow windows; the cards never split into extra columns. Each page's menu style is yours to choose (sidebar, action-button chips, or automatic), and on narrow/button layouts the chips stay pinned flush against the header while you scroll — inside a raised panel with padding all around (no empty band above it). Hovering (or focusing) a section for 1.5 seconds opens a floating popover — separated from the button row — with a titled list of its sub-sections; moving to another section swaps the list in place, and clicking any entry jumps to its card and closes it. The tip can be dismissed with “Don't show this again” and restored from the Section menu settings.",
 		},
 		{
 			type: "flow",
@@ -43,12 +43,17 @@ export const settingsSection: DocsSection = {
 				{
 					icon: "psychology",
 					label: "Intelligence Provider",
-					text: "Optional. Gemini, OpenAI, Anthropic, or Ollama. Add a key (or base URL for Ollama), save, and Test Connection verifies it. Keys are encrypted at rest (AES-256-GCM, machine-bound) and never leave your machine except to the provider's own API. OpenAI can point at any OpenAI-compatible endpoint — leave the Base URL empty to use the official API. Ollama has two modes: Local (your own server, no key) and Cloud (Ollama's hosted models, with an API key from ollama.com/settings/keys). Every saved provider can be edited later (pencil icon): the API key is kept when you leave the field empty. Browse models fetches the provider's own catalog and shows each id with its tags, whether it generates text, context/output limits and a deprecation mark; picking one fills the model field, and any id can still be typed by hand if the live list is unavailable.",
+					text: "Optional. Gemini, OpenAI, Anthropic, Ollama, or OpenCode. Add a key (or base URL for Ollama), save, and Test Connection verifies it. Keys are encrypted at rest (AES-256-GCM, machine-bound) and never leave your machine except to the provider's own API. OpenAI can point at any OpenAI-compatible endpoint — leave the Base URL empty to use the official API. Ollama has two modes: Local (your own server, no key) and Cloud (Ollama's hosted models, with an API key from ollama.com/settings/keys). Every saved provider can be edited later (pencil icon): the API key is kept when you leave the field empty. Browse models fetches the provider's own catalog and shows each id with its tags, whether it generates text, context/output limits and a deprecation mark; picking one fills the model field, and any id can still be typed by hand if the live list is unavailable. Each saved provider also has a Test button that checks it without making it the active provider.",
+				},
+				{
+					icon: "hub",
+					label: "OpenCode Zen / Go",
+					text: "OpenCode serves its models through an OpenAI-compatible endpoint. Choose Zen (pay-as-you-go Console credits) or Go (subscription with a monthly allowance), paste a Console API key, then use Browse models for the live catalog. Reasoning effort — Default, Low, Medium, High, Extra high, Max — is sent only when you pick a value; Default leaves the model's own setting. For Go, the Usage panel shows the 5-hour, weekly and monthly allowance meters. Zen's free-tier models only run inside OpenCode; paid models and Go work in Vorynth.",
 				},
 				{
 					icon: "data_usage",
 					label: "Usage",
-					text: "Request and token counts for the last 30 days, plus the rate-limit budget the engine runs under (5 requests/min by default) — so long jobs don't silently hit the ceiling.",
+					text: "Request and token counts for the last 30 days, plus the rate-limit budget the engine runs under (5 requests/min by default) — so long jobs don't silently hit the ceiling. For an OpenCode Go provider it also shows the 5-hour, weekly and monthly allowance meters.",
 				},
 				{
 					icon: "history_toggle_off",
@@ -83,7 +88,7 @@ export const settingsSection: DocsSection = {
 				{
 					icon: "palette",
 					label: "Appearance",
-					text: "Theme picker — Light and Dark, plus every theme a plugin ships (each shows its own icon, and plugin themes can carry a canvas background gradient or image). The system theme is only the initial default. UI language lives on the Profile page, and the language the AI answers in is separate — set both there.",
+					text: "Theme picker — Light and Dark, plus every theme a plugin ships (each shows its own icon, and plugin themes can carry a canvas background gradient or image). The system theme is only the initial default. UI language lives on the Profile page, and the language the AI answers in is separate — set both there. The Icons section has two independent families, each with a separate choice for Settings and for Profile: Section menu chooses, per page, whether the sections appear as a sidebar, action-button chips, or automatically (sidebar on wide windows, chips on narrow); the chips stay sticky under the header so you can always jump between sections. Sidebar icons (the category rail) and Content icons — where Main titles covers both section headings (General) and card headings (Gaming), and Sub-titles covers the icon-labelled rows inside those cards. Sidebar icons default to None; content icons default to Both. Each can be set to None, Main titles, Sub-titles, or Both, so the sidebar and the page body can show icons at either level independently. The rail is a fixed width and every main title starts collapsed; click a title to jump to its first card, or its arrow to reveal the sub-sections.",
 				},
 				{
 					icon: "palette",
@@ -93,7 +98,7 @@ export const settingsSection: DocsSection = {
 				{
 					icon: "text_fields",
 					label: "Fonts & text size",
-					text: "Pick the app's body font from the bundled offline families (search the list, or import your own .woff2 — it's kept on this device and works offline), and drag the text-size slider to scale the whole interface (85%–130%). Reset restores the default Geist pairing instantly.",
+					text: "Pick the app's body font from the bundled offline families (search the list, or import your own .woff2 — it's kept on this device and works offline). Both font and text size start with one global choice. The size is shown and editable in pixels (the 16px body text becomes e.g. 17.6px) and stays within 85%–130%. Advanced mode reveals per-viewport sizes — Compact, Tablet, Desktop and Large — and changing one takes that band out of the global value; Use global returns it. Changing the global size immediately resizes every text token (including body copy) in every band still following global. The font's Advanced mode lists every bundled UI language so a language can use its own family and stop following the global font; the Default (Geist) entry always stays in the list. The Reset button restores the Geist pairing and every size default. Line heights scale with the text so nothing overlaps, and all controls wrap responsively.",
 				},
 				{
 					icon: "view_list",

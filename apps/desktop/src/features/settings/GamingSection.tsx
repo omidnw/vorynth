@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { GhostCard } from "@/components/ui/GhostCard";
 import { Icon } from "@/components/ui/Icon";
+import { Select } from "@/components/ui/Select";
 import { Toggle } from "@/components/ui/Toggle";
+import {
+	PRICE_REGION_OPTIONS,
+	localRegion,
+	regionName,
+} from "@/features/gaming/gaming-price-regions.js";
 import {
 	fetchSettings,
 	patchSettings,
@@ -44,7 +50,7 @@ import type { AppSettings, GamingDataTarget } from "@vorynth/types";
  * every followed game and cached note.
  */
 export function GamingSection() {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const [confirmClear, setConfirmClear] = useState(false);
@@ -158,6 +164,22 @@ export function GamingSection() {
 	const dismissedTips =
 		(settings?.["ui.tipsDismissed"] as string[] | undefined) ?? [];
 	const imageTipsDismissed = dismissedTips.includes(IMAGE_SAVE_TIP_ID);
+	// Price region for the Game Details price table. Falls back to the system
+	// region, then US, until the reader chooses one.
+	const storedRegion = settings?.["gaming.priceRegion"];
+	const priceRegion =
+		typeof storedRegion === "string" && /^[A-Za-z]{2}$/.test(storedRegion)
+			? storedRegion.toUpperCase()
+			: (localRegion() ?? "US");
+	const regionOptions = useMemo(() => {
+		const codes = PRICE_REGION_OPTIONS.includes(priceRegion)
+			? PRICE_REGION_OPTIONS
+			: [priceRegion, ...PRICE_REGION_OPTIONS];
+		return codes.map((code) => ({
+			value: code,
+			label: `${regionName(code, i18n.language)} · ${code}`,
+		}));
+	}, [priceRegion, i18n.language]);
 
 	const flashTimer = useRef<number | null>(null);
 	useEffect(() => {
@@ -239,6 +261,30 @@ export function GamingSection() {
 								onChange={(on) => patch.mutate({ "gaming.titleSearch": on })}
 							/>
 						)}
+
+						{/* v1.8.6 — the region whose Steam price the Details table shows. */}
+						<div className="rounded border border-outline-variant p-3">
+							<p className="flex items-center gap-2 font-label text-label-md text-on-surface">
+								<Icon name="payments" className="text-base" />
+								{t("gaming.settingsPriceRegion")}
+							</p>
+							<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+								{t("gaming.settingsPriceRegionHint")}
+							</p>
+							<div className="mt-3">
+								<Select
+									value={priceRegion}
+									onChange={(value) =>
+										patch.mutate({ "gaming.priceRegion": value })
+									}
+									aria-label={t("gaming.settingsPriceRegion")}
+									options={regionOptions}
+									searchable
+									searchPlaceholder={t("gaming.settingsPriceRegionSearch")}
+									noResultsLabel={t("gaming.detailsPriceNoRegion")}
+								/>
+							</div>
+						</div>
 
 						{/* Optional local Steam mode — explicit opt-in, no login access.
 						    Focus target for Gaming's setup recommendation. */}

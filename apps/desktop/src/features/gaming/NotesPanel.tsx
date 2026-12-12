@@ -182,14 +182,34 @@ export function NotesPanel({
 			<div className="mb-4 flex flex-wrap items-start justify-between gap-3">
 				<div className="flex min-w-0 items-start gap-3">
 					{readerArtwork ? (
-						<span className="block h-12 w-24 shrink-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-high">
+						<button
+							type="button"
+							onClick={() => {
+								if (!game.artworkUrl) return;
+								setPreview({
+									noteId: `artwork:${game.appId}`,
+									noteTitle: t("gaming.artworkPreview"),
+									noteUrl: game.storeUrl,
+									gameTitle: game.title,
+									url: game.artworkUrl,
+								});
+							}}
+							aria-label={t("gaming.imageOpenAria", { game: game.title })}
+							className="group relative block h-12 w-24 shrink-0 overflow-hidden rounded-lg border border-outline-variant bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+						>
 							<img
 								src={readerArtwork}
 								alt={t("gaming.artworkAlt", { game: game.title })}
-								className="h-full w-full object-cover"
+								className="h-full w-full object-contain"
 								loading="lazy"
 							/>
-						</span>
+							<span
+								aria-hidden
+								className="pointer-events-none absolute end-1 top-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-surface/90 text-on-surface-variant opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+							>
+								<Icon name="zoom_in" className="text-[14px]" />
+							</span>
+						</button>
 					) : null}
 					<div className="min-w-0">
 						<h3
@@ -354,6 +374,14 @@ export function NotesPanel({
 				target={preview}
 				onClose={() => setPreview(null)}
 				steamAvailable={canLaunchSteam}
+				title={
+					preview?.noteId.startsWith("artwork:")
+						? t("gaming.artworkPreview")
+						: undefined
+				}
+				// Game artwork is store media, not a patch-note image — preview and
+				// Download only, never "Save to Vorynth".
+				allowSave={preview ? !preview.noteId.startsWith("artwork:") : true}
 			/>
 			<ExternalLinkDialog
 				url={externalUrl}

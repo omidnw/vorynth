@@ -375,3 +375,19 @@ describe("GamingSection — data cleanup (v1.8.5)", () => {
 		).toBeInTheDocument();
 	});
 });
+
+describe("GamingSection — price region (v1.8.6)", () => {
+	it("saves the selected price region", async () => {
+		const user = userEvent.setup();
+		renderSection();
+		await user.click(
+			await screen.findByRole("button", { name: "Price region" }),
+		);
+		await user.click(screen.getByRole("button", { name: /Germany/ }));
+		await waitFor(() =>
+			expect(mocks.patchSettings).toHaveBeenCalledWith({
+				"gaming.priceRegion": "DE",
+			}),
+		);
+	});
+});

@@ -230,6 +230,35 @@ export const ja: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"上部バーの履歴・テーマ・通知アイコンの横にテキストを表示。コンパクトなヘッダーにする場合はオフに。",
 		navigationTitle: "ナビゲーション",
+		navIconsTitle: "アイコン",
+		navIconsHint:
+			"サイドバーとページ内容に表示するアイコンを選びます。設定とプロフィールは別々に構成され、サイドバーのアイコンは既定で非表示、コンテンツのアイコンは表示です。",
+		sidebarIconsTitle: "サイドバーのアイコン",
+		contentIconsTitle: "コンテンツのアイコン",
+		navLayoutTitle: "セクションメニュー",
+		navLayoutHint:
+			"各ページのセクションメニューの表示方法を選びます：サイドバー、アクションボタン、または自動（広いウィンドウではサイドバー、狭い場合はボタン）。設定とプロフィールは別々に構成されます。",
+		navLayoutAuto: "自動",
+		navLayoutSidebar: "サイドバー",
+		navLayoutButtons: "アクションボタン",
+		chipsTip:
+			"ヒント：セクション上で1.5秒間ホバーすると、サブセクションが表示されます。",
+		chipsTipReset: "セクションメニューのヒントを再表示",
+		searchBehaviorTitle: "セクション検索",
+		searchBehaviorHint:
+			"設定とプロフィールの検索動作を選びます。「結果を追う」は検索欄を固定し、Enterごとに結果を切り替えます。「最初の結果へ移動」は一度スクロールして検索欄を元の位置に残します。",
+		searchBehaviorFollow: "結果を追う",
+		searchBehaviorJump: "最初の結果へ移動",
+		searchMatchCounter: "{{current}} / {{total}}",
+		navIconsSettingsPage: "設定ページ",
+		navIconsProfilePage: "プロフィールページ",
+		navIconsNone: "なし",
+		navIconsMain: "メインタイトル",
+		navIconsSub: "サブタイトル",
+		navIconsBoth: "両方",
+		navExpand: "{{label}}を展開",
+		navCollapse: "{{label}}を折りたたむ",
+
 		navSidebar: "サイドバー",
 		navInpage: "ページ内",
 		navigationHint:
@@ -399,6 +428,26 @@ export const ja: TranslationCatalog = {
 		fontFamily: "フォント",
 		fontDefault: "デフォルト (Geist)",
 		fontSize: "文字サイズ",
+		fontSizeHint:
+			"グローバルサイズはすべてのビューポートに適用されます。詳細モードではビューポートごとに個別設定でき、変更するとグローバル値から外れます。",
+		fontSizeCompact: "コンパクト（640px未満）",
+		fontSizeTablet: "タブレット（640–1023px）",
+		fontSizeDesktop: "デスクトップ（1024–1919px）",
+		fontSizeLarge: "大（1920px以上）",
+		fontFamilyTip:
+			"グローバルフォントはすべてのUI言語に適用されます。詳細モードで言語ごとのフォントを指定すると、その言語はグローバル設定に従わなくなります。",
+		fontAdvanced: "言語ごとの詳細フォント",
+		fontAdvancedHint: "各UI言語に個別のフォントを表示します。",
+		fontLanguageOverrides: "言語フォント",
+		fontUseGlobal: "グローバルフォントを使用",
+		fontSizeGlobal: "グローバル文字サイズ",
+		fontPx: "{{px}} px",
+		fontPxInput: "基本テキストサイズ（ピクセル）",
+		fontSizeAdvanced: "ビューポート別の詳細サイズ",
+		fontSizeAdvancedHint: "各ビューポート範囲に個別の文字サイズを表示します。",
+		fontFollowingGlobal: "グローバルに従う",
+		fontCustom: "カスタム",
+		fontResetGlobal: "グローバルをリセット",
 		fontSearch: "フォントを検索…",
 		fontImport: "カスタムフォントをインポート",
 		fontReset: "リセット",
@@ -504,6 +553,30 @@ export const ja: TranslationCatalog = {
 		ollamaDocs: "Ollamaドキュメント: ",
 		ollamaHostTip:
 			"OllamaはHOSTプロバイダーとして動作します。モデルは時期によって異なる場合があるため、最新のリストはドキュメントで確認してください。",
+		opencodeDocs: "OpenCodeモデル: ",
+		opencodePlan: "プラン",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"Consoleモデルを従量課金で利用します。OpenCode Consoleでクレジットを購入してください。",
+		opencodeGoHint:
+			"月間上限付きのサブスクリプションです。使用量はGoの許容量から差し引かれます。",
+		opencodeFreeHint:
+			"無料のZenモデルはOpenCode内でのみ動作します。有料モデルとGoはここでも動作します。",
+		test: "テスト",
+		testing: "テスト中…",
+		testOk: "接続済み",
+		testFail: "接続できません — キー/ネットワークを確認してください",
+		reasoningEffort: "推論の強さ",
+		reasoningEffortHint:
+			"デフォルトでは強さを送信しません。推論モデルのみが使用します。",
+		effortDefault: "デフォルト",
+		effortMinimal: "最小",
+		effortLow: "低",
+		effortMedium: "中",
+		effortHigh: "高",
+		effortXHigh: "非常に高",
+		effortMax: "最大",
 	},
 	onboarding: {
 		welcome: "Vorynthへようこそ",
@@ -1719,6 +1792,18 @@ export const ja: TranslationCatalog = {
 		breakdownLine: "{{requests}}リクエスト · {{tokens}}トークン",
 		sinceHint:
 			"{{date}}以降のカウント。プロバイダーがメタデータを公開しない場合、トークン数は推定値です（4文字 ≈ 1トークン）。",
+		opencodeGoTitle: "OpenCode Goの許容量",
+		opencodeRolling: "5時間ウィンドウ",
+		opencodeWeekly: "週間",
+		opencodeMonthly: "月間",
+		opencodeResets: "{{date}}にリセット",
+		opencodeOk: "正常",
+		opencodeRateLimited: "上限に到達",
+		opencodePercent: "{{used}}%使用 · 残り{{remaining}}%",
+		opencodeUsageUnavailable:
+			"使用量を取得できません — プロバイダーの接続を確認してください。",
+		opencodeZenNote:
+			"Zenは従量課金です。クレジット残高はOpenCode Consoleで確認してください。",
 	},
 	retention: {
 		title: "古い記事を自動削除",
@@ -1916,6 +2001,7 @@ export const ja: TranslationCatalog = {
 		localArtworkNote:
 			"インポート時にアートワークはダウンロードされません。必要なときにフォロー中のゲームで「アートワークを取得」を使ってください（オンライン）。",
 		artworkAlt: "{{game}} のアートワーク",
+		artworkPreview: "ゲームアート",
 		cachedBadge: "保存済み",
 		unknownPublisher: "パブリッシャー未記載",
 		noteCount: "ノート {{count}} 件",
@@ -2059,6 +2145,13 @@ export const ja: TranslationCatalog = {
 		imageRemaining: "残り {{remaining}}",
 		imageLoadFailed: "画像を読み込めませんでした。",
 		imageReload: "再読み込み",
+		imageZoomHint:
+			"スクロールまたはピンチでズーム · ドラッグで移動 · ダブルクリックで切り替え",
+		imageViewerLabel:
+			"画像プレビュー。スクロールまたはピンチでズーム、ドラッグで移動、＋または−でズーム、0でリセットします。",
+		imageZoomIn: "ズームイン",
+		imageZoomOut: "ズームアウト",
+		imageZoomReset: "画像に合わせる",
 		imageCreditLine:
 			"{{game}} · {{note}} — 出典: Steam (Valve) · Vorynth で保存",
 		imageSaved: "この端末に保存済み",
@@ -2185,6 +2278,7 @@ export const ja: TranslationCatalog = {
 		aiHistoryHint:
 			"このデバイスに保存された引用付き分析です。開くと出典と比較基準を確認できます。",
 		aiFilterGame: "ゲームで絞り込む",
+		aiFilterGamePlaceholder: "ゲーム名、AppID、Steam URL",
 		aiFilterProvider: "プロバイダー",
 		aiFilterType: "種類",
 		aiHistoryError: "ゲーム履歴を読み込めませんでした。",
@@ -2228,14 +2322,17 @@ export const ja: TranslationCatalog = {
 		favoritesOnly: "お気に入りのみ",
 		favoritesEmpty:
 			"お気に入りはまだありません。ゲームの星を押すとここに固定されます。",
-		favoriteFilterOn: "{{game}} のみ表示",
-		favoriteFilterOff: "{{game}} のみ表示を解除",
+		favoriteFilterOn: "選択中のお気に入りに{{game}}を追加",
+		favoriteFilterOff: "選択中のお気に入りから{{game}}を削除",
 		favoriteFilterActive:
-			"{{game}} のみ表示中です。お気に入りをもう一度押すか、フィルターをクリアするとすべて表示されます。",
+			"選択したお気に入り（{{count}}件）を表示中。もう一度クリックすると解除され、フィルターをクリアすると全ゲームを表示します。",
 		favoriteFilterHint:
-			"お気に入りを押すとそのゲームだけを表示します。もう一度押すとすべて表示します。",
+			"お気に入りをクリックすると複数を同時に選択できます。選択はクリアするまで保持されます。",
 		favoriteFilterNoMatch:
 			"選択したお気に入りは現在の検索やフィルターで非表示になっています。",
+		favoritesMultiTipTitle: "お気に入りを複数選択",
+		favoritesMultiTipBody:
+			"お気に入りのチップをクリックすると表示に追加され、もう一度クリックすると解除されます。複数を同時に選択でき、フィルターをクリアするか「すべてのゲームを表示」を選ぶまで、画面移動や再起動後も保持されます。",
 		favoritesNoMatch:
 			"現在の検索やフィルターに一致するお気に入りはありません。",
 		favoritesShowAll: "すべてのゲームを表示",
@@ -2309,8 +2406,100 @@ export const ja: TranslationCatalog = {
 
 		detailsScreenshotOpen: "{{game}} のスクリーンショットを表示",
 		detailsAbout: "このゲームについて",
+		detailsAboutVideo: "動画",
 		detailsFetched: "{{when}} に取得",
 		detailsSource: "出典: Steam ストア (Valve)",
+		detailsFacts: "ストア情報",
+		detailsPriceRegionTitle: "地域別価格",
+		detailsPriceRegionHint:
+			"各地域のSteam公開ストア価格です。価格と販売状況は変わることがあります。",
+		detailsPriceAddRegion: "別の地域を追加…",
+		detailsPriceSearchRegion: "地域を検索…",
+		detailsPriceNoRegion: "一致する地域がありません",
+		detailsPriceUnavailable: "この地域では販売されていません",
+		detailsPriceFailed: "価格を取得できません",
+		detailsPriceLocal: "あなたの地域",
+		detailsReviews: "レビューと評価",
+		detailsAchievements: "実績",
+		detailsController: "コントローラー対応",
+		detailsControllerFull: "完全",
+		detailsControllerPartial: "一部",
+		detailsAgeRating: "年齢区分",
+		detailsDlcCount: "DLC {{count}}件",
+		detailsRequirements: "システム要件",
+		detailsVideos: "動画",
+		detailsPlayVideo: "動画を再生",
+		videoPlay: "再生",
+		videoPause: "一時停止",
+		videoMute: "ミュート",
+		videoUnmute: "ミュート解除",
+		videoVolume: "音量",
+		videoSeek: "シーク",
+		videoFullscreen: "全画面",
+		videoExitFullscreen: "全画面を終了",
+		detailsHelpAbout: "{{field}}について",
+		detailsFactsHelp:
+			"Steamが公開しているこのゲームの公式情報：種類、発売日、スタジオ、ジャンル、機能、対応プラットフォーム、コントローラー対応、実績、年齢区分。",
+		detailsTypeHelp:
+			"このストアページでSteamが販売しているもの — ゲーム、DLC、デモなど。",
+		detailsReleasedHelp: "このページのSteamの発売日と、発売予定かどうか。",
+		detailsDevelopersHelp: "ゲームを開発したスタジオ。",
+		detailsPublishersHelp: "ゲームを販売する会社。",
+		detailsGenresHelp:
+			"Steamのジャンルタグ。閲覧、絞り込み、おすすめに使われます。",
+		detailsCategoriesHelp:
+			"Steamの機能タグ。シングルプレイ、協力プレイ、実績、クラウド保存など。",
+		detailsPlatformsHelp: "Steamによると、このバージョンが動作するOS。",
+		detailsControllerHelp:
+			"Steamがコントローラー対応を完全または一部と報告しているか。",
+		detailsAchievementsHelp: "ゲームのSteam実績の数。",
+		detailsAgeRatingHelp:
+			"このページのSteamの対象年齢。下の団体が国ごとの年齢区分を示します。",
+		detailsDlcCountHelp:
+			"Steamがこのゲームに表示する追加ダウンロードコンテンツ（無料・有料）。",
+		detailsReviewsHelp:
+			"批評家スコア、プレイヤーのおすすめ、公式の年齢区分。測るものが違うため別々に表示します。",
+		detailsMetacriticHelp: "Metacriticの批評家総合スコア（100点満点）。",
+		detailsRecommendationsHelp:
+			"このゲームを推薦したSteamユーザー数 — 割合ではなく件数です。",
+		detailsRatingsLabel: "年齢区分",
+		detailsRatingsHelp:
+			"各国団体の公式年齢区分。USKはドイツ、DEJUSはブラジル、Steam GermanyはSteam独自のドイツ区分です。",
+		detailsContentNotes: "コンテンツに関する注記",
+		detailsContentNotesHelp:
+			"年齢区分に付随するコンテンツ警告（暴力、強い表現など）。",
+		detailsLanguagesHelp:
+			"Steamがインターフェースと字幕用に表示する言語。スピーカーアイコンは完全音声対応を示します。",
+		detailsRequirementsHelp:
+			"Steamが各プラットフォーム向けに表示する最小・推奨ハードウェア。",
+		detailsScreenshotsHelp:
+			"Steamストアページの公式スクリーンショット。クリックでプレビューし、ダウンロードできます。",
+		detailsVideosHelp:
+			"Steamの公式トレーラー。Vorynthのプレイヤーで全画面再生できます。",
+		detailsEditionsHelp:
+			"Steamが表示する購入オプション — 基本ゲームとストアページで販売されるエディション。",
+		detailsAboutHelp: "Steamに掲載されたパブリッシャーによるゲーム説明。",
+		detailsSupportHelp:
+			"ゲームのサポート窓口と、Steamの法的・DRM・アカウントに関する通知。",
+		detailsPriceRegionsHelp:
+			"地域ごとのSteam公開価格。価格は地域別で、アカウントの決済価格と異なる場合があります。",
+		detailsEditions: "購入オプション",
+		detailsSupport: "サポート",
+		detailsNotices: "通知",
+		detailsLegalNotice: "法的通知",
+		detailsDrmNotice: "DRM通知",
+		detailsAccountNotice: "アカウント通知",
+		detailsFullAudio: "フルオーディオ",
+		detailsVideoStreamOnly:
+			"Steam はこのトレーラーをアダプティブストリームで提供しています。保存するにはストアページを開いてください。",
+		detailsVideoUnavailable: "このトレーラーはここで再生できませんでした。",
+		settingsPriceRegion: "価格の地域",
+		settingsPriceRegionHint:
+			"ゲーム詳細でお住まいの地域のSteam公開価格を表示し、印を付けるために使用します。Steamの価格は国によって異なります。",
+		settingsPriceRegionSearch: "地域を検索…",
+		detailsPriceTooltip:
+			"USはSteamの基準価格です。表ではあなたの地域（{{region}}）に印が付きます。設定 → ゲームで変更できます。",
+		detailsPriceTooltipLabel: "価格と地域について",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

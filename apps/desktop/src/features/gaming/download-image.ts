@@ -36,6 +36,12 @@ export async function downloadGamingImage(input: {
 		line2: input.sourceLabel,
 		line3: input.dateLabel,
 	};
+	// Rasterizing an animated GIF keeps only its first frame. Save the original
+	// bytes so embedded animations survive; static formats still get the credit.
+	if (blob.type === "image/gif" || /\.gif(?:[?#]|$)/i.test(input.url)) {
+		downloadBlob(blob, `${stem}.gif`);
+		return;
+	}
 	try {
 		const image = await createImageBitmap(blob);
 		const credited = await drawAttributionBar(image, credit);

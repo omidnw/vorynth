@@ -46,6 +46,25 @@ import { sanitizeGamingText, sanitizeGamingTitle } from "./gaming.sanitize.js";
 const KINDS: GamingIntelligenceKind[] = ["brief", "summary", "compare"];
 
 /**
+ * Real, step-by-step progress for a Gaming generation (v1.8.6). The job tray
+ * renders `stage` in parentheses after the job message, so the reader can see
+ * what is actually happening — collecting notes, asking the model, checking
+ * its answer, saving — rather than a decorative timer.
+ */
+export interface GamingIntelligenceProgress {
+	/** Plain-English stage, e.g. "sending both patch notes to the AI". */
+	stage: string;
+	/** Overall 0..1 progress for the job bar. */
+	fraction: number;
+	/** Whether the AI has actually been asked yet (selects the prefix). */
+	phase: "preparing" | "asking";
+}
+
+export type GamingIntelligenceProgressCallback = (
+	progress: GamingIntelligenceProgress,
+) => void;
+
+/**
  * Dedicated Gaming patch intelligence (v1.8.4).
  *
  * Explicit, user-triggered only. It reads cached, sanitized Gaming patch notes
@@ -84,6 +103,7 @@ export class GamingIntelligenceService {
 		appIdInput: string,
 		input: GenerateGamingIntelligenceInput,
 		providerInput?: string,
+		onProgress?: GamingIntelligenceProgressCallback,
 	): Promise<GamingIntelligenceRecord> {
 		await this.assertEnabled();
 		const provider = this.normalizeProvider(providerInput);
@@ -108,11 +128,21 @@ export class GamingIntelligenceService {
 			input.noteKind,
 		);
 		const regenerate = input.regenerate === true;
+		onProgress?.({
+			phase: "preparing",
+			stage: "loading the game's saved patch notes",
+			fraction: 0.2,
+		});
 		const game = await this.gameRow(provider, appId);
 		if (!game) {
 			throw new NotFoundException(`game ${provider}:${appId} is not followed`);
 		}
 		const scopedNotes = await this.cachedNotes(game, scopeKind);
+		onProgress?.({
+			phase: "preparing",
+			stage: "collecting the notes the AI will read",
+			fraction: 0.25,
+		});
 		const requestedLatest = input.latestNoteId?.trim();
 		const latestRow = requestedLatest
 			? scopedNotes.find((note) => note.id === requestedLatest)
@@ -185,11 +215,30 @@ export class GamingIntelligenceService {
 			...(regenerate ? { nonce: randomUUID() } : {}),
 		});
 
+		onProgress?.({
+			phase: "preparing",
+			stage: "checking for a saved analysis",
+			fraction: 0.3,
+		});
 		if (!regenerate) {
 			const cached = await this.byHash(inputHash);
-			if (cached) return cached;
+			if (cached) {
+				onProgress?.({
+					phase: "preparing",
+					stage: "using the saved analysis — no AI request needed",
+					fraction: 0.35,
+				});
+				return cached;
+			}
 			const pending = this.inFlight.get(inputHash);
-			if (pending) return pending;
+			if (pending) {
+				onProgress?.({
+					phase: "preparing",
+					stage: "joining an identical request already in progress",
+					fraction: 0.35,
+				});
+				return pending;
+			}
 		}
 
 		// A cached result is returned even without a live model; only a cache
@@ -197,6 +246,11 @@ export class GamingIntelligenceService {
 		// awaiting availability so two identical explicit clicks coalesce into
 		// one generation.
 		const task = (async () => {
+			onProgress?.({
+				phase: "preparing",
+				stage: "checking the AI provider",
+				fraction: 0.4,
+			});
 			if (!(await this.llm.isAvailable())) {
 				throw new BadRequestException({
 					code: "GAMING_LLM_UNAVAILABLE",
@@ -213,6 +267,7 @@ export class GamingIntelligenceService {
 				inputHash,
 				latest,
 				baseline,
+				onProgress,
 			});
 		})().finally(() => this.inFlight.delete(inputHash));
 		this.inFlight.set(inputHash, task);
@@ -240,9 +295,13 @@ export class GamingIntelligenceService {
 		}
 		const game = filters.game?.trim();
 		if (game) {
-			const like = `%${game}%`;
+			// v1.8.6 — accept a game title, AppID, provider name, or a pasted
+			// Steam URL (the AppID is extracted). `%`/`_` are literal characters,
+			// so a stray wildcard never silently matches everything.
+			const term = normalizeGameFilter(game);
+			const like = `%${escapeLikePattern(term)}%`;
 			conditions.push(
-				sql`(${gamingIntelligence.gameTitle} LIKE ${like} OR ${gamingIntelligence.providerAppId} LIKE ${like})`,
+				sql`(${gamingIntelligence.gameTitle} LIKE ${like} ESCAPE '\\' OR ${gamingIntelligence.providerAppId} LIKE ${like} ESCAPE '\\' OR ${gamingIntelligence.provider} LIKE ${like} ESCAPE '\\')`,
 			);
 		}
 		const rows = await this.db.db
@@ -289,6 +348,7 @@ export class GamingIntelligenceService {
 		inputHash: string;
 		latest: GamingPatchSnapshot;
 		baseline: GamingPatchSnapshot | null;
+		onProgress?: GamingIntelligenceProgressCallback;
 	}): Promise<GamingIntelligenceRecord> {
 		let lastError: unknown = null;
 		// v1.8.5 — a long Compare/Summary can hit the model's output limit and
@@ -300,6 +360,11 @@ export class GamingIntelligenceService {
 			} catch (err) {
 				lastError = err;
 				if (compact || !isRetryableGenerationError(err)) break;
+				input.onProgress?.({
+					phase: "asking",
+					stage: "retrying with a shorter prompt",
+					fraction: 0.55,
+				});
 				this.logger.warn(
 					`gaming intelligence attempt failed for ${input.game.id} (${input.kind}); retrying compact: ${errorMessage(err)}`,
 				);
@@ -318,9 +383,15 @@ export class GamingIntelligenceService {
 			inputHash: string;
 			latest: GamingPatchSnapshot;
 			baseline: GamingPatchSnapshot | null;
+			onProgress?: GamingIntelligenceProgressCallback;
 		},
 		compact: boolean,
 	): Promise<GamingIntelligenceRecord> {
+		input.onProgress?.({
+			phase: "asking",
+			stage: "preparing the request for the AI",
+			fraction: 0.45,
+		});
 		const { system, user } = buildGamingIntelligencePrompt({
 			kind: input.kind,
 			gameTitle: input.game.title,
@@ -331,6 +402,14 @@ export class GamingIntelligenceService {
 
 		let draftText: string;
 		let totalTokens: number;
+		input.onProgress?.({
+			phase: "asking",
+			stage:
+				input.kind === "compare"
+					? "sending both patch notes to the AI"
+					: "sending the patch note to the AI",
+			fraction: 0.5,
+		});
 		try {
 			const result = await this.llm.invokeWithBudget("summarize", (provider) =>
 				provider.generate({
@@ -351,6 +430,11 @@ export class GamingIntelligenceService {
 			throw err;
 		}
 
+		input.onProgress?.({
+			phase: "asking",
+			stage: "checking the AI's answer against the notes",
+			fraction: 0.8,
+		});
 		const draft = parseGamingIntelligenceDraft(draftText);
 		if (!draft) {
 			this.logger.warn(
@@ -376,6 +460,11 @@ export class GamingIntelligenceService {
 			});
 		}
 
+		input.onProgress?.({
+			phase: "asking",
+			stage: "saving the analysis",
+			fraction: 0.95,
+		});
 		const now = new Date();
 		await this.db.db
 			.insert(gamingIntelligence)
@@ -647,6 +736,25 @@ function normalizeScopeKind(value: unknown): GamingNoteKind | "all" {
 	return value === "patch" || value === "announcement" || value === "external"
 		? value
 		: "all";
+}
+
+/**
+ * Turn the Gaming-history game filter into a search term. A pasted Steam URL
+ * (store or community) searches by its AppID; everything else is used as-is
+ * (title, AppID or provider name).
+ */
+export function normalizeGameFilter(value: string): string {
+	const trimmed = value.trim();
+	const match =
+		/(?:store\.steampowered\.com|steamcommunity\.com)\/app\/(\d+)/i.exec(
+			trimmed,
+		);
+	return match?.[1] ?? trimmed;
+}
+
+/** Escape SQL LIKE wildcards so a typed `%` or `_` is a literal character. */
+export function escapeLikePattern(value: string): string {
+	return value.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
 /** Auth, rate-limit and availability failures must not be retried. */

@@ -227,6 +227,34 @@ export const ar: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"نص بجانب أيقونات السجل والسمة والإشعارات في الشريط العلوي. أوقفه لرأس مدمج.",
 		navigationTitle: "التنقل",
+		navIconsTitle: "الأيقونات",
+		navIconsHint:
+			"اختر الأيقونات التي تظهر في الشريط الجانبي وفي محتوى الصفحة. تُضبط الإعدادات والملف الشخصي كل على حدة؛ أيقونات الشريط الجانبي مخفية افتراضيًا وأيقونات المحتوى ظاهرة.",
+		sidebarIconsTitle: "أيقونات الشريط الجانبي",
+		contentIconsTitle: "أيقونات المحتوى",
+		navLayoutTitle: "قائمة الأقسام",
+		navLayoutHint:
+			"اختر كيف تظهر قائمة الأقسام في كل صفحة: شريط جانبي، أو أزرار إجراءات، أو تلقائي (شريط جانبي في النوافذ الواسعة وأزرار في الضيقة). تُضبط الإعدادات والملف الشخصي كل على حدة.",
+		navLayoutAuto: "تلقائي",
+		navLayoutSidebar: "شريط جانبي",
+		navLayoutButtons: "أزرار إجراءات",
+		chipsTip: "تلميح: مرّر المؤشر فوق قسم لمدة 1.5 ثانية لعرض أقسامه الفرعية.",
+		chipsTipReset: "إظهار تلميح قائمة الأقسام مجددًا",
+		searchBehaviorTitle: "بحث الأقسام",
+		searchBehaviorHint:
+			"اختر سلوك البحث في الإعدادات والملف الشخصي. «متابعة النتائج» يثبّت حقل البحث ويتنقل بين النتائج عند كل Enter؛ «الانتقال إلى أول نتيجة» يمرر مرة واحدة ويترك الحقل في مكانه.",
+		searchBehaviorFollow: "متابعة النتائج",
+		searchBehaviorJump: "الانتقال إلى أول نتيجة",
+		searchMatchCounter: "{{current}} من {{total}}",
+		navIconsSettingsPage: "صفحة الإعدادات",
+		navIconsProfilePage: "صفحة الملف الشخصي",
+		navIconsNone: "بلا",
+		navIconsMain: "العناوين الرئيسية",
+		navIconsSub: "العناوين الفرعية",
+		navIconsBoth: "كلاهما",
+		navExpand: "توسيع {{label}}",
+		navCollapse: "طي {{label}}",
+
 		navSidebar: "الشريط الجانبي",
 		navInpage: "داخل الصفحة",
 		navigationHint:
@@ -390,6 +418,26 @@ export const ar: TranslationCatalog = {
 		fontFamily: "الخط",
 		fontDefault: "الافتراضي (Geist)",
 		fontSize: "حجم النص",
+		fontSizeHint:
+			"الحجم العام يُطبَّق على كل أحجام النوافذ. يتيح الوضع المتقدم ضبط حجم كل نافذة على حدة؛ وعند تغييره يخرج من القيمة العامة.",
+		fontSizeCompact: "مضغوط (أقل من 640 بكسل)",
+		fontSizeTablet: "جهاز لوحي (640–1023 بكسل)",
+		fontSizeDesktop: "سطح المكتب (1024–1919 بكسل)",
+		fontSizeLarge: "كبير (1920 بكسل فأكثر)",
+		fontFamilyTip:
+			"الخط العام يُطبَّق على كل لغات الواجهة. في الوضع المتقدم يمكنك منح كل لغة خطًا خاصًا، وعندها تتوقف تلك اللغة عن اتباع الخط العام.",
+		fontAdvanced: "خطوط متقدمة لكل لغة",
+		fontAdvancedHint: "إظهار خط مخصص لكل لغة واجهة مضمنة.",
+		fontLanguageOverrides: "خطوط اللغات",
+		fontUseGlobal: "استخدام الخط العام",
+		fontSizeGlobal: "حجم النص العام",
+		fontPx: "{{px}} بكسل",
+		fontPxInput: "حجم النص الأساسي بالبكسل",
+		fontSizeAdvanced: "أحجام متقدمة لكل نافذة",
+		fontSizeAdvancedHint: "إظهار حجم نص منفصل لكل نطاق نافذة.",
+		fontFollowingGlobal: "يتبع العام",
+		fontCustom: "مخصص",
+		fontResetGlobal: "إعادة ضبط العام",
 		fontSearch: "البحث في الخطوط…",
 		fontImport: "استيراد خط مخصص",
 		fontReset: "إعادة تعيين",
@@ -493,6 +541,29 @@ export const ar: TranslationCatalog = {
 		ollamaDocs: "مستندات Ollama: ",
 		ollamaHostTip:
 			"يعمل Ollama كمزوّد HOST — قد تُقدَّم نماذجه بشكل مختلف في أوقات مختلفة، لذا راجع مستنداته لمعرفة القائمة الحالية.",
+		opencodeDocs: "نماذج OpenCode: ",
+		opencodePlan: "الخطة",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"وصول بالدفع حسب الاستخدام إلى نماذج Console. اشترِ الرصيد من وحدة تحكم OpenCode.",
+		opencodeGoHint: "اشتراك بحدود شهرية. يُخصم الاستخدام من حصة Go الخاصة بك.",
+		opencodeFreeHint:
+			"نماذج Zen المجانية تعمل داخل OpenCode فقط؛ النماذج المدفوعة وGo تعمل هنا.",
+		test: "اختبار",
+		testing: "جارٍ الاختبار…",
+		testOk: "متاح",
+		testFail: "غير متاح — تحقق من المفتاح/الشبكة",
+		reasoningEffort: "جهد الاستدلال",
+		reasoningEffortHint:
+			"الإعداد الافتراضي لا يرسل أي جهد. تستخدمه نماذج الاستدلال فقط.",
+		effortDefault: "افتراضي",
+		effortMinimal: "أدنى",
+		effortLow: "منخفض",
+		effortMedium: "متوسط",
+		effortHigh: "مرتفع",
+		effortXHigh: "مرتفع جدًا",
+		effortMax: "الأقصى",
 	},
 	onboarding: {
 		welcome: "مرحبًا بك في Vorynth",
@@ -1672,6 +1743,17 @@ export const ar: TranslationCatalog = {
 		breakdownLine: "{{requests}} طلب · {{tokens}} رمز",
 		sinceHint:
 			"العد منذ {{date}}. أعداد الرموز تقديرية (4 أحرف ≈ رمز واحد) عندما لا يكشف المزوّد عن البيانات الوصفية.",
+		opencodeGoTitle: "حصة OpenCode Go",
+		opencodeRolling: "نافذة 5 ساعات",
+		opencodeWeekly: "أسبوعيًا",
+		opencodeMonthly: "شهريًا",
+		opencodeResets: "يُعاد الضبط في {{date}}",
+		opencodeOk: "سليم",
+		opencodeRateLimited: "بلغ الحد",
+		opencodePercent: "{{used}}٪ مستخدم · {{remaining}}٪ متبقٍ",
+		opencodeUsageUnavailable: "الاستخدام غير متاح — تحقق من اتصال المزوّد.",
+		opencodeZenNote:
+			"Zen يعمل بالدفع حسب الاستخدام. راجع رصيدك في وحدة تحكم OpenCode.",
 	},
 	retention: {
 		title: "الحذف التلقائي للأخبار القديمة",
@@ -1862,6 +1944,7 @@ export const ar: TranslationCatalog = {
 		localArtworkNote:
 			"لا تُنزَّل الصورة عند الاستيراد. استخدم «جلب صورة اللعبة» لأي لعبة متابَعة عندما تريدها (عبر الإنترنت).",
 		artworkAlt: "صورة {{game}}",
+		artworkPreview: "صورة اللعبة",
 		cachedBadge: "محفوظة",
 		unknownPublisher: "الناشر غير مذكور",
 		noteCount: "{{count}} ملاحظة",
@@ -2002,6 +2085,13 @@ export const ar: TranslationCatalog = {
 		imageRemaining: "بقي {{remaining}}",
 		imageLoadFailed: "لم يتم تحميل هذه الصورة.",
 		imageReload: "إعادة التحميل",
+		imageZoomHint:
+			"مرّر أو اضغط بإصبعين للتكبير · اسحب للتحريك · انقر نقرًا مزدوجًا للتبديل",
+		imageViewerLabel:
+			"معاينة الصورة. مرّر أو اضغط بإصبعين للتكبير، واسحب للتحريك، واضغط + أو − للتكبير و0 لإعادة الضبط.",
+		imageZoomIn: "تكبير",
+		imageZoomOut: "تصغير",
+		imageZoomReset: "ملاءمة الصورة",
 		imageCreditLine:
 			"{{game}} · {{note}} — المصدر: Steam (Valve) · حُفظت بواسطة Vorynth",
 		imageSaved: "محفوظة على هذا الجهاز",
@@ -2127,6 +2217,7 @@ export const ar: TranslationCatalog = {
 		aiHistoryHint:
 			"تحليلات مستشهد بها ومخزنة على هذا الجهاز. أعد فتح أحدها لرؤية مصادره وأساس المقارنة.",
 		aiFilterGame: "تصفية حسب اللعبة",
+		aiFilterGamePlaceholder: "اسم اللعبة أو AppID أو رابط Steam",
 		aiFilterProvider: "المزوّد",
 		aiFilterType: "النوع",
 		aiHistoryError: "تعذّر تحميل سجل الألعاب.",
@@ -2167,14 +2258,17 @@ export const ar: TranslationCatalog = {
 		favoritesOnly: "المفضلة فقط",
 		favoritesEmpty: "لا توجد مفضلات بعد. استخدم النجمة على لعبة لتثبيتها هنا.",
 
-		favoriteFilterOn: "إظهار {{game}} فقط",
-		favoriteFilterOff: "إيقاف إظهار {{game}} فقط",
+		favoriteFilterOn: "إضافة {{game}} إلى المفضلة المحددة",
+		favoriteFilterOff: "إزالة {{game}} من المفضلة المحددة",
 		favoriteFilterActive:
-			"يتم إظهار {{game}} فقط. اضغط المفضلة مرة أخرى أو امسح الفلاتر لإظهار كل الألعاب.",
+			"تُعرض المفضلة المحددة ({{count}}). انقر على أحدها مرة أخرى لإزالته، أو امسح عوامل التصفية لعرض كل الألعاب.",
 		favoriteFilterHint:
-			"اضغط على مفضلة لإظهار تلك اللعبة فقط؛ اضغط مرة أخرى لإظهار الكل.",
+			"انقر على المفضلة لتحديد عدة ألعاب معًا. يبقى التحديد محفوظًا حتى تمسحه.",
 		favoriteFilterNoMatch:
-			"المفضلة المحددة مخفية بسبب البحث أو الفلاتر الحالية.",
+			"المفضلة المحددة مخفية بسبب البحث أو عوامل التصفية الحالية.",
+		favoritesMultiTipTitle: "حدد عدة مفضلات معًا",
+		favoritesMultiTipBody:
+			"انقر على أي مفضلة لإضافتها إلى العرض، وانقر مرة أخرى لإزالتها. يمكن أن تبقى عدة مفضلات محددة معًا، ويُحفظ التحديد أثناء التنقل وإعادة التشغيل حتى تمسح عوامل التصفية أو تختار عرض كل الألعاب.",
 		favoritesNoMatch: "لا توجد مفضلات تطابق البحث أو الفلاتر الحالية.",
 		favoritesShowAll: "إظهار كل الألعاب",
 		favoriteAdd: "إضافة {{game}} إلى المفضلة",
@@ -2246,8 +2340,100 @@ export const ar: TranslationCatalog = {
 
 		detailsScreenshotOpen: "معاينة لقطة من {{game}}",
 		detailsAbout: "عن هذه اللعبة",
+		detailsAboutVideo: "فيديو",
 		detailsFetched: "تم الجلب {{when}}",
 		detailsSource: "المصدر: متجر Steam (Valve)",
+		detailsFacts: "حقائق المتجر",
+		detailsPriceRegionTitle: "الأسعار حسب المنطقة",
+		detailsPriceRegionHint:
+			"سعر Steam العام في كل منطقة. تتغير الأسعار والتوفر.",
+		detailsPriceAddRegion: "إضافة منطقة أخرى…",
+		detailsPriceSearchRegion: "ابحث عن منطقة…",
+		detailsPriceNoRegion: "لا توجد منطقة مطابقة",
+		detailsPriceUnavailable: "غير متاح للبيع في هذه المنطقة",
+		detailsPriceFailed: "السعر غير متاح",
+		detailsPriceLocal: "منطقتك",
+		detailsReviews: "المراجعات والتقييمات",
+		detailsAchievements: "الإنجازات",
+		detailsController: "دعم وحدة التحكم",
+		detailsControllerFull: "كامل",
+		detailsControllerPartial: "جزئي",
+		detailsAgeRating: "التصنيف العمري",
+		detailsDlcCount: "{{count}} إضافات",
+		detailsRequirements: "متطلبات النظام",
+		detailsVideos: "مقاطع الفيديو",
+		detailsPlayVideo: "تشغيل الفيديو",
+		videoPlay: "تشغيل",
+		videoPause: "إيقاف مؤقت",
+		videoMute: "كتم الصوت",
+		videoUnmute: "إلغاء كتم الصوت",
+		videoVolume: "مستوى الصوت",
+		videoSeek: "التقديم",
+		videoFullscreen: "ملء الشاشة",
+		videoExitFullscreen: "الخروج من ملء الشاشة",
+		detailsHelpAbout: "حول {{field}}",
+		detailsFactsHelp:
+			"بيانات Steam الرسمية لهذه اللعبة: النوع، تاريخ الإصدار، الاستوديوهات، الأنواع، الميزات، المنصات، دعم ذراع التحكم، الإنجازات والتصنيف العمري.",
+		detailsTypeHelp:
+			"ما تبيعه Steam في هذه الصفحة — لعبة أو DLC أو نسخة تجريبية أو ما شابه.",
+		detailsReleasedHelp:
+			"تاريخ إصدار Steam لهذه الصفحة، وما إذا كانت قادمة قريبًا.",
+		detailsDevelopersHelp: "الاستوديوهات التي طوّرت اللعبة.",
+		detailsPublishersHelp: "الشركات التي تنشر اللعبة.",
+		detailsGenresHelp:
+			"تصنيفات Steam للنوع — تُستخدم للتصفح والتصفية والاقتراحات.",
+		detailsCategoriesHelp:
+			"وسوم ميزات Steam، مثل اللعب الفردي أو التعاوني أو الإنجازات أو الحفظ السحابي.",
+		detailsPlatformsHelp: "أنظمة التشغيل التي تعمل عليها هذه النسخة وفق Steam.",
+		detailsControllerHelp: "هل يذكر Steam دعمًا كاملًا أو جزئيًا لذراع التحكم.",
+		detailsAchievementsHelp: "عدد إنجازات Steam في اللعبة.",
+		detailsAgeRatingHelp:
+			"العمر المطلوب لهذه الصفحة وفق Steam. تمنح الجهات أدناه تصنيفات عمرية وطنية.",
+		detailsDlcCountHelp:
+			"محتوى إضافي قابل للتنزيل تذكره Steam لهذه اللعبة، مجاني أو مدفوع.",
+		detailsReviewsHelp:
+			"درجات النقاد واقتراحات اللاعبين والتصنيفات العمرية الرسمية. تقيس أشياء مختلفة، لذا تُعرض منفصلة.",
+		detailsMetacriticHelp: "الدرجة المجمّعة للنقاد من Metacritic، من 100.",
+		detailsRecommendationsHelp:
+			"عدد مستخدمي Steam الذين أوصوا باللعبة — عدد وليس نسبة.",
+		detailsRatingsLabel: "التصنيفات العمرية",
+		detailsRatingsHelp:
+			"تصنيفات عمرية رسمية من جهات وطنية. USK لألمانيا، وDEJUS للبرازيل، وSteam Germany تصنيف Steam الألماني الخاص.",
+		detailsContentNotes: "ملاحظات المحتوى",
+		detailsContentNotesHelp:
+			"تنبيهات المحتوى المرتبطة بالتصنيفات العمرية، مثل العنف أو اللغة القوية.",
+		detailsLanguagesHelp:
+			"اللغات التي تذكرها Steam للواجهة والترجمة؛ أيقونة السماعة تعني صوتًا كاملًا.",
+		detailsRequirementsHelp:
+			"الحد الأدنى والمتطلبات الموصى بها من العتاد التي تذكرها Steam لكل منصة.",
+		detailsScreenshotsHelp:
+			"لقطات شاشة رسمية من صفحة Steam. انقر على إحداها لمعاينتها وتنزيل نسخة.",
+		detailsVideosHelp:
+			"مقاطع دعائية رسمية من Steam. تُشغَّل في مشغّل Vorynth مع ملء الشاشة.",
+		detailsEditionsHelp:
+			"خيارات الشراء التي تذكرها Steam — اللعبة الأساسية وأي إصدارات معروضة في الصفحة.",
+		detailsAboutHelp: "وصف الناشر للعبة، كما نُشر على Steam.",
+		detailsSupportHelp:
+			"مكان الحصول على المساعدة في اللعبة، مع إشعارات Steam القانونية وDRM والحساب.",
+		detailsPriceRegionsHelp:
+			"سعر Steam العام في كل منطقة. الأسعار خاصة بكل منطقة وقد تختلف عن سعر الدفع في حسابك.",
+		detailsEditions: "خيارات الشراء",
+		detailsSupport: "الدعم",
+		detailsNotices: "إشعارات",
+		detailsLegalNotice: "إشعار قانوني",
+		detailsDrmNotice: "إشعار DRM",
+		detailsAccountNotice: "إشعار الحساب",
+		detailsFullAudio: "صوت كامل",
+		detailsVideoStreamOnly:
+			"يقدّم Steam هذا الإعلان كبثّ تكيّفي؛ افتح صفحة المتجر لحفظه.",
+		detailsVideoUnavailable: "تعذّر تشغيل هذا الإعلان هنا.",
+		settingsPriceRegion: "منطقة السعر",
+		settingsPriceRegionHint:
+			"يُستخدم في تفاصيل اللعبة لعرض سعر Steam العام في منطقتك وتمييزه. تختلف أسعار Steam حسب البلد.",
+		settingsPriceRegionSearch: "ابحث عن منطقة…",
+		detailsPriceTooltip:
+			"US هو سعر Steam الأساسي. يميّز الجدول منطقتك ({{region}})؛ غيّرها في الإعدادات ← الألعاب.",
+		detailsPriceTooltipLabel: "حول السعر والمنطقة",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

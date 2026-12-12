@@ -709,7 +709,7 @@ describe("GamingPage — states", () => {
 		const chip = screen.getByRole("button", { name: "Counter-Strike 2" });
 		await user.click(chip);
 		expect(
-			await screen.findByText(/Showing only Counter-Strike 2/),
+			await screen.findByText(/Showing the selected favorites \(1\)/),
 		).toBeInTheDocument();
 		expect(
 			screen.queryByRole("button", { name: "Notes for Dota 2" }),
@@ -719,7 +719,7 @@ describe("GamingPage — states", () => {
 		expect(
 			await screen.findByRole("button", { name: "Notes for Dota 2" }),
 		).toBeInTheDocument();
-		expect(screen.queryByText(/Showing only/)).toBeNull();
+		expect(screen.queryByText(/Showing the selected favorites/)).toBeNull();
 	});
 
 	it("filters notes by kind", async () => {

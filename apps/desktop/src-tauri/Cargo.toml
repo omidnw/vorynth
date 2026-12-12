@@ -1,6 +1,6 @@
 [package]
 name = "vorynth-desktop"
-version = "1.8.5"
+version = "1.8.6"
 description = "Vorynth — local-first personal intelligence engine"
 authors = ["Omid Reza Keshtkar <omidrezakeshtkar@icloud.com>"]
 license = "MIT"
@@ -23,7 +23,11 @@ log = "0.4"
 # group is excluded when cross-compiling for aarch64-unknown-linux-ohos
 # (target_env = "ohos"). lib.rs has zero Tauri usage; see its module docs.
 [target.'cfg(not(target_env = "ohos"))'.dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+# `macos-private-api` enables wry's WKWebView element-fullscreen preference.
+# Without it `requestFullscreen()` does not exist in the packaged webview, so
+# the video player cannot fullscreen just the player element. Vorynth ships
+# outside the Mac App Store, where this private API is permitted.
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
 tauri-plugin-shell = "2"
 # relaunch() after an update install (v1.8.1): the updater plugin replaces the
 # install but does NOT restart the app — the frontend calls

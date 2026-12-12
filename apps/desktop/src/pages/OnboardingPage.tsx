@@ -327,6 +327,15 @@ const ONBOARDING_PROVIDERS: {
 		needsKey: false,
 		modelHint: "llama3.2",
 	},
+	{
+		// v1.8.6 — OpenCode Zen / Go; the plan toggle below the grid sets the
+		// endpoint. Reasoning effort is configured later in Settings.
+		kind: "opencode",
+		icon: "hub",
+		label: "OpenCode",
+		needsKey: true,
+		modelHint: "glm-5.3",
+	},
 ];
 
 /** v1.9.0 — per-provider model docs link (same keys as the Settings form). */
@@ -354,6 +363,11 @@ const ONBOARDING_PROVIDER_DOCS: Record<
 		linkText: "docs.ollama.com/index",
 		docKey: "provider.ollamaDocs",
 	},
+	opencode: {
+		href: "https://opencode.ai/docs/console/",
+		linkText: "opencode.ai/docs/console",
+		docKey: "provider.opencodeDocs",
+	},
 };
 
 function StepProvider({
@@ -374,6 +388,8 @@ function StepProvider({
 	const [ollamaMode, setOllamaMode] = useState<"local" | "cloud">(
 		draft.ollamaMode ?? "local",
 	);
+	// v1.8.6 — OpenCode plan (Zen pay-as-you-go vs Go subscription).
+	const [opencodePlan, setOpencodePlan] = useState<"zen" | "go">("zen");
 	// v1.8.1 — the model name is REQUIRED (no preselected default — the user
 	// types it, the placeholder only shows an example).
 	const [model, setModel] = useState(draft.model ?? "");
@@ -414,6 +430,7 @@ function StepProvider({
 		// local stores no key and defaults to the local server.
 		const isOllama = provider === "ollama";
 		const isCloud = isOllama && ollamaMode === "cloud";
+		const isOpenCode = provider === "opencode";
 		await saveProvider({
 			kind: provider,
 			label: meta.label,
@@ -424,10 +441,15 @@ function StepProvider({
 				: keyed || undefined,
 			// v1.8.1 — the editable Base URL (OpenAI-compatible endpoints /
 			// Ollama hosts); defaults per provider when left empty.
-			baseUrl: isOllama
-				? baseUrl.trim() ||
-					(isCloud ? "https://ollama.com" : "http://localhost:11434")
-				: baseUrl.trim() || undefined,
+			// v1.8.6 — OpenCode's endpoint comes from the plan toggle.
+			baseUrl: isOpenCode
+				? opencodePlan === "go"
+					? "https://opencode.ai/inference/go"
+					: "https://opencode.ai/inference"
+				: isOllama
+					? baseUrl.trim() ||
+						(isCloud ? "https://ollama.com" : "http://localhost:11434")
+					: baseUrl.trim() || undefined,
 			defaultModel: model.trim(),
 			enabled: true,
 		});
@@ -632,6 +654,66 @@ function StepProvider({
 								{ollamaMode === "cloud"
 									? t("provider.ollamaCloudHint")
 									: t("provider.ollamaLocalHint")}
+							</p>
+						</div>
+					) : null}
+
+					{/* v1.8.6 — OpenCode plan (Zen pay-as-you-go vs Go). */}
+					{provider === "opencode" ? (
+						<div>
+							<label className="font-label text-label-sm uppercase text-on-tertiary-container">
+								{t("provider.opencodePlan")}
+							</label>
+							<div className="mt-2 grid grid-cols-2 gap-2">
+								<button
+									type="button"
+									aria-pressed={opencodePlan === "zen"}
+									onClick={() => setOpencodePlan("zen")}
+									className={`flex items-center justify-center gap-2 border p-2.5 font-label text-label-sm transition-all ${
+										opencodePlan === "zen"
+											? "border-primary bg-surface-container-lowest"
+											: "border-outline-variant hover:border-primary"
+									}`}
+								>
+									<Icon
+										name="payments"
+										className={
+											opencodePlan === "zen"
+												? "text-primary"
+												: "text-on-tertiary-container"
+										}
+									/>
+									{t("provider.opencodeZen")}
+								</button>
+								<button
+									type="button"
+									aria-pressed={opencodePlan === "go"}
+									onClick={() => setOpencodePlan("go")}
+									className={`flex items-center justify-center gap-2 border p-2.5 font-label text-label-sm transition-all ${
+										opencodePlan === "go"
+											? "border-primary bg-surface-container-lowest"
+											: "border-outline-variant hover:border-primary"
+									}`}
+								>
+									<Icon
+										name="workspace_premium"
+										className={
+											opencodePlan === "go"
+												? "text-primary"
+												: "text-on-tertiary-container"
+										}
+									/>
+									{t("provider.opencodeGo")}
+								</button>
+							</div>
+							<p className="mt-2 font-body text-body-sm text-on-surface-variant">
+								{opencodePlan === "go"
+									? t("provider.opencodeGoHint")
+									: t("provider.opencodeZenHint")}
+							</p>
+							<p className="mt-1 flex items-start gap-1.5 font-body text-body-sm text-on-tertiary-container">
+								<Icon name="info" className="mt-0.5 shrink-0 text-[14px]" />
+								<span>{t("provider.opencodeFreeHint")}</span>
 							</p>
 						</div>
 					) : null}

@@ -177,7 +177,7 @@ export function Select({
 				onClick={() => (open ? close() : openList())}
 				onKeyDown={onKeyDown}
 				className={cn(
-					"flex w-full items-center gap-2 rounded border border-outline-variant bg-surface-container-low px-3 py-3 text-start font-label text-label-sm text-on-surface outline-none transition-colors",
+					"flex h-12 w-full items-center gap-2 rounded border border-outline-variant bg-surface-container-low px-3 text-start font-label text-label-sm text-on-surface outline-none transition-colors",
 					"hover:border-primary focus:border-secondary focus:bg-surface-container-lowest",
 					disabled && "opacity-40",
 				)}

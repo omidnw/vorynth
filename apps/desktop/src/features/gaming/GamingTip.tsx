@@ -119,6 +119,7 @@ export const GAMING_TIP_IDS = {
 	libraryFirstThree: "gaming-library-first-three",
 	steamLibraryKey: "gaming-steam-library-key",
 	followingSort: "gaming-following-sort",
+	favoriteSelection: "gaming-favorite-selection",
 	gameDetails: "gaming-game-details",
 	intelligenceJob: "gaming-intelligence-job",
 } as const;

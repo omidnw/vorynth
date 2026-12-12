@@ -26,6 +26,7 @@ import type {
 	GamingGameDetails,
 	GamingNotesResponse,
 	GamingRefreshResult,
+	GamingRegionalPrice,
 	GamingSavedImage,
 	GamingSaveImageInput,
 	GamingSearchResponse,
@@ -145,6 +146,17 @@ export class GamingController {
 		@Req() req: FastifyRequest,
 	): Promise<GamingGameDetails | null> {
 		return this.gaming.gameDetails(appId, this.authorized(req));
+	}
+
+	/** v1.8.6 — one Steam region's public price for a followed game. */
+	@Get("games/:appId/price")
+	@Header("Cache-Control", "no-store")
+	async price(
+		@Param("appId") appId: string,
+		@Query("region") region: string | undefined,
+		@Req() req: FastifyRequest,
+	): Promise<GamingRegionalPrice | null> {
+		return this.gaming.gamePrice(appId, region ?? "", this.authorized(req));
 	}
 
 	/** v1.8.5 — explicit per-category Gaming data removal (Settings). */

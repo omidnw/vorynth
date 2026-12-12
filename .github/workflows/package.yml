@@ -545,6 +545,9 @@ jobs:
           APPIMAGE="${APPIMAGES[0]}"
           # The catalog runs the packaged launcher as a different user.
           python3 scripts/check-appimage-permissions.py "$APPIMAGE"
+          # The AppImage catalog reads the default screenshot from AppStream
+          # metadata inside the image; fail packaging if it is missing/wrong.
+          python3 scripts/check-appimage-metainfo.py "$APPIMAGE"
           echo "Smoke-testing: $APPIMAGE"
           cd "$(dirname "$APPIMAGE")"
           BASE="$(basename "$APPIMAGE")"

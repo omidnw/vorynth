@@ -10,10 +10,12 @@ import {
 import {
 	fetchSearchHistory,
 	fetchBriefHistory,
+	fetchSettings,
 } from "@/features/history/history-api";
 import { LanguageSection } from "@/components/shell/LanguageSection";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { DomainTag } from "@/components/ui/Badge";
@@ -23,9 +25,14 @@ import { SettingsCategory } from "@/components/settings/SettingsCategory.js";
 import {
 	CategoryRail,
 	CategoryChips,
+	readCategoryIconMode,
+	readCategoryNavLayout,
 } from "@/components/settings/CategoryRail.js";
 import { SettingsSearch } from "@/components/settings/SettingsSearch.js";
-import { useCategorySearch } from "@/components/settings/useCategorySearch.js";
+import {
+	readSectionSearchMode,
+	useCategorySearch,
+} from "@/components/settings/useCategorySearch.js";
 import { CrossPageHint } from "@/features/settings/CrossPageHint.js";
 import { findCrossPageTopic } from "@/features/settings/cross-page-search.js";
 import { useSectionHighlight } from "@/features/settings/use-section-highlight.js";
@@ -60,18 +67,60 @@ export function ProfilePage() {
 				// v1.8.0 — the keyword blob is localized: it follows the selected
 				// UI language, so typing in Persian/French/… matches too.
 				search: t("profile.searchIdentity"),
+				items: [
+					{
+						id: "identity",
+						label: t("profile.identity"),
+						icon: "badge",
+						search: "identity name alias education experience",
+					},
+					{
+						id: "behaviorSummary",
+						label: t("profile.behaviorSummary"),
+						icon: "psychology",
+						search: "behavior summary generated",
+					},
+					{
+						id: "interests",
+						label: t("profile.interests"),
+						icon: "interests",
+						search: "interests topics categories searches",
+					},
+				],
 			},
 			{
 				id: "profile-ai",
 				label: t("profile.categoryAi"),
 				icon: "auto_awesome",
 				search: t("profile.searchAi"),
+				items: [
+					{
+						id: "customInstruction",
+						label: t("profile.customInstruction"),
+						icon: "edit_note",
+						search: "custom instruction prompt improve",
+					},
+					{
+						id: "aiLanguage",
+						label: t("profile.aiLanguage"),
+						icon: "translate",
+						search: "ai output language",
+					},
+				],
 			},
 			{
 				id: "profile-languages",
 				label: t("profile.categoryLanguages"),
 				icon: "translate",
 				search: t("profile.searchLanguages"),
+				items: [
+					{
+						id: "language",
+						label: t("settings.language"),
+						icon: "language",
+						search: "app language ui language",
+					},
+				],
 			},
 		],
 		[t],
@@ -82,6 +131,7 @@ export function ProfilePage() {
 		setQuery,
 		activeId,
 		select,
+		selectItem,
 		dimmedIds,
 		noResults,
 		matches,
@@ -99,17 +149,121 @@ export function ProfilePage() {
 	// page, the cross-page hint takes focus priority (the thing isn't here).
 	const hintRef = useRef<HTMLDivElement>(null);
 	const [hintFocused, setHintFocused] = useState(false);
+
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const searchMode = readSectionSearchMode(settings?.["ui.sectionSearchMode"]);
+	const normalizedQuery = query.trim().toLowerCase();
+	const matchTargets = useMemo(() => {
+		const targets: string[] = [];
+		for (const category of categories) {
+			const categoryMatches = category.search.includes(normalizedQuery);
+			const matchedItems = (category.items ?? []).filter((item) =>
+				item.search.includes(normalizedQuery),
+			);
+			if (categoryMatches && matchedItems.length === 0)
+				targets.push(category.id);
+			for (const item of matchedItems) targets.push(item.id);
+		}
+		return targets;
+	}, [categories, normalizedQuery]);
+	const [cycleIndex, setCycleIndex] = useState(0);
+	const [matchPosition, setMatchPosition] = useState(0);
+	const [followMode, setFollowMode] = useState(false);
+	const searchBoxRef = useRef<HTMLDivElement>(null);
+
+	const scrollToSearchTarget = (target: string, pinned: boolean) => {
+		const el =
+			document.querySelector(`[data-search-id="${target}"]`) ??
+			document.getElementById(target);
+		if (!el) return;
+		const panelHeight = pinned
+			? (searchBoxRef.current?.getBoundingClientRect().height ?? 0) +
+				(followMode ? 0 : 24)
+			: 0;
+		const top = Math.max(
+			0,
+			el.getBoundingClientRect().top + window.scrollY - (80 + panelHeight + 8),
+		);
+		window.scrollTo({ top, behavior: "smooth" });
+	};
+
+	useEffect(() => {
+		if (searchMode !== "jump") return;
+		setFollowMode(false);
+		setCycleIndex(0);
+		setMatchPosition(0);
+	}, [searchMode]);
+
 	const focusSearch = () => {
 		if (crossTopic) {
 			setHintFocused(true);
 			hintRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 			return;
 		}
-		focusFirstMatch();
+		if (matchTargets.length === 0) {
+			focusFirstMatch();
+			return;
+		}
+		// Jump: one scroll to the first matched card, no pinned panel.
+		if (searchMode === "jump") {
+			setFollowMode(false);
+			setMatchPosition(1);
+			scrollToSearchTarget(matchTargets[0]!, false);
+			return;
+		}
+		// Follow: pin the search and step through the matches on Enter.
+		setFollowMode(true);
+		const index = cycleIndex % matchTargets.length;
+		scrollToSearchTarget(matchTargets[index]!, true);
+		setMatchPosition(index + 1);
+		setCycleIndex((i) => (i + 1) % matchTargets.length);
 	};
 
+	useEffect(() => {
+		if (!followMode) return;
+		const onDocClick = (event: MouseEvent) => {
+			const target = event.target as HTMLElement;
+			if (searchBoxRef.current?.contains(target)) return;
+			setFollowMode(false);
+			setCycleIndex(0);
+			searchBoxRef.current?.scrollIntoView({
+				behavior: "smooth",
+				block: "start",
+			});
+		};
+		document.addEventListener("click", onDocClick);
+		return () => document.removeEventListener("click", onDocClick);
+	}, [followMode]);
+
+	const iconMode = readCategoryIconMode(
+		settings?.["ui.profileNavIcons"] ?? settings?.["ui.navIcons"],
+	);
+	// Content icons stay visible unless the reader opts to hide them; sidebar
+	// icons are opt-in.
+	const contentIconMode = readCategoryIconMode(
+		settings?.["ui.profileContentIcons"] ?? "both",
+	);
+	const navLayout = readCategoryNavLayout(settings?.["ui.profileNavLayout"]);
+	const railClass = navLayout === "sidebar" ? "block" : "hidden lg:block";
+	const chipsClass = navLayout === "buttons" ? "block" : "lg:hidden";
+
 	const navItems = useMemo(
-		() => categories.map(({ id, label, icon }) => ({ id, label, icon })),
+		() =>
+			categories.map(({ id, label, icon, items }) => ({
+				id,
+				label,
+				icon,
+				children: items?.map(
+					({ id: childId, label: childLabel, icon: childIcon }) => ({
+						id: childId,
+						label: childLabel,
+						icon: childIcon,
+					}),
+				),
+			})),
 		[categories],
 	);
 
@@ -117,7 +271,7 @@ export function ProfilePage() {
 
 	if (isLoading) {
 		return (
-			<section className="mx-auto w-full max-w-max-content-width px-gutter py-12">
+			<section className="w-full px-gutter py-12 2xl:px-10">
 				<p className="font-body text-body-md text-on-surface-variant">
 					{t("profile.loading")}
 				</p>
@@ -127,7 +281,7 @@ export function ProfilePage() {
 	if (!profile) return null;
 
 	return (
-		<section className="mx-auto w-full max-w-max-content-width px-gutter py-12">
+		<section className="w-full px-gutter py-12 2xl:px-10">
 			<header className="mb-2">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					{/* v1.8.1 — same title size as the Settings page header. */}
@@ -142,35 +296,85 @@ export function ProfilePage() {
 				</p>
 			</header>
 
-			<div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
-				{/* Category rail — sticky navigation, shown on lg+ screens */}
-				<CategoryRail
-					className="hidden lg:block"
-					items={navItems}
-					activeId={activeId}
-					onSelect={select}
-					dimmedIds={dimmedIds}
-					ariaLabel={t("profile.title")}
-				/>
-				{/* Category chips — narrow screens, below lg */}
-				<CategoryChips
-					className="lg:hidden"
-					items={navItems}
-					activeId={activeId}
-					onSelect={select}
-					dimmedIds={dimmedIds}
-					ariaLabel={t("profile.title")}
-				/>
-
-				<div className="min-w-0 flex-1 space-y-8">
-					<SettingsSearch
-						value={query}
-						onChange={(v) => {
-							setQuery(v);
-							setHintFocused(false);
-						}}
-						onSearch={focusSearch}
+			<div
+				className={cn(
+					"mt-8 flex gap-8",
+					navLayout === "sidebar"
+						? "flex-row items-start"
+						: "flex-col lg:flex-row lg:items-start",
+				)}
+			>
+				{/* Category rail — sticky sidebar, hidden when the page uses buttons */}
+				{navLayout !== "buttons" ? (
+					<CategoryRail
+						className={railClass}
+						items={navItems}
+						activeId={activeId}
+						onSelect={select}
+						onSelectItem={selectItem}
+						dimmedIds={dimmedIds}
+						iconMode={iconMode}
+						ariaLabel={t("profile.title")}
 					/>
+				) : null}
+
+				<div
+					className="min-w-0 flex-1 space-y-8"
+					data-content-icons={contentIconMode}
+				>
+					{/* Sticky section buttons under the header — always reachable while
+					    scrolling on narrow/button layouts. */}
+					{navLayout !== "sidebar" ? (
+						<div
+							className={cn(
+								// Raised panel with padding on every side, flush against the
+								// fixed header while stuck.
+								"sticky top-16 z-20 mb-2 mt-1 rounded-xl border border-outline-variant bg-surface/95 p-2 shadow-sm backdrop-blur-sm",
+								chipsClass,
+								// The floating search takes over while following results.
+								followMode && "hidden",
+							)}
+						>
+							<CategoryChips
+								items={navItems}
+								activeId={activeId}
+								onSelect={select}
+								onSelectItem={selectItem}
+								dimmedIds={dimmedIds}
+								iconMode={iconMode}
+								ariaLabel={t("profile.title")}
+							/>
+						</div>
+					) : null}
+					<div
+						ref={searchBoxRef}
+						className={cn(
+							"w-full",
+							followMode &&
+								"sticky top-20 z-20 rounded-2xl border border-outline-variant bg-surface/95 p-3 shadow-lg backdrop-blur-sm",
+						)}
+					>
+						<SettingsSearch
+							value={query}
+							onChange={(v) => {
+								setQuery(v);
+								setHintFocused(false);
+								setCycleIndex(0);
+								setMatchPosition(0);
+								if (!v.trim()) setFollowMode(false);
+							}}
+							onSearch={focusSearch}
+						/>
+						{followMode && matchTargets.length > 0 ? (
+							<p className="mt-2 flex items-center gap-1.5 font-mono text-[11px] text-on-tertiary-container">
+								<Icon name="pin_drop" className="text-[13px]" />
+								{t("settings.searchMatchCounter", {
+									current: matchPosition || 1,
+									total: matchTargets.length,
+								})}
+							</p>
+						) : null}
+					</div>
 
 					{/* v1.8.0 — "this setting lives in Settings" hint */}
 					{crossTopic ? (
@@ -196,12 +400,18 @@ export function ProfilePage() {
 						highlighted={isHighlighted("profile-identity")}
 						className={matches("profile-identity") ? undefined : "hidden"}
 					>
-						<IdentitySection />
-						<BehaviorSummarySection
-							summary={profile.behaviorSummary}
-							generatedAt={profile.summaryGeneratedAt}
-						/>
-						<InterestsSection />
+						<div data-search-id="identity">
+							<IdentitySection />
+						</div>
+						<div data-search-id="behaviorSummary">
+							<BehaviorSummarySection
+								summary={profile.behaviorSummary}
+								generatedAt={profile.summaryGeneratedAt}
+							/>
+						</div>
+						<div data-search-id="interests">
+							<InterestsSection />
+						</div>
 					</SettingsCategory>
 
 					{/* ── How the AI writes ───────────────────────────────────── */}
@@ -213,10 +423,14 @@ export function ProfilePage() {
 						highlighted={isHighlighted("profile-ai")}
 						className={matches("profile-ai") ? undefined : "hidden"}
 					>
-						<CustomInstructionSection
-							customInstruction={profile.customInstruction}
-						/>
-						<AiLanguageSection />
+						<div data-search-id="customInstruction">
+							<CustomInstructionSection
+								customInstruction={profile.customInstruction}
+							/>
+						</div>
+						<div data-search-id="aiLanguage">
+							<AiLanguageSection />
+						</div>
 					</SettingsCategory>
 
 					{/* ── Languages ───────────────────────────────────────────── */}
@@ -228,11 +442,13 @@ export function ProfilePage() {
 						highlighted={isHighlighted("profile-languages")}
 						className={matches("profile-languages") ? undefined : "hidden"}
 					>
-						<LanguageSection
-							onLocaleChange={(code) =>
-								patchProfile({ preferredUiLanguage: code })
-							}
-						/>
+						<div data-search-id="language">
+							<LanguageSection
+								onLocaleChange={(code) =>
+									patchProfile({ preferredUiLanguage: code })
+								}
+							/>
+						</div>
 					</SettingsCategory>
 
 					{/* v1.8.1 — Reading preferences (reader settings, card click,

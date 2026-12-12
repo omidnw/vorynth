@@ -67,7 +67,10 @@ function safeCodePoint(code: number, fallback: string): string {
  * Convert a provider body into safe, readable plain text.
  * Never throws; empty input yields an empty string.
  */
-export function sanitizeGamingText(input: string | null | undefined): string {
+export function sanitizeGamingText(
+	input: string | null | undefined,
+	maxLength: number = MAX_NOTE_TEXT,
+): string {
 	if (!input) return "";
 	let text = input;
 
@@ -174,8 +177,8 @@ export function sanitizeGamingText(input: string | null | undefined): string {
 	text = text.replace(/\n{3,}/g, "\n\n");
 	text = text.trim();
 
-	if (text.length > MAX_NOTE_TEXT) {
-		text = `${text.slice(0, MAX_NOTE_TEXT).trimEnd()}…`;
+	if (text.length > maxLength) {
+		text = `${text.slice(0, maxLength).trimEnd()}…`;
 	}
 	return text;
 }

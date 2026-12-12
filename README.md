@@ -22,7 +22,7 @@ your API keys, history, and insights stay under your control.
 <p align="center">
   <a href="https://github.com/omidnw/vorynth">GitHub</a> ·
   <a href="https://github.com/omidnw/vorynth/releases">Releases</a> ·
-  <a href="https://omidnw.github.io/vorynth/">Website</a> ·
+  <a href="https://vorynth.omidrezakeshtkar.dev/">Website</a> ·
   <a href="docs/GUIDE.md">Setup Guide</a>
 </p>
 
@@ -39,7 +39,7 @@ your API keys, history, and insights stay under your control.
   <img src="apps/landing/public/screenshots/archive-items.png" alt="Archive — collections, folders, tags and notes" width="46%" />
 </p>
 
-> See every screen — [browse the Vorynth screenshot gallery](https://omidnw.github.io/vorynth/screenshots/).
+> See every screen — [browse the Vorynth screenshot gallery](https://vorynth.omidrezakeshtkar.dev/screenshots/).
 
 ---
 
@@ -110,8 +110,9 @@ localization, and report generation.
   rate limiting. 13 seed sources covering AI, engineering, security & more.
 - **LangGraph intelligence** — AI workflow: collect → normalize → dedup →
   rank → classify → analyze → brief. All local.
-- **4 LLM providers** — OpenAI, Anthropic Claude, Google Gemini, Ollama.
-  Switch per-query or per-generate.
+- **5 LLM providers** — OpenAI, Anthropic Claude, Google Gemini, Ollama,
+  and OpenCode (Zen pay-as-you-go or Go subscription). Switch per-query or
+  per-generate, with live model catalogs and reasoning effort.
 - **FTS5 full-text search** — blazing-fast keyword search with Persian/Arabic
   diacritic normalization and prefix matching.
 - **AI-assisted RAG search** — ask questions in natural language; the engine
@@ -126,8 +127,9 @@ localization, and report generation.
   reporting. Close the app, come back to your brief.
 - **Backup & restore** — full database snapshots with manifest. One-click
   export, restore, delete.
-- **i18n + RTL** — English & Persian (Farsi) UI. RTL auto-detection for
-  AI output. More languages via standard ICU message format.
+- **10 bundled UI languages + RTL** — en, fa, ar, ko, ja, zh, he, es, de,
+  ru — each type-checked, with RTL layouts for fa/ar/he and RTL auto-detection
+  for AI output. Any other language arrives via a user-imported catalog.
 - **Dark mode** — system-aware theme with multiple accent colors.
 - **Privacy first** — no cloud account. No telemetry. Your keys, your data.
 
@@ -135,15 +137,15 @@ localization, and report generation.
 
 ## Cross-platform support
 
-| Platform         | Support                 | Notes                                                                                                                                                                 |
-| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS 12+        | ✅ Native (ARM + Intel) | Full native experience                                                                                                                                                |
-| Windows 10+      | ✅ Native (x86_64)      | Full native experience                                                                                                                                                |
-| Linux (x86_64)   | ✅ Native               | deb, rpm, AppImage                                                                                                                                                    |
-| Linux (ARM64)    | ✅ Native               | Raspberry Pi 4+, ARM servers                                                                                                                                          |
-| FreeBSD (x86_64) | ✅ Native               | Native build (FreeBSD VM on CI)                                                                                                                                       |
-| Other BSDs       | 🟡 Linux compat         | Linux x86_64 binaries work via FreeBSD Linux ABI                                                                                                                      |
-| Harmony OS       | 🟡 Experimental         | Cross-compiled `.so` + frontend via CI (OpenHarmony 6.0). Raw bundle for DevEco Studio — no `.hap` yet. See [Harmony OS notes](docs/GUIDE.md#harmony-os-openharmony). |
+| Platform         | Support                    | Notes                                                                                                                                                                 |
+| ---------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS 12+        | ✅ Native (ARM + Intel)    | Full native experience                                                                                                                                                |
+| Windows 10+      | ✅ Native (x86_64 + ARM64) | Full native experience                                                                                                                                                |
+| Linux (x86_64)   | ✅ Native                  | deb, rpm, AppImage                                                                                                                                                    |
+| Linux (ARM64)    | ✅ Native                  | Raspberry Pi 4+, ARM servers                                                                                                                                          |
+| FreeBSD (x86_64) | ✅ Native                  | Native build (FreeBSD VM on CI)                                                                                                                                       |
+| Other BSDs       | 🟡 Linux compat            | Linux x86_64 binaries work via FreeBSD Linux ABI                                                                                                                      |
+| Harmony OS       | 🟡 Experimental            | Cross-compiled `.so` + frontend via CI (OpenHarmony 6.0). Raw bundle for DevEco Studio — no `.hap` yet. See [Harmony OS notes](docs/GUIDE.md#harmony-os-openharmony). |
 
 ---
 
@@ -165,17 +167,9 @@ localization, and report generation.
 
 ---
 
-## Screenshots
-
-| Today's Brief | Search        | Settings      |
-| ------------- | ------------- | ------------- |
-| _Coming soon_ | _Coming soon_ | _Coming soon_ |
-
----
-
 ## Project status
 
-Version **1.8.5** — active development. See the in-app **Settings → Changelog**
+Version **1.8.6** — active development. See the in-app **Settings → Changelog**
 or the [changelog data](apps/desktop/src/features/changelog/changelog-data.ts).
 
 Policies that govern product decisions live in **[POLICY.md](POLICY.md)** —
@@ -186,12 +180,12 @@ sources get an official / built-in connector, and where the line is drawn.
 
 - [x] Core engine: collection, normalization, intelligence, FTS5 search, backup
 - [x] Desktop app: brief, search, sources, settings, insights
-- [x] i18n (English + Persian), RTL support, dark mode
+- [x] 10 bundled UI languages, RTL support, dark mode
 - [x] Background jobs with live progress
-- [x] 4 LLM providers (OpenAI, Claude, Gemini, Ollama)
+- [x] 5 LLM providers (OpenAI, Claude, Gemini, Ollama, OpenCode)
 - [x] CI/CD: automated builds for 6 platforms
 - [ ] Harmony OS native `.hap` build (raw `.so` bundle exists; needs ArkTS bridge + DevEco packaging)
-- [ ] Plugin system for custom sources & analyzers
+- [x] Plugin system for custom sources & analyzers
 - [ ] Customizable agent — editable prompts for every AI output (summary, Ask, insights, reports, translation) for deeper personalization
 
 ---

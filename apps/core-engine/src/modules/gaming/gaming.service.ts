@@ -27,6 +27,7 @@ import type {
 	GamingNoteImage,
 	GamingNotesResponse,
 	GamingRefreshResult,
+	GamingRegionalPrice,
 	GamingSavedImage,
 	GamingSaveImageInput,
 	GamingSearchResponse,
@@ -133,6 +134,11 @@ const MAX_SAVED_IMAGE_BYTES = 60 * 1024 * 1024;
 const MAX_SAVED_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
 /** Explicit Details opens refresh after 10 minutes; background fills at 7 days. */
 const DETAILS_FRESH_MS = 10 * 60 * 1000;
+/**
+ * Cached details schema version (v1.8.6 — expanded Store fields, trailers and
+ * in-place About media blocks). Older rows refetch once.
+ */
+const DETAILS_VERSION = 4;
 const DETAILS_BACKGROUND_TTL_MS = 7 * 86_400_000;
 /** One catalog fetch per tick keeps Steam's rate/daily caps healthy. */
 const DETAILS_PER_TICK = 1;
@@ -1151,9 +1157,14 @@ export class GamingService implements OnModuleInit {
 		}
 		if (!this.store) return null;
 		const cached = await this.cachedDetails(appId);
-		if (cached && Date.now() - cached.fetchedAt < DETAILS_FRESH_MS) {
+		if (
+			cached &&
+			cached.details.detailsVersion === DETAILS_VERSION &&
+			Date.now() - cached.fetchedAt < DETAILS_FRESH_MS
+		) {
 			// A fresh cache is served without another Steam request; opening the
-			// panel repeatedly must not spend the daily cap.
+			// panel repeatedly must not spend the daily cap. Older payloads are
+			// refetched once so the expanded Store fields are present.
 			return normalizeGameDetails(cached.details);
 		}
 		const details = await this.store.appDetails(appId);
@@ -1162,6 +1173,27 @@ export class GamingService implements OnModuleInit {
 		}
 		await this.storeDetails(appId, details);
 		return normalizeGameDetails(details);
+	}
+
+	/**
+	 * One Steam region's public price for a followed game (v1.8.6). The
+	 * Details panel asks for the regions it shows; each is cached by the
+	 * bounded store service. Private local-library games stay private.
+	 */
+	async gamePrice(
+		appIdParam: string,
+		regionParam: string,
+		authorized = true,
+	): Promise<GamingRegionalPrice | null> {
+		await this.assertEnabled();
+		const appId = this.normalizeAppId(appIdParam);
+		const row = await this.gameRow(appId);
+		if (!row) throw new NotFoundException(`game ${appId} is not followed`);
+		if (!authorized && row.source === "local") {
+			throw new NotFoundException(`game ${appId} is not followed`);
+		}
+		if (!this.store) return null;
+		return this.store.appPrice(appId, regionParam);
 	}
 
 	/** Fill stored provider metadata from a details lookup (best effort). */

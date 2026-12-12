@@ -51,24 +51,40 @@ export function splitLabels(values: string[]): string[] {
 }
 
 /**
- * Steam's supported_languages is a comma list where optional audio languages
- * are marked with "*" and followed by a footnote. Strip both so the filter
- * shows clean language names.
+ * Steam's supported_languages is a comma list where full-audio languages are
+ * marked with a `<strong>*</strong>` and followed by a footnote. Parse the
+ * list and preserve the audio marker for the Details panel (v1.8.6).
  */
-export function parseSteamLanguages(value: string | null): string[] {
+export function parseSteamLanguageSupport(
+	value: string | null,
+): Array<{ name: string; fullAudio: boolean }> {
 	if (!value) return [];
-	const withoutFootnote = value
-		.replace(/<[^>]*>/g, " ")
-		.split(/languages with full audio support/i)[0]!
-		.replace(/\*/g, "");
+	const list = value
+		.split(/<br\s*\/?>/i)[0]!
+		.split(/languages with full audio support/i)[0]!;
 	const seen = new Set<string>();
-	const out: string[] = [];
-	for (const part of withoutFootnote.split(",")) {
-		const label = part.replace(/\s+/g, " ").trim();
-		if (!label || seen.has(label)) continue;
-		seen.add(label);
-		out.push(label);
-		if (out.length >= 30) break;
+	const out: Array<{ name: string; fullAudio: boolean }> = [];
+	for (const part of list.split(",")) {
+		const fullAudio = /<strong>\s*\*\s*<\/strong>/i.test(part);
+		const name = part
+			.replace(/<[^>]*>/g, " ")
+			.replace(/\*/g, "")
+			.replace(/\s+/g, " ")
+			.trim();
+		if (!name || seen.has(name)) continue;
+		seen.add(name);
+		out.push({ name, fullAudio });
+		if (out.length >= 40) break;
 	}
 	return out;
+}
+
+/**
+ * Clean language names for the library filters (audio markers and the
+ * footnote stripped).
+ */
+export function parseSteamLanguages(value: string | null): string[] {
+	return parseSteamLanguageSupport(value)
+		.map((entry) => entry.name)
+		.slice(0, 30);
 }

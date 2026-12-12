@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui/Icon";
  *
  * Renders a `<section>` that the category rail can scroll to (via its `id`,
  * with `scroll-mt-24` so the sticky header doesn't cover the heading) plus a
- * group heading and a `space-y-8` container for the GhostCards inside.
+ * group heading and one fluid card column: the page is always two columns
+ * total — the navigation rail plus this content — at every window size.
  *
  * `search` is a lowercase keyword string describing the section's content
  * (section titles + key hint words); it is exposed as `data-search` on the
@@ -42,7 +43,8 @@ export function SettingsCategory({
 		<section
 			id={id}
 			className={cn(
-				"scroll-mt-24",
+				// Clear the fixed header (64px) plus the sticky section chips.
+				"scroll-mt-32",
 				highlighted && "rounded-lg ring-2 ring-primary/40",
 				className,
 			)}

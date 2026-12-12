@@ -1,7 +1,7 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
 	"productName": "Vorynth",
-	"version": "1.8.5",
+	"version": "1.8.6",
 	"identifier": "com.vorynth.desktop",
 	"build": {
 		"beforeDevCommand": "cd ../../.. && pnpm --filter @vorynth/desktop dev",
@@ -10,6 +10,7 @@
 		"frontendDist": "../dist"
 	},
 	"app": {
+		"macOSPrivateApi": true,
 		"windows": [],
 		"security": {
 			"csp": null
@@ -26,6 +27,13 @@
 		"createUpdaterArtifacts": true,
 		"macOS": {
 			"signingIdentity": "-"
+		},
+		"linux": {
+			"appimage": {
+				"files": {
+					"usr/share/metainfo/com.vorynth.desktop.metainfo.xml": "linux/com.vorynth.desktop.metainfo.xml"
+				}
+			}
 		}
 	},
 	"plugins": {

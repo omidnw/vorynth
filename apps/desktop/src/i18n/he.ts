@@ -226,6 +226,34 @@ export const he: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"טקסט ליד אייקוני ההיסטוריה, העיצוב וההודעות בסרגל העליון. כבו אותו לראש קומפקטי.",
 		navigationTitle: "ניווט",
+		navIconsTitle: "סמלים",
+		navIconsHint:
+			"בחרו אילו סמלים יופיעו בסרגל הצד ובתוכן העמוד. ההגדרות והפרופיל מוגדרים בנפרד; סמלי סרגל הצד מוסתרים כברירת מחדל וסמלי התוכן גלויים.",
+		sidebarIconsTitle: "סמלי סרגל הצד",
+		contentIconsTitle: "סמלי התוכן",
+		navLayoutTitle: "תפריט קטעים",
+		navLayoutHint:
+			"בחרו כיצד יופיע תפריט הקטעים בכל עמוד: סרגל צד, כפתורי פעולה, או אוטומטי (סרגל צד בחלונות רחבים וכפתורים בצרים). ההגדרות והפרופיל מוגדרים בנפרד.",
+		navLayoutAuto: "אוטומטי",
+		navLayoutSidebar: "סרגל צד",
+		navLayoutButtons: "כפתורי פעולה",
+		chipsTip: "טיפ: רחפו מעל קטע במשך 1.5 שניות כדי לחשוף את תתי־הקטעים שלו.",
+		chipsTipReset: "הצגת טיפ תפריט הקטעים שוב",
+		searchBehaviorTitle: "חיפוש קטעים",
+		searchBehaviorHint:
+			"בחרו כיצד החיפוש בהגדרות ובפרופיל יתנהג. 'מעקב אחר תוצאות' מצמיד את שדה החיפוש ומחליף בין התוצאות בכל Enter; 'קפיצה לתוצאה הראשונה' גוללת פעם אחת ומשאירה את השדה במקומו.",
+		searchBehaviorFollow: "מעקב אחר תוצאות",
+		searchBehaviorJump: "קפיצה לתוצאה הראשונה",
+		searchMatchCounter: "{{current}} מתוך {{total}}",
+		navIconsSettingsPage: "עמוד ההגדרות",
+		navIconsProfilePage: "עמוד הפרופיל",
+		navIconsNone: "ללא",
+		navIconsMain: "כותרות ראשיות",
+		navIconsSub: "כותרות משנה",
+		navIconsBoth: "שניהם",
+		navExpand: "הרחבת {{label}}",
+		navCollapse: "כיווץ {{label}}",
+
 		navSidebar: "סרגל צד",
 		navInpage: "בתוך הדף",
 		navigationHint:
@@ -391,6 +419,26 @@ export const he: TranslationCatalog = {
 		fontFamily: "גופן",
 		fontDefault: "ברירת מחדל (Geist)",
 		fontSize: "גודל טקסט",
+		fontSizeHint:
+			"הגודל הגלובלי חל על כל גדלי החלון. במצב מתקדם אפשר לקבוע גודל לכל חלון בנפרד; שינוי כזה יוצא מהערך הגלובלי.",
+		fontSizeCompact: "קומפקטי (מתחת ל-640px)",
+		fontSizeTablet: "טאבלט (640–1023px)",
+		fontSizeDesktop: "מחשב שולחני (1024–1919px)",
+		fontSizeLarge: "גדול (1920px ומעלה)",
+		fontFamilyTip:
+			"הגופן הגלובלי חל על כל שפות הממשק. במצב מתקדם אפשר לתת לכל שפה גופן משלה, והשפה מפסיקה לעקוב אחרי הבחירה הגלובלית.",
+		fontAdvanced: "גופנים מתקדמים לפי שפה",
+		fontAdvancedHint: "הצגת גופן נפרד לכל שפת ממשק.",
+		fontLanguageOverrides: "גופני שפות",
+		fontUseGlobal: "שימוש בגופן הגלובלי",
+		fontSizeGlobal: "גודל טקסט גלובלי",
+		fontPx: "{{px}} px",
+		fontPxInput: "גודל טקסט בסיסי בפיקסלים",
+		fontSizeAdvanced: "גדלים מתקדמים לפי חלון",
+		fontSizeAdvancedHint: "הצגת גודל טקסט נפרד לכל טווח חלון.",
+		fontFollowingGlobal: "עוקב אחרי הגלובלי",
+		fontCustom: "מותאם",
+		fontResetGlobal: "איפוס גלובלי",
 		fontSearch: "חיפוש גופנים…",
 		fontImport: "ייבוא גופן מותאם",
 		fontReset: "איפוס",
@@ -495,6 +543,29 @@ export const he: TranslationCatalog = {
 		ollamaDocs: "תיעוד של Ollama: ",
 		ollamaHostTip:
 			"Ollama פועל כספק HOST — המודלים שלו עשויים להיות מוצעים אחרת בזמנים שונים, אז בדקו את התיעוד לרשימה העדכנית.",
+		opencodeDocs: "מודלים של OpenCode: ",
+		opencodePlan: "תוכנית",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"גישה בתשלום לפי שימוש למודלים של Console. רכשו קרדיטים ב-OpenCode Console.",
+		opencodeGoHint: "מנוי עם מגבלות חודשיות. השימוש נגבה מהמכסה של Go.",
+		opencodeFreeHint:
+			"מודלי Zen החינמיים פועלים רק בתוך OpenCode; מודלים בתשלום ו-Go פועלים כאן.",
+		test: "בדיקה",
+		testing: "בודק…",
+		testOk: "נגיש",
+		testFail: "לא נגיש — בדקו מפתח/רשת",
+		reasoningEffort: "עוצמת חשיבה",
+		reasoningEffortHint:
+			"ברירת המחדל לא שולחת עוצמה. רק מודלי חשיבה משתמשים בזה.",
+		effortDefault: "ברירת מחדל",
+		effortMinimal: "מינימלי",
+		effortLow: "נמוך",
+		effortMedium: "בינוני",
+		effortHigh: "גבוה",
+		effortXHigh: "גבוה מאוד",
+		effortMax: "מקסימלי",
 	},
 	onboarding: {
 		welcome: "ברוכים הבאים ל-Vorynth",
@@ -1673,6 +1744,17 @@ export const he: TranslationCatalog = {
 		breakdownLine: "{{requests}} בקשות · {{tokens}} טוקנים",
 		sinceHint:
 			"נספר מאז {{date}}. ספירת טוקנים היא הערכה (4 תווים ≈ טוקן אחד) כשספק לא חושף מטא-נתונים.",
+		opencodeGoTitle: "מכסת OpenCode Go",
+		opencodeRolling: "חלון 5 שעות",
+		opencodeWeekly: "שבועי",
+		opencodeMonthly: "חודשי",
+		opencodeResets: "מתאפס ב-{{date}}",
+		opencodeOk: "תקין",
+		opencodeRateLimited: "הגיע למגבלה",
+		opencodePercent: "{{used}}% בשימוש · {{remaining}}% נותרו",
+		opencodeUsageUnavailable: "השימוש אינו זמין — בדקו את חיבור הספק.",
+		opencodeZenNote:
+			"Zen פועל בתשלום לפי שימוש. בדקו את יתרת הקרדיט ב-OpenCode Console.",
 	},
 	retention: {
 		title: "מחיקה אוטומטית של סיפורים ישנים",
@@ -1856,6 +1938,7 @@ export const he: TranslationCatalog = {
 		localArtworkNote:
 			"התמונה אינה מורדת בעת הייבוא. השתמשו ב״הבאת תמונת משחק״ עבור משחק במעקב כשתרצו (מקוון).",
 		artworkAlt: "תמונה של {{game}}",
+		artworkPreview: "תמונת המשחק",
 		cachedBadge: "שמור",
 		unknownPublisher: "מפיץ לא מצוין",
 		noteCount: "{{count}} הערות",
@@ -1995,6 +2078,13 @@ export const he: TranslationCatalog = {
 		imageRemaining: "נותרו {{remaining}}",
 		imageLoadFailed: "התמונה לא נטענה.",
 		imageReload: "טעינה מחדש",
+		imageZoomHint:
+			"גללו או צבטו כדי להתקרב · גררו כדי להזיז · לחיצה כפולה להחלפת מצב",
+		imageViewerLabel:
+			"תצוגה מקדימה של תמונה. גללו או צבטו כדי להתקרב, גררו כדי להזיז, לחצו + או − לשינוי מרחק ו-0 לאיפוס.",
+		imageZoomIn: "התקרבות",
+		imageZoomOut: "התרחקות",
+		imageZoomReset: "התאמה לתמונה",
 		imageCreditLine:
 			"{{game}} · {{note}} — מקור: Steam (Valve) · נשמר עם Vorynth",
 		imageSaved: "נשמר במכשיר הזה",
@@ -2117,6 +2207,7 @@ export const he: TranslationCatalog = {
 		aiHistoryHint:
 			"ניתוחים מצוטטים השמורים במכשיר הזה. פתחו אחד כדי לראות מקורות ובסיס השוואה.",
 		aiFilterGame: "סינון לפי משחק",
+		aiFilterGamePlaceholder: "שם משחק, AppID או כתובת Steam",
 		aiFilterProvider: "ספק",
 		aiFilterType: "סוג",
 		aiHistoryError: "לא ניתן היה לטעון את היסטוריית המשחקים.",
@@ -2157,14 +2248,17 @@ export const he: TranslationCatalog = {
 		favoritesOnly: "מועדפים בלבד",
 		favoritesEmpty:
 			"אין מועדפים עדיין. השתמשו בכוכב על משחק כדי לנעוץ אותו כאן.",
-		favoriteFilterOn: "הצג רק את {{game}}",
-		favoriteFilterOff: "הפסק להציג רק את {{game}}",
+		favoriteFilterOn: "הוספת {{game}} למועדפים הנבחרים",
+		favoriteFilterOff: "הסרת {{game}} מהמועדפים הנבחרים",
 		favoriteFilterActive:
-			"מוצג רק {{game}}. לחצו שוב על המועדף או נקו מסננים כדי להציג את כל המשחקים.",
+			"מוצגים המועדפים הנבחרים ({{count}}). לחיצה נוספת מסירה אחד, ו'ניקוי מסננים' מציג את כל המשחקים.",
 		favoriteFilterHint:
-			"לחצו על מועדף כדי להציג רק את המשחק הזה; לחצו שוב כדי להציג הכל.",
+			"לחיצה על מועדפים בוחרת כמה בבת אחת. הבחירה נשמרת עד לניקויה.",
 		favoriteFilterNoMatch:
-			"המועדף הנבחר מוסתר על ידי החיפוש או המסננים הנוכחיים.",
+			"המועדפים הנבחרים מוסתרים על ידי החיפוש או המסננים הנוכחיים.",
+		favoritesMultiTipTitle: "בחירת כמה מועדפים",
+		favoritesMultiTipBody:
+			"לחיצה על תג מועדף מוסיפה אותו לתצוגה, ולחיצה נוספת מסירה אותו. אפשר להשאיר כמה נבחרים בו-זמנית, והבחירה נשמרת גם במעבר בין עמודים ובהפעלה מחדש עד לניקוי המסננים או בחירת 'הצג את כל המשחקים'.",
 		favoritesNoMatch: "אין מועדפים שתואמים לחיפוש או למסננים הנוכחיים.",
 		favoritesShowAll: "הצג את כל המשחקים",
 		favoriteAdd: "הוספת {{game}} למועדפים",
@@ -2236,8 +2330,99 @@ export const he: TranslationCatalog = {
 
 		detailsScreenshotOpen: "תצוגה מקדימה של צילום מסך מ־{{game}}",
 		detailsAbout: "אודות המשחק",
+		detailsAboutVideo: "סרטון",
 		detailsFetched: "נשלף {{when}}",
 		detailsSource: "מקור: חנות Steam (Valve)",
+		detailsFacts: "פרטי החנות",
+		detailsPriceRegionTitle: "מחירים לפי אזור",
+		detailsPriceRegionHint:
+			"מחיר החנות הציבורי של Steam בכל אזור. המחירים והזמינות משתנים.",
+		detailsPriceAddRegion: "הוספת אזור אחר…",
+		detailsPriceSearchRegion: "חיפוש אזור…",
+		detailsPriceNoRegion: "לא נמצא אזור תואם",
+		detailsPriceUnavailable: "לא נמכר באזור זה",
+		detailsPriceFailed: "המחיר אינו זמין",
+		detailsPriceLocal: "האזור שלך",
+		detailsReviews: "ביקורות ודירוגים",
+		detailsAchievements: "הישגים",
+		detailsController: "תמיכת בקר",
+		detailsControllerFull: "מלאה",
+		detailsControllerPartial: "חלקית",
+		detailsAgeRating: "דירוג גיל",
+		detailsDlcCount: "{{count}} DLC",
+		detailsRequirements: "דרישות מערכת",
+		detailsVideos: "סרטונים",
+		detailsPlayVideo: "הפעלת סרטון",
+		videoPlay: "הפעלה",
+		videoPause: "השהיה",
+		videoMute: "השתקה",
+		videoUnmute: "ביטול השתקה",
+		videoVolume: "עוצמה",
+		videoSeek: "דילוג",
+		videoFullscreen: "מסך מלא",
+		videoExitFullscreen: "יציאה ממסך מלא",
+		detailsHelpAbout: "אודות {{field}}",
+		detailsFactsHelp:
+			"המידע הרשמי של Steam על המשחק: סוג, תאריך יציאה, אולפנים, ז'אנרים, תכונות, פלטפורמות, תמיכת בקר, הישגים ודירוג גיל.",
+		detailsTypeHelp:
+			"מה ש-Steam מוכרת בעמוד החנות הזה — משחק, DLC, הדגמה וכדומה.",
+		detailsReleasedHelp:
+			"תאריך היציאה של Steam בעמוד הזה, והאם הוא עדיין בקרוב.",
+		detailsDevelopersHelp: "האולפנים שפיתחו את המשחק.",
+		detailsPublishersHelp: "החברות שמפרסמות את המשחק.",
+		detailsGenresHelp: "תגיות הז'אנר של Steam — לעיון, סינון והמלצות.",
+		detailsCategoriesHelp:
+			"תגיות התכונות של Steam, כמו שחקן יחיד, שיתופי, הישגים או שמירה בענן.",
+		detailsPlatformsHelp: "מערכות ההפעלה שעליהן גרסה זו רצה, לפי Steam.",
+		detailsControllerHelp: "האם Steam מדווחת על תמיכת בקר מלאה או חלקית.",
+		detailsAchievementsHelp: "מספר ההישגים של המשחק ב-Steam.",
+		detailsAgeRatingHelp:
+			"הגיל הנדרש בעמוד הזה לפי Steam. הגופים למטה נותנים דירוגי גיל לאומיים.",
+		detailsDlcCountHelp:
+			"תוכן נוסף להורדה ש-Steam מציינת למשחק, בחינם או בתשלום.",
+		detailsReviewsHelp:
+			"ציוני מבקרים, המלצות שחקנים ודירוגי גיל רשמיים. הם מודדים דברים שונים, ולכן מוצגים בנפרד.",
+		detailsMetacriticHelp: "ציון המבקרים המצטבר של Metacritic, מתוך 100.",
+		detailsRecommendationsHelp:
+			"כמה משתמשי Steam המליצו על המשחק — מספר, לא אחוז.",
+		detailsRatingsLabel: "דירוגי גיל",
+		detailsRatingsHelp:
+			"דירוגי גיל רשמיים מגופים לאומיים. USK הוא גרמניה, DEJUS הוא ברזיל, ו-Steam Germany הוא הדירוג הגרמני של Steam עצמה.",
+		detailsContentNotes: "הערות תוכן",
+		detailsContentNotesHelp:
+			"אזהרות תוכן הנלוות לדירוגי הגיל, כמו אלימות או שפה בוטה.",
+		detailsLanguagesHelp:
+			"השפות ש-Steam מציינת לממשק ולכתוביות; סמל הרמקול מציין קול מלא.",
+		detailsRequirementsHelp:
+			"החומרה המינימלית והמומלצת ש-Steam מציינת לכל פלטפורמה.",
+		detailsScreenshotsHelp:
+			"צילומי מסך רשמיים מעמוד Steam. לחיצה מציגה תצוגה מקדימה ומאפשרת הורדה.",
+		detailsVideosHelp:
+			"קדימונים רשמיים מ-Steam. הם מתנגנים בנגן של Vorynth, עם מסך מלא.",
+		detailsEditionsHelp:
+			"אפשרויות הרכישה ש-Steam מציינת — המשחק הבסיסי וכל מהדורה שנמכרת בעמוד.",
+		detailsAboutHelp: "תיאור המשחק של המפרסם, כפי שפורסם ב-Steam.",
+		detailsSupportHelp:
+			"היכן לקבל עזרה במשחק, יחד עם הודעות המשפט, ה-DRM והחשבון של Steam.",
+		detailsPriceRegionsHelp:
+			"המחיר הפומבי של Steam בכל אזור. המחירים תלויים באזור ועשויים להיות שונים ממחיר התשלום בחשבון.",
+		detailsEditions: "אפשרויות רכישה",
+		detailsSupport: "תמיכה",
+		detailsNotices: "הודעות",
+		detailsLegalNotice: "הודעה משפטית",
+		detailsDrmNotice: "הודעת DRM",
+		detailsAccountNotice: "הודעת חשבון",
+		detailsFullAudio: "שמע מלא",
+		detailsVideoStreamOnly:
+			"Steam מגיש את הקדימון הזה כזרם מסתגל; פתחו את עמוד החנות כדי לשמור אותו.",
+		detailsVideoUnavailable: "לא ניתן היה להפעיל את הקדימון כאן.",
+		settingsPriceRegion: "אזור מחיר",
+		settingsPriceRegionHint:
+			"משמש בפרטי המשחק להצגת מחיר Steam הציבורי באזורך ולסימונו. מחירי Steam משתנים לפי מדינה.",
+		settingsPriceRegionSearch: "חיפוש אזור…",
+		detailsPriceTooltip:
+			"US הוא מחיר הבסיס של Steam. הטבלה מסמנת את האזור שלך ({{region}}); אפשר לשנות בהגדרות ← משחקים.",
+		detailsPriceTooltipLabel: "אודות המחיר והאזור",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

@@ -365,13 +365,15 @@ export const userProfile = sqliteTable("user_profile", {
 export const llmProviders = sqliteTable("llm_providers", {
 	id: text("id").primaryKey(),
 	kind: text("kind", {
-		enum: ["gemini", "openai", "anthropic", "ollama"],
+		enum: ["gemini", "openai", "anthropic", "ollama", "opencode"],
 	}).notNull(),
 	label: text("label").notNull(),
 	/** Encrypted blob (AES-256-GCM). Opaque to the frontend. */
 	encryptedApiKey: text("encrypted_api_key"),
 	defaultModel: text("default_model"),
 	baseUrl: text("base_url"),
+	/** v1.8.6 — reasoning effort ("low", "high", …); NULL = provider default. */
+	reasoningEffort: text("reasoning_effort"),
 	enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
 	createdAt: integer("created_at", { mode: "timestamp_ms" })
 		.notNull()

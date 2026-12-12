@@ -70,6 +70,7 @@ export class LlmController {
 			keyStatus: this.llm.keyStatus(r.encryptedApiKey),
 			defaultModel: r.defaultModel,
 			baseUrl: r.baseUrl,
+			reasoningEffort: r.reasoningEffort,
 			enabled: r.enabled,
 		}));
 	}
@@ -84,6 +85,7 @@ export class LlmController {
 			apiKey?: string;
 			defaultModel?: string;
 			baseUrl?: string;
+			reasoningEffort?: string | null;
 			enabled?: boolean;
 		},
 	) {
@@ -103,6 +105,8 @@ export class LlmController {
 		return {
 			configured: ok,
 			providerKind: ok ? this.llm.activeKind : null,
+			// v1.8.6 — the real active row, so Settings can highlight it.
+			activeProviderId: this.llm.activeProviderRowId,
 			unavailableReason: ok ? null : this.llm.unavailableReason(),
 			rateLimit: this.llm.rateLimit,
 		};
@@ -118,6 +122,18 @@ export class LlmController {
 	@Get("llm/providers/:id/models")
 	async models(@Param("id") id: string) {
 		return this.llm.listModels(id);
+	}
+
+	/** v1.8.6 — verify one saved provider without making it active. */
+	@Post("llm/providers/:id/verify")
+	async verifyProvider(@Param("id") id: string) {
+		return this.llm.verifyProvider(id);
+	}
+
+	/** v1.8.6 — OpenCode Go allowance meters for one saved provider. */
+	@Get("llm/providers/:id/usage")
+	async providerUsage(@Param("id") id: string) {
+		return this.llm.providerUsage(id);
 	}
 
 	@Get("llm/usage")
@@ -153,6 +169,7 @@ export class LlmController {
 				configured,
 				providerKind: configured ? this.llm.activeKind : null,
 				mode: this.llm.getMode(),
+				activeProviderId: this.llm.activeProviderRowId,
 			},
 			sources: {
 				total: Number(totalSources[0]?.count ?? 0),

@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { LlmProviderKind } from "@vorynth/types";
+import type { LlmModelInfo, LlmProviderKind } from "@vorynth/types";
 import { aiErrorMessage } from "@/features/llm/ai-error.js";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { DomainTag } from "@/components/ui/Badge";
 import { GhostCard } from "@/components/ui/GhostCard";
 import { Toggle } from "@/components/ui/Toggle";
@@ -46,10 +47,17 @@ import { SettingsCategory } from "@/components/settings/SettingsCategory.js";
 import {
 	CategoryRail,
 	CategoryChips,
+	CHIPS_TIP_ID,
+	readCategoryIconMode,
+	readCategoryNavLayout,
+	type CategoryIconMode,
 } from "@/components/settings/CategoryRail.js";
 import { SettingsSearch } from "@/components/settings/SettingsSearch.js";
 import { cn } from "@/lib/cn";
-import { useCategorySearch } from "@/components/settings/useCategorySearch.js";
+import {
+	readSectionSearchMode,
+	useCategorySearch,
+} from "@/components/settings/useCategorySearch.js";
 import {
 	fetchSettings,
 	patchSettings,
@@ -64,6 +72,7 @@ import {
 	fetchProviders,
 	saveProvider,
 	setMode,
+	verifyProviderById,
 	type ProviderRow,
 } from "@/features/llm/llm-api.js";
 import { ModelPicker } from "@/features/llm/ModelPicker.js";
@@ -76,6 +85,9 @@ import { ModelPicker } from "@/features/llm/ModelPicker.js";
  * Tauri shell); the UI surfaces whether one is active. Key entry in-app lands
  * with the encrypted-vault work in Phase 6.
  */
+/** Fixed app header (h-16) + a comfortable gap: where the floating search sticks. */
+const SEARCH_STICKY_TOP = 80;
+
 export function SettingsPage() {
 	const { t } = useTranslation();
 	const navigate = useNavigate();
@@ -103,75 +115,109 @@ export function SettingsPage() {
 				// developer, navigation).
 				items: [
 					{
+						id: "engine",
+						label: t("settings.engine"),
+						icon: "memory",
+						search: "engine status version articles mode",
+					},
+					{
+						id: "mode",
+						label: t("settings.mode"),
+						icon: "toggle_on",
+						search: "mode news intelligence",
+					},
+					{
 						id: "appearance",
+						label: t("settings.appearance"),
+						icon: "palette",
 						search:
 							"appearance theme light dark colors font fonts text size custom theme",
 					},
 					{
 						id: "gaming",
+						label: t("gaming.settingsTitle"),
+						icon: "sports_esports",
 						search:
 							"gaming steam games patch notes release notes followed cache",
 					},
 					{
 						id: "language",
+						label: t("settings.language"),
+						icon: "translate",
 						search:
 							"language translate translation languages app language ui language",
 					},
 					{
-						id: "engine",
-						search: "engine status version articles mode",
-					},
-					{
-						id: "mode",
-						search: "mode news intelligence",
-					},
-					{
 						id: "welcome",
+						label: t("settings.welcome"),
+						icon: "waving_hand",
 						search: "welcome setup onboarding",
 					},
 					{
 						id: "launch",
+						label: t("settings.launchTitle"),
+						icon: "rocket_launch",
 						search: "launch startup login background hidden tray",
 					},
 					{
 						id: "updates",
+						label: t("settings.updatesTitle"),
+						icon: "system_update",
 						search: "updates update upgrade auto-update",
 					},
 					{
 						id: "notifications",
+						label: t("settings.notificationsTitle"),
+						icon: "notifications",
 						search: "notifications bell",
 					},
 					{
 						id: "advanced2",
+						label: t("settings.advancedTitle"),
+						icon: "tune",
 						search: "advanced features developer plugins",
 					},
 					{
 						id: "developer2",
+						label: t("settings.developerTitle"),
+						icon: "code",
 						search: "developer network cors backend frontend",
 					},
 					{
 						id: "navigation2",
+						label: t("settings.navigationTitle"),
+						icon: "navigation",
 						search: "navigation archive sidebar",
 					},
 					{
 						id: "briefActions",
+						label: t("settings.briefActionsTitle"),
+						icon: "view_agenda",
 						search: "story card actions footer save bookmark order",
 					},
 					{
 						id: "readerActions",
+						label: t("settings.readerActionsTitle"),
+						icon: "article",
 						search:
 							"reader actions bar footer article insight more menu pinned",
 					},
 					{
 						id: "readerSettings",
+						label: t("settings.readerSettings"),
+						icon: "auto_stories",
 						search: "reader settings support author reminder media local keep",
 					},
 					{
 						id: "cardClick",
+						label: t("settings.cardClick"),
+						icon: "ads_click",
 						search: "card click drag selects text open story",
 					},
 					{
 						id: "confirmDialogs",
+						label: t("settings.confirmDialogs"),
+						icon: "help_center",
 						search: "confirmation dialogs reset don't ask again",
 					},
 				],
@@ -183,8 +229,34 @@ export function SettingsPage() {
 				search: t("settings.searchIntelligence"),
 				items: [
 					{
+						id: "llmProvider",
+						label: t("settings.intelligence"),
+						icon: "psychology",
+						search: "provider llm model api key",
+					},
+					{
+						id: "usage",
+						label: t("usage.title"),
+						icon: "monitoring",
+						search: "usage tokens requests rate limit",
+					},
+					{
 						id: "summaryLanguage",
+						label: t("settings.summaryLanguageTitle"),
+						icon: "summarize",
 						search: "summary original language",
+					},
+					{
+						id: "regenerateInsights",
+						label: t("settings.regenerateInsights"),
+						icon: "auto_awesome",
+						search: "regenerate insights",
+					},
+					{
+						id: "translateStories",
+						label: t("settings.translateTitles"),
+						icon: "translate",
+						search: "translate stories titles",
 					},
 				],
 			},
@@ -195,19 +267,27 @@ export function SettingsPage() {
 				search: t("settings.searchData"),
 				items: [
 					{
-						id: "dataHealth",
-						search: "data health check repair",
-					},
-					{
 						id: "retention",
+						label: t("retention.title"),
+						icon: "delete_sweep",
 						search: "retention delete auto-delete",
 					},
 					{
 						id: "trash",
+						label: t("trash.title"),
+						icon: "delete",
 						search: "trash soft delete",
 					},
 					{
+						id: "dataHealth",
+						label: t("settings.dataHealthTitle"),
+						icon: "monitor_heart",
+						search: "data health check repair",
+					},
+					{
 						id: "mediaWarn",
+						label: t("settings.mediaTitle"),
+						icon: "image",
 						search: "media download warning",
 					},
 				],
@@ -220,6 +300,8 @@ export function SettingsPage() {
 				items: [
 					{
 						id: "sourceListsSettings",
+						label: t("settings.sourceListsTitle"),
+						icon: "shield",
 						search: "source lists adult 18+",
 					},
 				],
@@ -239,6 +321,7 @@ export function SettingsPage() {
 		setQuery,
 		activeId,
 		select,
+		selectItem,
 		dimmedIds,
 		noResults,
 		matches,
@@ -267,6 +350,23 @@ export function SettingsPage() {
 	const hit = (itemId: string) =>
 		itemHit(itemId) ? "ring-2 ring-primary/40" : undefined;
 
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const iconMode = readCategoryIconMode(
+		settings?.["ui.settingsNavIcons"] ?? settings?.["ui.navIcons"],
+	);
+	// Content icons stay visible unless the reader opts to hide them; sidebar
+	// icons are opt-in (the earlier navigation preference).
+	const contentIconMode = readCategoryIconMode(
+		settings?.["ui.settingsContentIcons"] ?? "both",
+	);
+	const navLayout = readCategoryNavLayout(settings?.["ui.settingsNavLayout"]);
+	const railClass = navLayout === "sidebar" ? "block" : "hidden lg:block";
+	const chipsClass = navLayout === "buttons" ? "block" : "lg:hidden";
+	const searchMode = readSectionSearchMode(settings?.["ui.sectionSearchMode"]);
+
 	// v1.8.0 — the jump-to-result happens on Enter / the search button, never
 	// mid-keystroke. When the query matches a topic that lives on the OTHER
 	// page, the cross-page hint takes focus priority (the thing isn't here).
@@ -291,10 +391,39 @@ export function SettingsPage() {
 		return targets;
 	}, [categories, normalizedQuery]);
 	const [cycleIndex, setCycleIndex] = useState(0);
+	const [matchPosition, setMatchPosition] = useState(0);
 	// v1.9.0 — while navigating results the search box is sticky so it follows
 	// the scroll; clicking anywhere on the page returns it to its place.
 	const [followMode, setFollowMode] = useState(false);
 	const searchBoxRef = useRef<HTMLDivElement>(null);
+
+	/** Scroll one search target into view, clearing the header/panel. */
+	const scrollToSearchTarget = (target: string, pinned: boolean) => {
+		// Cards carry `data-search-id` (not an `id`), categories carry an `id`.
+		const el =
+			document.querySelector(`[data-search-id="${target}"]`) ??
+			document.getElementById(target);
+		if (!el) return;
+		const panelHeight = pinned
+			? (searchBoxRef.current?.getBoundingClientRect().height ?? 0) +
+				(followMode ? 0 : 24)
+			: 0;
+		const top = Math.max(
+			0,
+			el.getBoundingClientRect().top +
+				window.scrollY -
+				(SEARCH_STICKY_TOP + panelHeight + 8),
+		);
+		window.scrollTo({ top, behavior: "smooth" });
+	};
+
+	// Switching to Jump must immediately release a pinned search panel.
+	useEffect(() => {
+		if (searchMode !== "jump") return;
+		setFollowMode(false);
+		setCycleIndex(0);
+		setMatchPosition(0);
+	}, [searchMode]);
 
 	const focusSearch = () => {
 		if (crossTopic) {
@@ -306,21 +435,18 @@ export function SettingsPage() {
 			focusFirstMatch();
 			return;
 		}
-		setFollowMode(true);
-		const target = matchTargets[cycleIndex % matchTargets.length];
-		if (!target) return;
-		// Cards carry `data-search-id` (not an `id`), categories carry an `id`.
-		const el =
-			document.querySelector(`[data-search-id="${target}"]`) ??
-			document.getElementById(target);
-		if (el) {
-			// Clear the floating search panel (~114px) when scrolling to a target.
-			const top = Math.max(
-				0,
-				el.getBoundingClientRect().top + window.scrollY - 120,
-			);
-			window.scrollTo({ top, behavior: "smooth" });
+		// Jump: one scroll to the first matched card, no pinned panel.
+		if (searchMode === "jump") {
+			setFollowMode(false);
+			setMatchPosition(1);
+			scrollToSearchTarget(matchTargets[0]!, false);
+			return;
 		}
+		// Follow: pin the search panel and step through the matches on Enter.
+		setFollowMode(true);
+		const index = cycleIndex % matchTargets.length;
+		scrollToSearchTarget(matchTargets[index]!, true);
+		setMatchPosition(index + 1);
 		setCycleIndex((i) => (i + 1) % matchTargets.length);
 	};
 
@@ -343,7 +469,19 @@ export function SettingsPage() {
 	}, [followMode]);
 
 	const navItems = useMemo(
-		() => categories.map(({ id, label, icon }) => ({ id, label, icon })),
+		() =>
+			categories.map(({ id, label, icon, items }) => ({
+				id,
+				label,
+				icon,
+				children: items
+					?.filter((item) => Boolean(item.label))
+					.map(({ id: childId, label: childLabel, icon: childIcon }) => ({
+						id: childId,
+						label: childLabel!,
+						icon: childIcon,
+					})),
+			})),
 		[categories],
 	);
 
@@ -351,7 +489,7 @@ export function SettingsPage() {
 	const railLabel = t("settings.title");
 
 	return (
-		<section className="mx-auto w-full max-w-max-content-width px-gutter py-12">
+		<section className="w-full px-gutter py-12 2xl:px-10">
 			<header className="mb-10">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div className="min-w-0">
@@ -366,35 +504,67 @@ export function SettingsPage() {
 				</div>
 			</header>
 
-			<div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-				{/* Category rail — sticky navigation, shown on lg+ screens */}
-				<CategoryRail
-					className="hidden lg:block"
-					items={navItems}
-					activeId={activeId}
-					onSelect={select}
-					dimmedIds={dimmedIds}
-					ariaLabel={railLabel}
-				/>
-				{/* Category chips — narrow screens, below lg */}
-				<CategoryChips
-					className="lg:hidden"
-					items={navItems}
-					activeId={activeId}
-					onSelect={select}
-					dimmedIds={dimmedIds}
-					ariaLabel={railLabel}
-				/>
+			<div
+				className={cn(
+					"flex gap-8",
+					navLayout === "sidebar"
+						? "flex-row items-start"
+						: "flex-col lg:flex-row lg:items-start",
+				)}
+			>
+				{/* Category rail — sticky sidebar, hidden when the page uses buttons */}
+				{navLayout !== "buttons" ? (
+					<CategoryRail
+						className={railClass}
+						items={navItems}
+						activeId={activeId}
+						onSelect={select}
+						onSelectItem={selectItem}
+						dimmedIds={dimmedIds}
+						iconMode={iconMode}
+						ariaLabel={railLabel}
+					/>
+				) : null}
 
-				<div className="min-w-0 flex-1 space-y-8">
+				<div
+					className="min-w-0 flex-1 space-y-8"
+					data-content-icons={contentIconMode}
+				>
+					{/* Sticky section buttons under the header — always reachable while
+					    scrolling on narrow/button layouts. */}
+					{navLayout !== "sidebar" ? (
+						<div
+							className={cn(
+								// A raised panel with clear padding on every side, flush against
+								// the fixed header (no empty band above it while stuck).
+								"sticky top-16 z-20 mb-2 mt-1 rounded-xl border border-outline-variant bg-surface/95 p-2 shadow-sm backdrop-blur-sm",
+								chipsClass,
+								// The search takes over navigation while following results.
+								followMode && "hidden",
+							)}
+						>
+							<CategoryChips
+								items={navItems}
+								activeId={activeId}
+								onSelect={select}
+								onSelectItem={selectItem}
+								dimmedIds={dimmedIds}
+								iconMode={iconMode}
+								ariaLabel={railLabel}
+							/>
+						</div>
+					) : null}
 					{/* v1.9.0 — while navigating results the search box floats as a
 					    sticky panel so Enter-cycling keeps it at hand; a click on
 					    the page returns it to its place (see followMode). */}
 					<div
 						ref={searchBoxRef}
 						className={cn(
+							"w-full",
 							followMode &&
-								"sticky top-4 z-20 rounded-2xl border border-outline-variant bg-surface/95 p-3 shadow-lg backdrop-blur-sm",
+								// The app header is fixed at 64px (z-40); stick 16px below it
+								// (and below the section chips when they are visible).
+								"sticky top-20 z-20 rounded-2xl border border-outline-variant bg-surface/95 p-3 shadow-lg backdrop-blur-sm",
 						)}
 					>
 						<SettingsSearch
@@ -403,10 +573,20 @@ export function SettingsPage() {
 								setQuery(v);
 								setHintFocused(false);
 								setCycleIndex(0);
+								setMatchPosition(0);
 								if (!v.trim()) setFollowMode(false);
 							}}
 							onSearch={focusSearch}
 						/>
+						{followMode && matchTargets.length > 0 ? (
+							<p className="mt-2 flex items-center gap-1.5 font-mono text-[11px] text-on-tertiary-container">
+								<Icon name="pin_drop" className="text-[13px]" />
+								{t("settings.searchMatchCounter", {
+									current: matchPosition || 1,
+									total: matchTargets.length,
+								})}
+							</p>
+						) : null}
 					</div>
 
 					{/* v1.8.0 — "this setting lives on the Profile page" hint */}
@@ -485,6 +665,7 @@ export function SettingsPage() {
 						{/* Appearance — v1.8.1: per-card search ring (itemHit) so
 						    "appearance"/"theme" ring THIS card, not the category. */}
 						<GhostCard
+							data-search-id="appearance"
 							className={
 								itemHit("appearance") ? "ring-2 ring-primary/40" : undefined
 							}
@@ -509,6 +690,12 @@ export function SettingsPage() {
 								{/* v1.8.0 — custom themes: import / export / edit / delete + AI flow */}
 								<ThemeManager />
 								<FontSection />
+								{/* v1.8.6 — sidebar vs action-button menu, per page. */}
+								<NavLayoutSection />
+								{/* v1.8.6 — one search behavior for Settings + Profile. */}
+								<SearchBehaviorSection />
+								{/* v1.8.6 — optional icons in the Settings/Profile rails. */}
+								<NavIconsSection />
 								{/* v1.8.1 — header icon labels (History / theme / bell). */}
 								<HeaderLabelsToggle />
 							</div>
@@ -546,6 +733,7 @@ export function SettingsPage() {
 						{/* Language now lives on the Profile page. v1.8.1 — itemHit so
 						    "translate"/"language" ring THIS card too. */}
 						<GhostCard
+							data-search-id="language"
 							className={
 								itemHit("language")
 									? "flex items-center justify-between gap-4 ring-2 ring-primary/40"
@@ -635,13 +823,18 @@ export function SettingsPage() {
 						className={matches("settings-intelligence") ? undefined : "hidden"}
 					>
 						{/* LLM provider */}
-						<LlmProviderSection
-							configured={status?.llm.configured ?? false}
-							providerKind={status?.llm.providerKind ?? null}
-						/>
+						<div data-search-id="llmProvider" className={hit("llmProvider")}>
+							<LlmProviderSection
+								configured={status?.llm.configured ?? false}
+								providerKind={status?.llm.providerKind ?? null}
+								activeProviderId={status?.llm.activeProviderId ?? null}
+							/>
+						</div>
 
 						{/* Usage — tokens + requests + live rate-limit state (from /llm/status) */}
-						<UsageSection />
+						<div data-search-id="usage" className={hit("usage")}>
+							<UsageSection />
+						</div>
 
 						{/* v1.8.0 — the brief summary's ORIGINAL version language */}
 						<div
@@ -652,7 +845,10 @@ export function SettingsPage() {
 						</div>
 
 						{/* Regenerate all insights */}
-						<GhostCard>
+						<GhostCard
+							data-search-id="regenerateInsights"
+							className={hit("regenerateInsights")}
+						>
 							<h3 className="mb-4 flex items-center gap-2 font-label text-label-md uppercase tracking-widest text-secondary">
 								<Icon name="auto_awesome" className="text-base" />
 								{t("settings.regenerateInsights")}
@@ -664,7 +860,10 @@ export function SettingsPage() {
 						</GhostCard>
 
 						{/* Translate stories */}
-						<GhostCard>
+						<GhostCard
+							data-search-id="translateStories"
+							className={hit("translateStories")}
+						>
 							<h3 className="mb-4 flex items-center gap-2 font-label text-label-md uppercase tracking-widest text-secondary">
 								<Icon name="translate" className="text-base" />
 								{t("settings.translateTitles")}
@@ -913,7 +1112,56 @@ const PROVIDER_OPTIONS: {
 		showBaseUrl: true,
 		baseUrlPlaceholder: "http://localhost:11434",
 	},
+	{
+		// v1.8.6 — OpenCode Zen / Go. The plan choice below the grid sets the
+		// endpoint, so the free-form Base URL field stays hidden.
+		kind: "opencode",
+		icon: "hub",
+		label: "OpenCode",
+		modelHint: "glm-5.3",
+		needsKey: true,
+		showBaseUrl: false,
+	},
 ];
+
+/**
+ * v1.8.6 — effort values the UI offers before a catalog fetch. The live
+ * OpenCode catalog narrows this to exactly what the selected model advertises
+ * (minimal included when a model reports it).
+ */
+const EFFORT_ORDER = ["low", "medium", "high", "xhigh", "max"];
+
+/** i18n label for an effort value. */
+function effortLabelKey(effort: string): string {
+	switch (effort) {
+		case "minimal":
+			return "provider.effortMinimal";
+		case "low":
+			return "provider.effortLow";
+		case "medium":
+			return "provider.effortMedium";
+		case "high":
+			return "provider.effortHigh";
+		case "xhigh":
+			return "provider.effortXHigh";
+		case "max":
+			return "provider.effortMax";
+		default:
+			return "provider.effortDefault";
+	}
+}
+
+/** OpenCode endpoint for a plan (stored as the provider's base URL). */
+function opencodeBaseUrl(plan: "zen" | "go"): string {
+	return plan === "go"
+		? "https://opencode.ai/inference/go"
+		: "https://opencode.ai/inference";
+}
+
+/** Read the plan back from a stored endpoint. */
+function opencodePlanFromUrl(url: string | null): "zen" | "go" {
+	return /\/inference\/go(?:\/|$)/i.test(url ?? "") ? "go" : "zen";
+}
 
 /** v1.9.0 — per-provider model docs: the label prefix comes from i18n, the
  *  link text is the docs host/path (a URL — kept literal in all languages). */
@@ -941,14 +1189,22 @@ const PROVIDER_DOCS: Record<
 		linkText: "docs.ollama.com/index",
 		docKey: "provider.ollamaDocs",
 	},
+	opencode: {
+		href: "https://opencode.ai/docs/console/",
+		linkText: "opencode.ai/docs/console",
+		docKey: "provider.opencodeDocs",
+	},
 };
 
 function LlmProviderSection({
 	configured,
 	providerKind,
+	activeProviderId,
 }: {
 	configured: boolean;
 	providerKind: string | null;
+	/** v1.8.6 — the row the engine actually uses, from `/status`. */
+	activeProviderId: string | null;
 }) {
 	const queryClient = useQueryClient();
 	const { t } = useTranslation();
@@ -971,6 +1227,13 @@ function LlmProviderSection({
 	const [modelError, setModelError] = useState<string | null>(null);
 	// v1.8.1 — Ollama runs either locally (no key) or on Ollama Cloud (key).
 	const [ollamaMode, setOllamaMode] = useState<"local" | "cloud">("local");
+	// v1.8.6 — OpenCode plan + reasoning effort.
+	const [opencodePlan, setOpencodePlan] = useState<"zen" | "go">("zen");
+	const [reasoningEffort, setReasoningEffort] = useState("default");
+	// Metadata of the catalog-selected model, so the effort picker offers only
+	// the efforts that model advertises.
+	const [selectedModelMeta, setSelectedModelMeta] =
+		useState<LlmModelInfo | null>(null);
 
 	// v1.8.1 — switching provider kind clears stale key/URL state so a key
 	// typed for OpenAI never leaks into an Ollama (or vice-versa) row.
@@ -981,8 +1244,16 @@ function LlmProviderSection({
 		setBaseUrl("");
 		setApiKey("");
 		setOllamaMode("local");
+		setOpencodePlan("zen");
+		setReasoningEffort("default");
+		setSelectedModelMeta(null);
 		setModelError(null);
 	}, [kind, editingId]);
+
+	/** Picker → form: only a fetched model carries its effort capabilities. */
+	const handleModelMeta = useCallback((meta: LlmModelInfo | null) => {
+		setSelectedModelMeta(meta);
+	}, []);
 
 	const mode = modeData?.mode ?? "news";
 
@@ -1008,6 +1279,7 @@ function LlmProviderSection({
 		mutationFn: () => {
 			const isOllama = kind === "ollama";
 			const isCloud = isOllama && ollamaMode === "cloud";
+			const isOpenCode = kind === "opencode";
 			// v1.8.1 — Ollama: local stores no key and defaults to the local
 			// server; cloud carries a bearer key and defaults to ollama.com.
 			const effectiveApiKey = isOllama
@@ -1015,13 +1287,21 @@ function LlmProviderSection({
 					? apiKey.trim() || undefined
 					: undefined
 				: apiKey.trim() || undefined;
-			const effectiveBaseUrl = isOllama
-				? baseUrl.trim() ||
-					(isCloud ? "https://ollama.com" : "http://localhost:11434")
-				: baseUrl.trim() || undefined;
+			// v1.8.6 — OpenCode's endpoint comes from the plan toggle.
+			const effectiveBaseUrl = isOpenCode
+				? opencodeBaseUrl(opencodePlan)
+				: isOllama
+					? baseUrl.trim() ||
+						(isCloud ? "https://ollama.com" : "http://localhost:11434")
+					: baseUrl.trim() || undefined;
 			const editingRow = editingId
 				? providers.find((provider) => provider.id === editingId)
 				: null;
+			// Never send an effort the selected model says it doesn't support.
+			const effortSupported =
+				!selectedModelMeta ||
+				selectedModelMeta.reasoningEfforts === undefined ||
+				selectedModelMeta.reasoningEfforts.length > 0;
 			return saveProvider({
 				...(editingId ? { id: editingId } : {}),
 				kind,
@@ -1031,6 +1311,12 @@ function LlmProviderSection({
 				apiKey: effectiveApiKey,
 				defaultModel: model || undefined,
 				baseUrl: effectiveBaseUrl,
+				// Clear a stale effort when switching away from OpenCode; keep
+				// "default" as an explicit null (no effort field is sent).
+				reasoningEffort:
+					isOpenCode && effortSupported && reasoningEffort !== "default"
+						? reasoningEffort
+						: null,
 				enabled: editingRow?.enabled ?? true,
 			});
 		},
@@ -1041,6 +1327,8 @@ function LlmProviderSection({
 			setApiKey("");
 			setLabel("");
 			setModel("");
+			setReasoningEffort("default");
+			setSelectedModelMeta(null);
 		},
 	});
 	const remove = useMutation({
@@ -1067,6 +1355,10 @@ function LlmProviderSection({
 		mutationFn: (id: string) => activateProvider(id),
 		onSuccess: invalidate,
 	});
+	// v1.8.6 — test one saved provider (e.g. OpenCode) without making it active.
+	const test = useMutation({
+		mutationFn: (id: string) => verifyProviderById(id),
+	});
 
 	const activeOption = PROVIDER_OPTIONS.find((p) => p.kind === kind);
 
@@ -1083,6 +1375,9 @@ function LlmProviderSection({
 				? "cloud"
 				: "local",
 		);
+		setOpencodePlan(opencodePlanFromUrl(row.baseUrl));
+		setReasoningEffort(row.reasoningEffort ?? "default");
+		setSelectedModelMeta(null);
 		setShowForm(true);
 	};
 	const closeForm = () => {
@@ -1090,7 +1385,17 @@ function LlmProviderSection({
 		setEditingId(null);
 		setApiKey("");
 		setModelError(null);
+		setReasoningEffort("default");
+		setSelectedModelMeta(null);
 	};
+
+	// Capability-aware effort options: an API-fetched model reports exactly what
+	// it supports (empty = no reasoning); before a fetch, offer the full set.
+	const effortsKnown = selectedModelMeta?.reasoningEfforts !== undefined;
+	const effortChoices = effortsKnown
+		? (selectedModelMeta?.reasoningEfforts ?? [])
+		: EFFORT_ORDER;
+	const effortUnsupported = effortsKnown && effortChoices.length === 0;
 
 	// Surface the latest verify result so the user sees a real success/fail.
 	const verifyState: "idle" | "verifying" | "ok" | "fail" = verify.isPending
@@ -1102,12 +1407,6 @@ function LlmProviderSection({
 			: verify.isError
 				? "fail"
 				: "idle";
-
-	// Determine which provider is likely the active one (the one used by the engine).
-	const activeProviderId: string | null =
-		providers.length > 0
-			? (providers.find((p) => p.enabled)?.id ?? providers[0]?.id ?? null)
-			: null;
 
 	// Human label for a provider's stored-key state (Settings provider list).
 	const keyStatusLabel = (p: ProviderRow): string => {
@@ -1241,7 +1540,7 @@ function LlmProviderSection({
 						return (
 							<div
 								key={p.id}
-								className={`flex items-center gap-3 border px-4 py-3 rounded ${
+								className={`flex flex-wrap items-center gap-3 border px-4 py-3 rounded ${
 									isActive
 										? "border-secondary bg-surface-container-low"
 										: "border-outline-variant"
@@ -1269,7 +1568,23 @@ function LlmProviderSection({
 									>
 										{p.kind} · {keyStatusLabel(p)} ·{" "}
 										{p.defaultModel ?? "default model"}
+										{p.reasoningEffort ? ` · ${p.reasoningEffort}` : ""}
 									</p>
+									{test.variables === p.id && test.data ? (
+										<p
+											className={`mt-1 flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest ${
+												test.data.ok ? "text-secondary" : "text-error"
+											}`}
+										>
+											<Icon
+												name={test.data.ok ? "task_alt" : "error"}
+												className="text-[13px]"
+											/>
+											{test.data.ok
+												? t("provider.testOk")
+												: t("provider.testFail")}
+										</p>
+									) : null}
 									{p.keyStatus === "undecryptable" ? (
 										<p className="mt-1.5 flex items-start gap-1.5 font-body text-body-sm text-error">
 											<Icon
@@ -1280,6 +1595,22 @@ function LlmProviderSection({
 										</p>
 									) : null}
 								</div>
+								<Button
+									variant="ghost"
+									size="sm"
+									icon={
+										test.isPending && test.variables === p.id
+											? "sync"
+											: "network_check"
+									}
+									onClick={() => test.mutate(p.id)}
+									disabled={test.isPending}
+									title={t("provider.test")}
+								>
+									{test.isPending && test.variables === p.id
+										? t("provider.testing")
+										: t("provider.test")}
+								</Button>
 								{isActive ? (
 									<DomainTag>{t("provider.active")}</DomainTag>
 								) : (
@@ -1374,7 +1705,7 @@ function LlmProviderSection({
 						<label className="font-label text-label-sm uppercase tracking-wide text-on-surface-variant">
 							{editingId ? t("provider.editTitle") : "Provider"}
 						</label>
-						<div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
+						<div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
 							{PROVIDER_OPTIONS.map((p) => (
 								<button
 									key={p.kind}
@@ -1425,9 +1756,111 @@ function LlmProviderSection({
 								}}
 								hint={activeOption?.modelHint}
 								error={modelError}
+								onSelectModel={handleModelMeta}
 							/>
 						</div>
 					</div>
+
+					{/* v1.8.6 — OpenCode plan + reasoning effort. */}
+					{kind === "opencode" ? (
+						<>
+							<div>
+								<label className="font-label text-label-sm uppercase text-on-surface-variant">
+									{t("provider.opencodePlan")}
+								</label>
+								<div className="mt-2 grid grid-cols-2 gap-2">
+									<button
+										type="button"
+										aria-pressed={opencodePlan === "zen"}
+										onClick={() => {
+											setOpencodePlan("zen");
+											setSelectedModelMeta(null);
+										}}
+										className={`flex items-center justify-center gap-2 border p-2.5 font-label text-label-sm transition-all ${
+											opencodePlan === "zen"
+												? "border-primary bg-surface-container-lowest"
+												: "border-outline-variant hover:border-primary"
+										}`}
+									>
+										<Icon
+											name="payments"
+											className={
+												opencodePlan === "zen"
+													? "text-primary"
+													: "text-on-tertiary-container"
+											}
+										/>
+										{t("provider.opencodeZen")}
+									</button>
+									<button
+										type="button"
+										aria-pressed={opencodePlan === "go"}
+										onClick={() => {
+											setOpencodePlan("go");
+											setSelectedModelMeta(null);
+										}}
+										className={`flex items-center justify-center gap-2 border p-2.5 font-label text-label-sm transition-all ${
+											opencodePlan === "go"
+												? "border-primary bg-surface-container-lowest"
+												: "border-outline-variant hover:border-primary"
+										}`}
+									>
+										<Icon
+											name="workspace_premium"
+											className={
+												opencodePlan === "go"
+													? "text-primary"
+													: "text-on-tertiary-container"
+											}
+										/>
+										{t("provider.opencodeGo")}
+									</button>
+								</div>
+								<p className="mt-2 font-body text-body-sm text-on-surface-variant">
+									{opencodePlan === "go"
+										? t("provider.opencodeGoHint")
+										: t("provider.opencodeZenHint")}
+								</p>
+								<p className="mt-1 flex items-start gap-1.5 font-body text-body-sm text-on-tertiary-container">
+									<Icon name="info" className="mt-0.5 shrink-0 text-[14px]" />
+									<span>{t("provider.opencodeFreeHint")}</span>
+								</p>
+							</div>
+							<div>
+								<label className="font-label text-label-sm uppercase text-on-surface-variant">
+									{t("provider.reasoningEffort")}
+								</label>
+								{effortUnsupported ? (
+									<p className="mt-1 font-body text-body-sm text-on-tertiary-container">
+										{t("provider.reasoningEffortHint")}
+									</p>
+								) : (
+									<Select
+										value={
+											effortChoices.includes(reasoningEffort)
+												? reasoningEffort
+												: "default"
+										}
+										onChange={(value) => setReasoningEffort(value)}
+										aria-label={t("provider.reasoningEffort")}
+										options={[
+											{
+												value: "default",
+												label: t("provider.effortDefault"),
+											},
+											...effortChoices.map((effort) => ({
+												value: effort,
+												label: t(effortLabelKey(effort)),
+											})),
+										]}
+									/>
+								)}
+								<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+									{t("provider.reasoningEffortHint")}
+								</p>
+							</div>
+						</>
+					) : null}
 
 					{/* v1.8.1 — Ollama has two modes (docs.ollama.com/cloud):
 					    local (no key, your own server) and cloud (bearer key,
@@ -1828,6 +2261,336 @@ function ThemePicker() {
 					{th.name}
 				</button>
 			))}
+		</div>
+	);
+}
+
+type IconSettingKey =
+	| "ui.settingsNavIcons"
+	| "ui.profileNavIcons"
+	| "ui.settingsContentIcons"
+	| "ui.profileContentIcons";
+
+/**
+ * v1.8.6 — icon display for the Settings/Profile sidebars AND for the page
+ * content (category and card headings). The two families are independent, and
+ * each page has its own choice. Everything is off by default.
+ */
+function NavIconsSection() {
+	const { t } = useTranslation();
+	return (
+		<div>
+			<p className="font-label text-label-md text-on-surface">
+				{t("settings.navIconsTitle")}
+			</p>
+			<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+				{t("settings.navIconsHint")}
+			</p>
+			<div className="mt-4 space-y-5">
+				<IconModeTable
+					title={t("settings.sidebarIconsTitle")}
+					rows={[
+						{
+							label: t("settings.navIconsSettingsPage"),
+							settingKey: "ui.settingsNavIcons",
+						},
+						{
+							label: t("settings.navIconsProfilePage"),
+							settingKey: "ui.profileNavIcons",
+						},
+					]}
+				/>
+				<IconModeTable
+					title={t("settings.contentIconsTitle")}
+					rows={[
+						{
+							label: t("settings.navIconsSettingsPage"),
+							settingKey: "ui.settingsContentIcons",
+						},
+						{
+							label: t("settings.navIconsProfilePage"),
+							settingKey: "ui.profileContentIcons",
+						},
+					]}
+				/>
+			</div>
+		</div>
+	);
+}
+
+/**
+ * v1.8.6 — one section-search behavior shared by Settings and Profile.
+ * "Follow results" is the previous Settings behavior (pinned panel, cycling);
+ * "Jump to first match" is the previous Profile behavior.
+ */
+function SearchBehaviorSection() {
+	const queryClient = useQueryClient();
+	const { t } = useTranslation();
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const patch = useMutation({
+		mutationFn: (mode: "follow" | "jump") =>
+			patchSettings({ "ui.sectionSearchMode": mode }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["app-settings"] }),
+	});
+	const mode = readSectionSearchMode(settings?.["ui.sectionSearchMode"]);
+	const options: Array<{
+		value: "follow" | "jump";
+		labelKey: string;
+		icon: string;
+	}> = [
+		{
+			value: "follow",
+			labelKey: "settings.searchBehaviorFollow",
+			icon: "pin_drop",
+		},
+		{
+			value: "jump",
+			labelKey: "settings.searchBehaviorJump",
+			icon: "south",
+		},
+	];
+	return (
+		<div>
+			<p className="font-label text-label-md text-on-surface">
+				{t("settings.searchBehaviorTitle")}
+			</p>
+			<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+				{t("settings.searchBehaviorHint")}
+			</p>
+			<div
+				role="group"
+				aria-label={t("settings.searchBehaviorTitle")}
+				className="mt-3 grid gap-2 sm:grid-cols-2"
+			>
+				{options.map((option) => (
+					<button
+						key={option.value}
+						type="button"
+						aria-pressed={mode === option.value}
+						onClick={() => patch.mutate(option.value)}
+						className={`flex items-center gap-2 rounded border p-3 text-start transition-colors ${
+							mode === option.value
+								? "border-primary bg-surface-container-lowest"
+								: "border-outline-variant hover:border-primary"
+						}`}
+					>
+						<Icon
+							name={option.icon}
+							className={
+								mode === option.value
+									? "text-[18px] text-primary"
+									: "text-[18px] text-on-tertiary-container"
+							}
+						/>
+						<span className="font-label text-label-md">
+							{t(option.labelKey)}
+						</span>
+					</button>
+				))}
+			</div>
+		</div>
+	);
+}
+
+/**
+ * v1.8.6 — sidebar vs action-button section menu, chosen per page. Auto keeps
+ * the responsive behavior (sidebar on wide windows, buttons on narrow).
+ */
+function NavLayoutSection() {
+	const { t } = useTranslation();
+	return (
+		<div>
+			<p className="font-label text-label-md text-on-surface">
+				{t("settings.navLayoutTitle")}
+			</p>
+			<p className="mt-1 font-body text-body-sm text-on-surface-variant">
+				{t("settings.navLayoutHint")}
+			</p>
+			<ResetChipsTip />
+			<div className="mt-3 divide-y divide-outline-variant/60">
+				<NavLayoutRow
+					settingKey="ui.settingsNavLayout"
+					label={t("settings.navIconsSettingsPage")}
+				/>
+				<NavLayoutRow
+					settingKey="ui.profileNavLayout"
+					label={t("settings.navIconsProfilePage")}
+				/>
+			</div>
+		</div>
+	);
+}
+
+/** Restores the dismissible section-menu tip for the chip/popover layouts. */
+function ResetChipsTip() {
+	const queryClient = useQueryClient();
+	const { t } = useTranslation();
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const dismissed =
+		(settings?.["ui.tipsDismissed"] as string[] | undefined) ?? [];
+	const patch = useMutation({
+		mutationFn: (ids: string[]) => patchSettings({ "ui.tipsDismissed": ids }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["app-settings"] }),
+	});
+	if (!dismissed.includes(CHIPS_TIP_ID)) return null;
+	return (
+		<Button
+			variant="ghost"
+			size="sm"
+			icon="tips_and_updates"
+			className="mt-1"
+			onClick={() =>
+				patch.mutate(dismissed.filter((id) => id !== CHIPS_TIP_ID))
+			}
+		>
+			{t("settings.chipsTipReset")}
+		</Button>
+	);
+}
+
+function NavLayoutRow({
+	settingKey,
+	label,
+}: {
+	settingKey: "ui.settingsNavLayout" | "ui.profileNavLayout";
+	label: string;
+}) {
+	const queryClient = useQueryClient();
+	const { t } = useTranslation();
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const patch = useMutation({
+		mutationFn: (mode: "auto" | "sidebar" | "buttons") =>
+			patchSettings({ [settingKey]: mode }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["app-settings"] }),
+	});
+	const mode = readCategoryNavLayout(settings?.[settingKey]);
+	const options: Array<{
+		value: "auto" | "sidebar" | "buttons";
+		labelKey: string;
+	}> = [
+		{ value: "auto", labelKey: "settings.navLayoutAuto" },
+		{ value: "sidebar", labelKey: "settings.navLayoutSidebar" },
+		{ value: "buttons", labelKey: "settings.navLayoutButtons" },
+	];
+	return (
+		<div className="flex flex-col gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+			<span className="font-body text-body-sm text-on-surface">{label}</span>
+			<div
+				role="group"
+				aria-label={`${t("settings.navLayoutTitle")}: ${label}`}
+				className="grid w-full grid-cols-1 gap-1 min-[420px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap"
+			>
+				{options.map((option) => (
+					<button
+						key={option.value}
+						type="button"
+						aria-pressed={mode === option.value}
+						onClick={() => patch.mutate(option.value)}
+						className={`min-w-0 rounded border px-2.5 py-1.5 text-center font-label text-label-md leading-snug transition-colors ${
+							mode === option.value
+								? "border-primary bg-primary-container text-on-primary-container"
+								: "border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface"
+						}`}
+					>
+						{t(option.labelKey)}
+					</button>
+				))}
+			</div>
+		</div>
+	);
+}
+
+/** One family (sidebar/content) with a compact row per page. */
+function IconModeTable({
+	title,
+	rows,
+}: {
+	title: string;
+	rows: Array<{ label: string; settingKey: IconSettingKey }>;
+}) {
+	const queryClient = useQueryClient();
+	const { t } = useTranslation();
+	const { data: settings } = useQuery({
+		queryKey: ["app-settings"],
+		queryFn: fetchSettings,
+	});
+	const patch = useMutation({
+		mutationFn: (input: { key: IconSettingKey; mode: CategoryIconMode }) =>
+			patchSettings({ [input.key]: input.mode }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["app-settings"] }),
+	});
+	const options: Array<{ value: CategoryIconMode; labelKey: string }> = [
+		{ value: "none", labelKey: "settings.navIconsNone" },
+		{ value: "main", labelKey: "settings.navIconsMain" },
+		{ value: "sub", labelKey: "settings.navIconsSub" },
+		{ value: "both", labelKey: "settings.navIconsBoth" },
+	];
+	return (
+		<div>
+			<p className="font-label text-label-sm uppercase tracking-wider text-on-surface-variant">
+				{title}
+			</p>
+			<div className="mt-1 divide-y divide-outline-variant/60">
+				{rows.map((row) => {
+					const stored = settings?.[row.settingKey];
+					const mode = readCategoryIconMode(
+						stored !== undefined
+							? stored
+							: row.settingKey.endsWith("ContentIcons")
+								? "both"
+								: settings?.["ui.navIcons"],
+					);
+					return (
+						<div
+							key={row.settingKey}
+							className="flex flex-col gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
+						>
+							<span className="font-body text-body-sm text-on-surface">
+								{row.label}
+							</span>
+							<div
+								role="group"
+								aria-label={`${title}: ${row.label}`}
+								className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap"
+							>
+								{options.map((option) => (
+									<button
+										key={option.value}
+										type="button"
+										aria-pressed={mode === option.value}
+										onClick={() =>
+											patch.mutate({
+												key: row.settingKey,
+												mode: option.value,
+											})
+										}
+										className={`min-w-0 rounded border px-2.5 py-1.5 text-center font-label text-label-md leading-snug transition-colors ${
+											mode === option.value
+												? "border-primary bg-primary-container text-on-primary-container"
+												: "border-outline-variant text-on-surface-variant hover:border-primary hover:text-on-surface"
+										}`}
+									>
+										{t(option.labelKey)}
+									</button>
+								))}
+							</div>
+						</div>
+					);
+				})}
+			</div>
 		</div>
 	);
 }

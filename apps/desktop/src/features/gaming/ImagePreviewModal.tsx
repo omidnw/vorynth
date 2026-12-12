@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +20,15 @@ import {
 } from "@/features/gaming/image-progress.js";
 import type { ByteProgress } from "@/features/gaming/read-response-bytes.js";
 import {
+	clampImageView,
+	isFitted,
+	MAX_IMAGE_SCALE,
+	MIN_IMAGE_SCALE,
+	zoomImageView,
+	type ImageView,
+	type Size,
+} from "@/features/gaming/image-zoom.js";
+import {
 	fetchSettings,
 	patchSettings,
 } from "@/features/history/history-api.js";
@@ -32,6 +41,11 @@ import {
  * opt-in — one image by hand, or auto-save if the user enabled it. The first
  * time, a small suggestion explains that and can be dismissed permanently; the
  * Settings toggle "Show image tips again" restores it.
+ *
+ * v1.8.6 — the image is a real viewer: wheel/trackpad-pinch zoom anchored at
+ * the cursor, drag-to-pan while zoomed, double-click toggle, +/−/0 keys, and
+ * zoom/fit controls with a live percentage. The pan is clamped so the image
+ * never leaves empty space behind.
  */
 
 export interface ImagePreviewTarget {
@@ -44,6 +58,11 @@ export interface ImagePreviewTarget {
 
 /** Tip id persisted in `ui.tipsDismissed`. */
 export const IMAGE_SAVE_TIP_ID = "gaming-note-image-save";
+
+/** Zoom increments for the toolbar and keyboard. */
+const ZOOM_STEP = 1.25;
+/** Double-click toggles between fitted and this scale. */
+const DOUBLE_CLICK_SCALE = 2.5;
 
 export function ImagePreviewModal({
 	target,
@@ -75,6 +94,21 @@ export function ImagePreviewModal({
 	const [downloadProgress, setDownloadProgress] = useState<ByteProgress | null>(
 		null,
 	);
+
+	// Zoom/pan view. Kept in a ref alongside state so rapid wheel/drag events
+	// read the latest value without waiting for a re-render.
+	const stageRef = useRef<HTMLDivElement>(null);
+	const imageRef = useRef<HTMLImageElement>(null);
+	const viewRef = useRef<ImageView>({ scale: 1, x: 0, y: 0 });
+	const [view, setView] = useState<ImageView>(viewRef.current);
+	const [dragging, setDragging] = useState(false);
+	const dragRef = useRef<{
+		pointerId: number;
+		startX: number;
+		startY: number;
+		originX: number;
+		originY: number;
+	} | null>(null);
 
 	useBodyScrollLock(Boolean(target));
 
@@ -113,6 +147,199 @@ export function ImagePreviewModal({
 		Boolean(target),
 	);
 	const broken = preview.state === "error";
+	const ready = preview.state === "ready" && Boolean(preview.src) && !broken;
+
+	const measure = useCallback((): { stage: Size; image: Size } | null => {
+		const stage = stageRef.current;
+		const image = imageRef.current;
+		if (!stage || !image) return null;
+		const stageSize = { width: stage.clientWidth, height: stage.clientHeight };
+		const imageSize = { width: image.offsetWidth, height: image.offsetHeight };
+		if (
+			stageSize.width <= 0 ||
+			stageSize.height <= 0 ||
+			imageSize.width <= 0 ||
+			imageSize.height <= 0
+		) {
+			return null;
+		}
+		return { stage: stageSize, image: imageSize };
+	}, []);
+
+	const commit = useCallback((next: ImageView) => {
+		const current = viewRef.current;
+		// Skip no-op updates (e.g. panning against an edge) so pointer moves
+		// at the clamp boundary don't re-render the modal.
+		if (
+			current.scale === next.scale &&
+			current.x === next.x &&
+			current.y === next.y
+		) {
+			return;
+		}
+		viewRef.current = next;
+		setView(next);
+	}, []);
+
+	const resetView = useCallback(() => {
+		if (isFitted(viewRef.current)) return;
+		commit({ scale: 1, x: 0, y: 0 });
+	}, [commit]);
+
+	const clampView = useCallback(() => {
+		const metrics = measure();
+		if (!metrics) return;
+		commit(clampImageView(viewRef.current, metrics.stage, metrics.image));
+	}, [commit, measure]);
+
+	const zoomTo = useCallback(
+		(nextScale: number, anchor = { x: 0, y: 0 }) => {
+			const metrics = measure();
+			if (!metrics) return;
+			commit(
+				zoomImageView(
+					viewRef.current,
+					nextScale,
+					anchor,
+					metrics.stage,
+					metrics.image,
+				),
+			);
+		},
+		[commit, measure],
+	);
+
+	// A new image starts fitted; stale pan/zoom never carries across notes.
+	useEffect(() => {
+		dragRef.current = null;
+		setDragging(false);
+		resetView();
+	}, [target?.url, target?.noteId, resetView]);
+
+	// Keep a zoomed image inside its stage when the window changes size.
+	useEffect(() => {
+		const onResize = () => clampView();
+		window.addEventListener("resize", onResize);
+		return () => window.removeEventListener("resize", onResize);
+	}, [clampView]);
+
+	// Wheel/pinch zoom over the image. Plain wheel and ctrl+wheel (trackpad
+	// pinch) both zoom, keeping the point under the cursor fixed.
+	useEffect(() => {
+		const stage = stageRef.current;
+		if (!stage || !ready) return;
+		const onWheel = (event: WheelEvent) => {
+			event.preventDefault();
+			const rect = stage.getBoundingClientRect();
+			const anchor = {
+				x: event.clientX - rect.left - rect.width / 2,
+				y: event.clientY - rect.top - rect.height / 2,
+			};
+			const factor = Math.exp(-event.deltaY * 0.0015);
+			zoomTo(viewRef.current.scale * factor, anchor);
+		};
+		stage.addEventListener("wheel", onWheel, { passive: false });
+		return () => stage.removeEventListener("wheel", onWheel);
+	}, [ready, zoomTo]);
+
+	const handleImageLoad = () => clampView();
+
+	const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+		event.currentTarget.focus({ preventScroll: true });
+		if (viewRef.current.scale <= MIN_IMAGE_SCALE || event.button !== 0) {
+			return;
+		}
+		event.currentTarget.setPointerCapture(event.pointerId);
+		dragRef.current = {
+			pointerId: event.pointerId,
+			startX: event.clientX,
+			startY: event.clientY,
+			originX: viewRef.current.x,
+			originY: viewRef.current.y,
+		};
+		setDragging(true);
+		event.preventDefault();
+	};
+
+	const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+		const drag = dragRef.current;
+		if (!drag || drag.pointerId !== event.pointerId) return;
+		const metrics = measure();
+		if (!metrics) return;
+		commit(
+			clampImageView(
+				{
+					...viewRef.current,
+					x: drag.originX + (event.clientX - drag.startX),
+					y: drag.originY + (event.clientY - drag.startY),
+				},
+				metrics.stage,
+				metrics.image,
+			),
+		);
+	};
+
+	const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+		if (dragRef.current?.pointerId !== event.pointerId) return;
+		dragRef.current = null;
+		setDragging(false);
+	};
+
+	const onDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+		const rect = event.currentTarget.getBoundingClientRect();
+		const anchor = {
+			x: event.clientX - rect.left - rect.width / 2,
+			y: event.clientY - rect.top - rect.height / 2,
+		};
+		if (viewRef.current.scale > MIN_IMAGE_SCALE) resetView();
+		else zoomTo(DOUBLE_CLICK_SCALE, anchor);
+	};
+
+	const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (event.key === "+" || event.key === "=") {
+			event.preventDefault();
+			zoomTo(viewRef.current.scale * ZOOM_STEP);
+			return;
+		}
+		if (event.key === "-" || event.key === "_") {
+			event.preventDefault();
+			zoomTo(viewRef.current.scale / ZOOM_STEP);
+			return;
+		}
+		if (event.key === "0") {
+			event.preventDefault();
+			resetView();
+			return;
+		}
+		if (
+			event.key.startsWith("Arrow") &&
+			viewRef.current.scale > MIN_IMAGE_SCALE
+		) {
+			event.preventDefault();
+			const metrics = measure();
+			if (!metrics) return;
+			const step = event.shiftKey ? 80 : 24;
+			const dx =
+				event.key === "ArrowLeft"
+					? -step
+					: event.key === "ArrowRight"
+						? step
+						: 0;
+			const dy =
+				event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+			commit(
+				clampImageView(
+					{
+						...viewRef.current,
+						x: viewRef.current.x + dx,
+						y: viewRef.current.y + dy,
+					},
+					metrics.stage,
+					metrics.image,
+				),
+			);
+		}
+	};
 
 	const invalidateSaved = () =>
 		queryClient.invalidateQueries({ queryKey: ["gaming-images"] });
@@ -227,7 +454,72 @@ export function ImagePreviewModal({
 					})}
 				</p>
 				<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-surface-container-lowest p-3 sm:p-4">
-					<div className="relative flex min-h-[12rem] items-center justify-center overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
+					{ready ? (
+						<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+							<p className="flex items-start gap-1.5 font-body text-body-sm text-on-tertiary-container">
+								<Icon
+									name="tips_and_updates"
+									className="mt-0.5 shrink-0 text-[14px]"
+								/>
+								<span>{t("gaming.imageZoomHint")}</span>
+							</p>
+							<div className="flex items-center gap-1">
+								<Button
+									variant="ghost"
+									size="sm"
+									icon="zoom_out"
+									aria-label={t("gaming.imageZoomOut")}
+									title={t("gaming.imageZoomOut")}
+									onClick={() => zoomTo(view.scale / ZOOM_STEP)}
+									disabled={view.scale <= MIN_IMAGE_SCALE}
+								/>
+								<span
+									aria-live="polite"
+									className="min-w-[3.25rem] text-center font-mono text-[11px] text-on-surface-variant dir-ltr-isolate"
+								>
+									{Math.round(view.scale * 100)}%
+								</span>
+								<Button
+									variant="ghost"
+									size="sm"
+									icon="zoom_in"
+									aria-label={t("gaming.imageZoomIn")}
+									title={t("gaming.imageZoomIn")}
+									onClick={() => zoomTo(view.scale * ZOOM_STEP)}
+									disabled={view.scale >= MAX_IMAGE_SCALE}
+								/>
+								<Button
+									variant="ghost"
+									size="sm"
+									icon="fit_screen"
+									aria-label={t("gaming.imageZoomReset")}
+									title={t("gaming.imageZoomReset")}
+									onClick={resetView}
+									disabled={isFitted(view)}
+								/>
+							</div>
+						</div>
+					) : null}
+					<div
+						ref={stageRef}
+						tabIndex={0}
+						role="group"
+						aria-label={t("gaming.imageViewerLabel")}
+						onPointerDown={onPointerDown}
+						onPointerMove={onPointerMove}
+						onPointerUp={endDrag}
+						onPointerCancel={endDrag}
+						onLostPointerCapture={endDrag}
+						onDoubleClick={onDoubleClick}
+						onKeyDown={onKeyDown}
+						className={`relative flex h-[55vh] min-h-[12rem] select-none items-center justify-center overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-lowest ${
+							dragging
+								? "cursor-grabbing"
+								: view.scale > MIN_IMAGE_SCALE
+									? "cursor-grab"
+									: "cursor-default"
+						}`}
+					>
 						{preview.state === "loading" || preview.state === "idle" ? (
 							<>
 								<span
@@ -273,13 +565,30 @@ export function ImagePreviewModal({
 								</Button>
 							</div>
 						) : preview.src ? (
-							<img
-								src={preview.src}
-								alt={t("gaming.noteImageAlt", { game: target.noteTitle })}
-								referrerPolicy="no-referrer"
-								decoding="async"
-								className="block max-h-[68vh] w-auto max-w-full object-contain"
-							/>
+							<div
+								className={`will-change-transform ${
+									dragging
+										? ""
+										: "motion-safe:transition-transform motion-safe:duration-100 motion-safe:ease-out"
+								}`}
+								style={{
+									transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`,
+									transformOrigin: "center",
+								}}
+							>
+								<img
+									ref={imageRef}
+									src={preview.src}
+									alt={t("gaming.noteImageAlt", {
+										game: target.noteTitle,
+									})}
+									referrerPolicy="no-referrer"
+									decoding="async"
+									onLoad={handleImageLoad}
+									draggable={false}
+									className="block max-h-[55vh] w-auto max-w-full select-none object-contain"
+								/>
+							</div>
 						) : null}
 					</div>
 				</div>

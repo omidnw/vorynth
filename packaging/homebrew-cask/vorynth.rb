@@ -31,7 +31,7 @@ cask "vorynth" do
       verified: "github.com/omidnw/vorynth/"
   name "Vorynth"
   desc "Local-first personal intelligence engine"
-  homepage "https://omidnw.github.io/vorynth/"
+  homepage "https://vorynth.omidrezakeshtkar.dev/"
 
   # Lets Homebrew's bump bot (official repo) and `brew bump-cask-pr` track the
   # latest GitHub release for the version + sha256.

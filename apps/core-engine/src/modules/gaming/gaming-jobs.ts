@@ -42,10 +42,14 @@ export function registerGamingJobRunner(
 			run: async ({ update }) => {
 				update({ message: "Reading cached notes…", fraction: 0.15 });
 				try {
-					update({
-						message: `Asking the AI for a ${kind}…`,
-						fraction: 0.45,
-					});
+					// The service emits real sub-steps (cache check, sending the
+					// notes, verifying the answer, saving). Show each one in
+					// parentheses after the phase prefix so the reader can see
+					// what is actually happening, not a decorative timer.
+					const prefix = (phase: "preparing" | "asking") =>
+						phase === "asking"
+							? `Asking the AI for a ${kind}…`
+							: `Preparing the ${kind}…`;
 					const record = await intelligence.generate(
 						input.appId ?? "",
 						{
@@ -56,6 +60,12 @@ export function registerGamingJobRunner(
 							regenerate: input.regenerate,
 						},
 						input.provider,
+						(progress) => {
+							update({
+								message: `${prefix(progress.phase)} (${progress.stage})`,
+								fraction: progress.fraction,
+							});
+						},
 					);
 					update({ message: "Done", fraction: 1 });
 					return {

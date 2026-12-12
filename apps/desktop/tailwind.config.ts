@@ -153,39 +153,66 @@ const config: Config = {
 				// --font-scale (v1.8.0 font-size slider; defaults to 1).
 				"display-lg": [
 					"calc(48px * var(--font-scale))",
-					{ lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "500" },
+					{
+						lineHeight: "calc(56px * var(--font-scale))",
+						letterSpacing: "-0.02em",
+						fontWeight: "500",
+					},
 				],
 				"headline-lg": [
 					"calc(32px * var(--font-scale))",
-					{ lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "500" },
+					{
+						lineHeight: "calc(40px * var(--font-scale))",
+						letterSpacing: "-0.01em",
+						fontWeight: "500",
+					},
 				],
 				"headline-lg-mobile": [
 					"calc(28px * var(--font-scale))",
-					{ lineHeight: "36px", fontWeight: "500" },
+					{ lineHeight: "calc(36px * var(--font-scale))", fontWeight: "500" },
 				],
 				"headline-md": [
 					"calc(24px * var(--font-scale))",
-					{ lineHeight: "32px", fontWeight: "500" },
+					{ lineHeight: "calc(32px * var(--font-scale))", fontWeight: "500" },
+				],
+				// Also referenced across the app but previously undefined.
+				"headline-sm": [
+					"calc(20px * var(--font-scale))",
+					{ lineHeight: "calc(28px * var(--font-scale))", fontWeight: "500" },
 				],
 				"body-lg": [
 					"calc(18px * var(--font-scale))",
-					{ lineHeight: "28px", fontWeight: "400" },
+					{ lineHeight: "calc(28px * var(--font-scale))", fontWeight: "400" },
 				],
 				"body-md": [
 					"calc(16px * var(--font-scale))",
-					{ lineHeight: "24px", fontWeight: "400" },
+					{ lineHeight: "calc(24px * var(--font-scale))", fontWeight: "400" },
+				],
+				// v1.8.6 — this token was referenced across the UI but never
+				// defined, so its text ignored the font-size setting.
+				"body-sm": [
+					"calc(14px * var(--font-scale))",
+					{ lineHeight: "calc(20px * var(--font-scale))", fontWeight: "400" },
 				],
 				"label-md": [
 					"calc(14px * var(--font-scale))",
-					{ lineHeight: "20px", letterSpacing: "0.02em", fontWeight: "600" },
+					{
+						lineHeight: "calc(20px * var(--font-scale))",
+						letterSpacing: "0.02em",
+						fontWeight: "600",
+					},
 				],
 				"label-sm": [
 					"calc(12px * var(--font-scale))",
-					{ lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" },
+					{
+						lineHeight: "calc(16px * var(--font-scale))",
+						letterSpacing: "0.05em",
+						fontWeight: "500",
+					},
 				],
 				"mono-technical": [
 					"calc(13px * var(--font-scale))",
-					{ lineHeight: "20px", fontWeight: "400" },
+					{ lineHeight: "calc(20px * var(--font-scale))", fontWeight: "400" },
 				],
 			},
 			maxWidth: {

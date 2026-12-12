@@ -1,5 +1,9 @@
 import { createTestDb, type TestDb } from "../helpers/db.js";
-import { GamingIntelligenceService } from "../../src/modules/gaming/gaming-intelligence.service.js";
+import {
+	escapeLikePattern,
+	GamingIntelligenceService,
+	normalizeGameFilter,
+} from "../../src/modules/gaming/gaming-intelligence.service.js";
 import { parseGamingIntelligenceDraft } from "../../src/modules/gaming/gaming-intelligence.prompts.js";
 import type { LlmService } from "../../src/modules/llm/llm.service.js";
 import type { PluginsService } from "../../src/modules/plugins/plugins.service.js";
@@ -881,6 +885,44 @@ describe("gaming intelligence — status and reads", () => {
 		expect((await service.list({ provider: "steam" })).items).toHaveLength(2);
 	});
 
+	it("accepts AppID, provider and a pasted Steam URL in the game filter (v1.8.6)", async () => {
+		llm.response = JSON.stringify(BRIEF_DRAFT);
+		await service.generate("774171", { kind: "brief" }, "steam");
+		llm.response = JSON.stringify(COMPARE_DRAFT);
+		await service.generate("774171", { kind: "compare" }, "steam");
+
+		expect((await service.list({ game: "774171" })).items).toHaveLength(2);
+		expect(
+			(
+				await service.list({
+					game: "https://store.steampowered.com/app/774171/Muse_Dash/",
+				})
+			).items,
+		).toHaveLength(2);
+		expect(
+			(await service.list({ game: "https://steamcommunity.com/app/774171" }))
+				.items,
+		).toHaveLength(2);
+		expect((await service.list({ game: "steam" })).items).toHaveLength(2);
+		// LIKE wildcards are literal, not "match everything".
+		expect((await service.list({ game: "%" })).items).toHaveLength(0);
+		expect((await service.list({ game: "_" })).items).toHaveLength(0);
+	});
+
+	it("normalizes a game filter term and escapes LIKE wildcards (v1.8.6)", () => {
+		expect(
+			normalizeGameFilter(
+				"https://store.steampowered.com/app/774171/Muse_Dash/",
+			),
+		).toBe("774171");
+		expect(normalizeGameFilter("https://steamcommunity.com/app/774171")).toBe(
+			"774171",
+		);
+		expect(normalizeGameFilter("  Muse Dash  ")).toBe("Muse Dash");
+		expect(normalizeGameFilter("774171")).toBe("774171");
+		expect(escapeLikePattern("100%_done\\")).toBe("100\\%\\_done\\\\");
+	});
+
 	it("reopens a stored record by id and returns null for another plugin's id", async () => {
 		llm.response = JSON.stringify(BRIEF_DRAFT);
 		const record = await service.generate("774171", { kind: "brief" }, "steam");
@@ -971,5 +1013,58 @@ describe("gaming intelligence — truncated model output (v1.8.5)", () => {
 		const record = await service.generate("774171", { kind: "brief" }, "steam");
 		expect(llm.calls).toBe(2);
 		expect(record.payload.scopeKind).toBe("all");
+	});
+});
+
+describe("gaming intelligence — real progress stages (v1.8.6)", () => {
+	it("emits preparing then asking stages with monotonic fractions", async () => {
+		const events: Array<{
+			stage: string;
+			phase: "preparing" | "asking";
+			fraction: number;
+		}> = [];
+		await service.generate("774171", { kind: "compare" }, "steam", (progress) =>
+			events.push({ ...progress }),
+		);
+
+		expect(events.length).toBeGreaterThan(4);
+		expect(events[0]?.phase).toBe("preparing");
+		expect(events.some((event) => event.phase === "asking")).toBe(true);
+		expect(
+			events.find((event) => event.stage.includes("sending both patch notes")),
+		).toBeDefined();
+		expect(
+			events.find((event) => event.stage.includes("checking the AI's answer")),
+		).toBeDefined();
+		expect(events.at(-1)?.stage).toBe("saving the analysis");
+
+		for (const event of events) {
+			expect(event.fraction).toBeGreaterThanOrEqual(0);
+			expect(event.fraction).toBeLessThanOrEqual(1);
+		}
+		for (let index = 1; index < events.length; index += 1) {
+			expect(events[index]?.fraction).toBeGreaterThanOrEqual(
+				events[index - 1]?.fraction ?? 0,
+			);
+		}
+	});
+
+	it("marks a cache hit as a saved analysis and never asks the AI", async () => {
+		await service.generate("774171", { kind: "compare" }, "steam");
+
+		const stages: string[] = [];
+		const phases: string[] = [];
+		await service.generate(
+			"774171",
+			{ kind: "compare" },
+			"steam",
+			(progress) => {
+				stages.push(progress.stage);
+				phases.push(progress.phase);
+			},
+		);
+
+		expect(stages.some((stage) => stage.includes("saved analysis"))).toBe(true);
+		expect(phases).not.toContain("asking");
 	});
 });

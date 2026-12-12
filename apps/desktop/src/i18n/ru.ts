@@ -232,6 +232,35 @@ export const ru: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"Текст рядом с иконками истории, темы и уведомлений в верхней панели. Выключите для компактной шапки.",
 		navigationTitle: "Навигация",
+		navIconsTitle: "Значки",
+		navIconsHint:
+			"Выберите, какие значки показывать в боковой панели и в содержимом страницы. «Настройки» и «Профиль» настраиваются отдельно; значки боковой панели по умолчанию скрыты, значки содержимого видны.",
+		sidebarIconsTitle: "Значки боковой панели",
+		contentIconsTitle: "Значки содержимого",
+		navLayoutTitle: "Меню разделов",
+		navLayoutHint:
+			"Выберите, как показывать меню разделов на каждой странице: боковая панель, кнопки действий или автоматически (панель в широких окнах, кнопки в узких). «Настройки» и «Профиль» настраиваются отдельно.",
+		navLayoutAuto: "Авто",
+		navLayoutSidebar: "Боковая панель",
+		navLayoutButtons: "Кнопки действий",
+		chipsTip:
+			"Совет: задержите курсор на разделе 1,5 секунды, чтобы показать его подразделы.",
+		chipsTipReset: "Снова показать совет меню разделов",
+		searchBehaviorTitle: "Поиск по разделам",
+		searchBehaviorHint:
+			"Выберите поведение поиска в «Настройках» и «Профиле». «Следовать за результатами» закрепляет поле и переключает совпадения по Enter; «Перейти к первому результату» прокручивает один раз и оставляет поле на месте.",
+		searchBehaviorFollow: "Следовать за результатами",
+		searchBehaviorJump: "Перейти к первому результату",
+		searchMatchCounter: "{{current}} из {{total}}",
+		navIconsSettingsPage: "Страница настроек",
+		navIconsProfilePage: "Страница профиля",
+		navIconsNone: "Нет",
+		navIconsMain: "Основные заголовки",
+		navIconsSub: "Вложенные заголовки",
+		navIconsBoth: "Оба",
+		navExpand: "Развернуть {{label}}",
+		navCollapse: "Свернуть {{label}}",
+
 		navSidebar: "Боковая панель",
 		navInpage: "На странице",
 		navigationHint:
@@ -403,6 +432,28 @@ export const ru: TranslationCatalog = {
 		fontFamily: "Шрифт",
 		fontDefault: "По умолчанию (Geist)",
 		fontSize: "Размер текста",
+		fontSizeHint:
+			"Глобальный размер применяется ко всем размерам окна. В расширенном режиме можно задать размер отдельно; изменённый перестаёт следовать глобальному.",
+		fontSizeCompact: "Компактный (менее 640px)",
+		fontSizeTablet: "Планшет (640–1023px)",
+		fontSizeDesktop: "Компьютер (1024–1919px)",
+		fontSizeLarge: "Большой (1920px и выше)",
+		fontFamilyTip:
+			"Глобальный шрифт применяется ко всем языкам интерфейса. В расширенном режиме языку можно задать собственный шрифт; тогда он перестаёт следовать глобальному выбору.",
+		fontAdvanced: "Расширенные шрифты по языкам",
+		fontAdvancedHint:
+			"Показывает отдельный шрифт для каждого языка интерфейса.",
+		fontLanguageOverrides: "Шрифты языков",
+		fontUseGlobal: "Использовать глобальный шрифт",
+		fontSizeGlobal: "Глобальный размер текста",
+		fontPx: "{{px}} px",
+		fontPxInput: "Размер основного текста в пикселях",
+		fontSizeAdvanced: "Расширенные размеры по окнам",
+		fontSizeAdvancedHint:
+			"Показывает отдельный размер текста для каждого диапазона окна.",
+		fontFollowingGlobal: "Следует глобальному",
+		fontCustom: "Свой",
+		fontResetGlobal: "Сбросить глобальный",
 		fontSearch: "Поиск шрифтов…",
 		fontImport: "Импортировать свой шрифт",
 		fontReset: "Сбросить",
@@ -510,6 +561,30 @@ export const ru: TranslationCatalog = {
 		ollamaDocs: "Документация Ollama: ",
 		ollamaHostTip:
 			"Ollama работает как HOST-провайдер — его модели могут меняться со временем; актуальный список смотрите в документации.",
+		opencodeDocs: "Модели OpenCode: ",
+		opencodePlan: "План",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"Доступ к моделям Console с оплатой по факту. Пополните баланс в OpenCode Console.",
+		opencodeGoHint:
+			"Подписка с месячными лимитами. Использование списывается из квоты Go.",
+		opencodeFreeHint:
+			"Бесплатные модели Zen работают только внутри OpenCode; платные модели и Go работают здесь.",
+		test: "Проверить",
+		testing: "Проверка…",
+		testOk: "Доступен",
+		testFail: "Недоступен — проверьте ключ/сеть",
+		reasoningEffort: "Усилие рассуждения",
+		reasoningEffortHint:
+			"По умолчанию усилие не отправляется. Используется только моделями рассуждения.",
+		effortDefault: "По умолчанию",
+		effortMinimal: "Минимальное",
+		effortLow: "Низкое",
+		effortMedium: "Среднее",
+		effortHigh: "Высокое",
+		effortXHigh: "Очень высокое",
+		effortMax: "Максимальное",
 	},
 	onboarding: {
 		welcome: "Добро пожаловать в Vorynth",
@@ -1731,6 +1806,18 @@ export const ru: TranslationCatalog = {
 		breakdownLine: "{{requests}} запр. · {{tokens}} ток.",
 		sinceHint:
 			"Считается с {{date}}. Количество токенов оценивается (4 символа ≈ 1 токен), когда провайдер не сообщает метаданные.",
+		opencodeGoTitle: "Квота OpenCode Go",
+		opencodeRolling: "Окно 5 часов",
+		opencodeWeekly: "Недельная",
+		opencodeMonthly: "Месячная",
+		opencodeResets: "Сброс {{date}}",
+		opencodeOk: "Норма",
+		opencodeRateLimited: "Лимит достигнут",
+		opencodePercent: "{{used}}% использовано · {{remaining}}% осталось",
+		opencodeUsageUnavailable:
+			"Использование недоступно — проверьте подключение провайдера.",
+		opencodeZenNote:
+			"Zen — оплата по факту. Проверьте баланс в OpenCode Console.",
 	},
 	retention: {
 		title: "Автоудаление старых материалов",
@@ -1928,6 +2015,7 @@ export const ru: TranslationCatalog = {
 		localArtworkNote:
 			"При импорте обложка не скачивается. Используйте «Загрузить обложку» у отслеживаемой игры, когда она нужна (онлайн).",
 		artworkAlt: "Изображение {{game}}",
+		artworkPreview: "Изображение игры",
 		cachedBadge: "Сохранено",
 		unknownPublisher: "Издатель не указан",
 		noteCount: "{{count}} заметок",
@@ -2071,6 +2159,13 @@ export const ru: TranslationCatalog = {
 		imageRemaining: "Осталось {{remaining}}",
 		imageLoadFailed: "Изображение не загрузилось.",
 		imageReload: "Перезагрузить",
+		imageZoomHint:
+			"Прокрутите или сведите пальцы для масштаба · перетащите для перемещения · двойной клик для переключения",
+		imageViewerLabel:
+			"Предпросмотр изображения. Прокрутите или сведите пальцы для масштаба, перетащите для перемещения, нажмите + или − для масштаба и 0 для сброса.",
+		imageZoomIn: "Увеличить",
+		imageZoomOut: "Уменьшить",
+		imageZoomReset: "Вписать изображение",
 		imageCreditLine:
 			"{{game}} · {{note}} — источник: Steam (Valve) · сохранено в Vorynth",
 		imageSaved: "Сохранено на этом устройстве",
@@ -2198,6 +2293,7 @@ export const ru: TranslationCatalog = {
 		aiHistoryHint:
 			"Сохранённые цитируемые анализы на этом устройстве. Откройте запись, чтобы увидеть источники и базу сравнения.",
 		aiFilterGame: "Фильтр по игре",
+		aiFilterGamePlaceholder: "Название игры, AppID или URL Steam",
 		aiFilterProvider: "Провайдер",
 		aiFilterType: "Тип",
 		aiHistoryError: "Не удалось загрузить историю Gaming.",
@@ -2243,14 +2339,17 @@ export const ru: TranslationCatalog = {
 		favoritesOnly: "Только избранное",
 		favoritesEmpty:
 			"Избранного пока нет. Нажмите звёздочку на игре, чтобы закрепить её здесь.",
-		favoriteFilterOn: "Показать только {{game}}",
-		favoriteFilterOff: "Перестать показывать только {{game}}",
+		favoriteFilterOn: "Добавить {{game}} к выбранному избранному",
+		favoriteFilterOff: "Убрать {{game}} из выбранного избранного",
 		favoriteFilterActive:
-			"Показана только {{game}}. Нажмите избранное ещё раз или сбросьте фильтры, чтобы увидеть все игры.",
+			"Показаны выбранные избранные ({{count}}). Нажмите ещё раз, чтобы убрать, или очистите фильтры, чтобы показать все игры.",
 		favoriteFilterHint:
-			"Нажмите на избранное, чтобы показать только эту игру; нажмите ещё раз, чтобы показать все.",
+			"Нажимайте на избранное, чтобы выбрать несколько сразу. Выбор сохраняется до очистки.",
 		favoriteFilterNoMatch:
-			"Выбранное избранное скрыто текущим поиском или фильтрами.",
+			"Выбранные избранные скрыты текущим поиском или фильтрами.",
+		favoritesMultiTipTitle: "Выбор нескольких избранных",
+		favoritesMultiTipBody:
+			"Нажмите на чип избранного, чтобы добавить его в список, и ещё раз — чтобы убрать. Несколько выбранных могут оставаться одновременно; выбор сохраняется при переходе между страницами и перезапуске, пока вы не очистите фильтры или не выберете «Показать все игры».",
 		favoritesNoMatch:
 			"Ни одно избранное не совпадает с текущим поиском или фильтрами.",
 		favoritesShowAll: "Показать все игры",
@@ -2325,8 +2424,103 @@ export const ru: TranslationCatalog = {
 
 		detailsScreenshotOpen: "Посмотреть скриншот {{game}}",
 		detailsAbout: "Об этой игре",
+		detailsAboutVideo: "Видео",
 		detailsFetched: "Получено {{when}}",
 		detailsSource: "Источник: магазин Steam (Valve)",
+		detailsFacts: "Данные магазина",
+		detailsPriceRegionTitle: "Цены по регионам",
+		detailsPriceRegionHint:
+			"Публичная цена Steam в каждом регионе. Цены и доступность меняются.",
+		detailsPriceAddRegion: "Добавить другой регион…",
+		detailsPriceSearchRegion: "Поиск регионов…",
+		detailsPriceNoRegion: "Нет подходящего региона",
+		detailsPriceUnavailable: "Не продаётся в этом регионе",
+		detailsPriceFailed: "Цена недоступна",
+		detailsPriceLocal: "Ваш регион",
+		detailsReviews: "Отзывы и оценки",
+		detailsAchievements: "Достижения",
+		detailsController: "Поддержка контроллера",
+		detailsControllerFull: "Полная",
+		detailsControllerPartial: "Частичная",
+		detailsAgeRating: "Возрастной рейтинг",
+		detailsDlcCount: "{{count}} DLC",
+		detailsRequirements: "Системные требования",
+		detailsVideos: "Видео",
+		detailsPlayVideo: "Воспроизвести видео",
+		videoPlay: "Воспроизвести",
+		videoPause: "Пауза",
+		videoMute: "Выключить звук",
+		videoUnmute: "Включить звук",
+		videoVolume: "Громкость",
+		videoSeek: "Перемотка",
+		videoFullscreen: "Полный экран",
+		videoExitFullscreen: "Выйти из полноэкранного режима",
+		detailsHelpAbout: "О {{field}}",
+		detailsFactsHelp:
+			"Официальные метаданные Steam об этой игре: тип, дата выхода, студии, жанры, функции, платформы, поддержка контроллера, достижения и возрастной рейтинг.",
+		detailsTypeHelp:
+			"Что Steam продаёт на этой странице — игру, DLC, демоверсию или подобное.",
+		detailsReleasedHelp:
+			"Дата выхода по Steam для этой страницы и признак «скоро выйдет».",
+		detailsDevelopersHelp: "Студии, разработавшие игру.",
+		detailsPublishersHelp: "Компании, издающие игру.",
+		detailsGenresHelp:
+			"Жанровые теги Steam — для просмотра, фильтрации и рекомендаций.",
+		detailsCategoriesHelp:
+			"Теги функций Steam: одиночная игра, кооператив, достижения, облачные сохранения и т. п.",
+		detailsPlatformsHelp:
+			"Операционные системы, на которых работает эта версия по данным Steam.",
+		detailsControllerHelp:
+			"Указывает ли Steam полную или частичную поддержку контроллера.",
+		detailsAchievementsHelp: "Количество достижений Steam в игре.",
+		detailsAgeRatingHelp:
+			"Требуемый Steam возраст для этой страницы. Организации ниже присваивают национальные рейтинги.",
+		detailsDlcCountHelp:
+			"Дополнительный загружаемый контент, который Steam указывает для игры, бесплатный или платный.",
+		detailsReviewsHelp:
+			"Оценки критиков, рекомендации игроков и официальные возрастные рейтинги. Они измеряют разное, поэтому показаны отдельно.",
+		detailsMetacriticHelp: "Сводная оценка критиков Metacritic из 100.",
+		detailsRecommendationsHelp:
+			"Сколько пользователей Steam рекомендовали игру — количество, а не процент.",
+		detailsRatingsLabel: "Возрастные рейтинги",
+		detailsRatingsHelp:
+			"Официальные возрастные рейтинги национальных организаций. USK — Германия, DEJUS — Бразилия, Steam Germany — собственный немецкий рейтинг Steam.",
+		detailsContentNotes: "Примечания о содержании",
+		detailsContentNotesHelp:
+			"Предупреждения о содержании при возрастных рейтингах, например насилие или нецензурная лексика.",
+		detailsLanguagesHelp:
+			"Языки интерфейса и субтитров по данным Steam; значок динамика означает полную озвучку.",
+		detailsRequirementsHelp:
+			"Минимальные и рекомендуемые требования Steam для каждой платформы.",
+		detailsScreenshotsHelp:
+			"Официальные скриншоты со страницы Steam. Нажмите, чтобы посмотреть и скачать копию.",
+		detailsVideosHelp:
+			"Официальные трейлеры Steam. Они воспроизводятся в проигрывателе Vorynth с полноэкранным режимом.",
+		detailsEditionsHelp:
+			"Варианты покупки по данным Steam — базовая игра и издания, продаваемые в магазине.",
+		detailsAboutHelp:
+			"Описание игры от издателя, как оно опубликовано в Steam.",
+		detailsSupportHelp:
+			"Где получить помощь по игре, а также юридические уведомления, уведомления о DRM и аккаунте Steam.",
+		detailsPriceRegionsHelp:
+			"Публичная цена Steam в каждом регионе. Цены зависят от региона и могут отличаться от цены при оплате с вашего аккаунта.",
+		detailsEditions: "Варианты покупки",
+		detailsSupport: "Поддержка",
+		detailsNotices: "Уведомления",
+		detailsLegalNotice: "Правовое уведомление",
+		detailsDrmNotice: "Уведомление DRM",
+		detailsAccountNotice: "Уведомление аккаунта",
+		detailsFullAudio: "Полный звук",
+		detailsVideoStreamOnly:
+			"Steam предоставляет этот трейлер как адаптивный поток; откройте страницу магазина, чтобы сохранить его.",
+		detailsVideoUnavailable: "Не удалось воспроизвести этот трейлер здесь.",
+		settingsPriceRegion: "Регион цены",
+		settingsPriceRegionHint:
+			"Используется в деталях игры, чтобы показать публичную цену Steam в вашем регионе и отметить её. Цены Steam зависят от страны.",
+		settingsPriceRegionSearch: "Поиск регионов…",
+		detailsPriceTooltip:
+			"US — базовая цена Steam. В таблице отмечен ваш регион ({{region}}); измените его в Настройки → Игры.",
+		detailsPriceTooltipLabel: "О цене и регионе",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

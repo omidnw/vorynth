@@ -211,7 +211,7 @@ Every modification follows this loop — never skip to "Modify":
 - **Experimental:** HarmonyOS NEXT (ARM64 `.so` + frontend bundle via CI — raw DevEco Studio bundle, no `.hap` yet).
 - Releases: draft GitHub Release on `v*` tag push (`tauri-apps/tauri-action`), English title/description.
 - **Release gating (`package.yml`):** Semgrep security scan → `verify` (version:check → types build → `pnpm test` → typecheck → lint → format:check → build) → packaging. Packaging jobs `needs: [security, verify]` — no artifact is built unless the security scan and the full verify gate are green.
-- Landing page: `omidnw.github.io/vorynth/` built from `apps/landing` (Vite, base `/vorynth/`) by `pages.yml` — triggers on `apps/landing/**` and `docs/**` (doc-only changes skip CI but still deploy Pages).
+- Landing page: `vorynth.omidrezakeshtkar.dev` built from `apps/landing` (Vite, base `/`) by `pages.yml` — triggers on `apps/landing/**` and `docs/**` (doc-only changes skip CI but still deploy Pages).
 - Version badges on README/docs are dynamic (shields.io) — no manual badge edits.
 
 # Important Notes

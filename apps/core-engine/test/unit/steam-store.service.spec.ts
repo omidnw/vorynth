@@ -148,11 +148,13 @@ describe("Steam app details (v1.8.5)", () => {
 				categories: [{ id: "2", description: "Single-player" }],
 				release_date: { coming_soon: false, date: "10 Oct, 2007" },
 				platforms: { windows: true, mac: false, linux: true },
+				about_the_game: "<p>About Portal.</p>",
 				price_overview: {
 					currency: "USD",
 					initial: 999,
 					final: 499,
 					discount_percent: 50,
+					initial_formatted: "$9.99",
 					final_formatted: "$4.99",
 				},
 				is_free: false,
@@ -162,14 +164,52 @@ describe("Steam app details (v1.8.5)", () => {
 				},
 				recommendations: { total: 123456 },
 				website: "https://www.valvesoftware.com",
-				supported_languages: "English, <strong>French</strong>",
+				supported_languages:
+					"English<strong>*</strong>, French<br><strong>*</strong>languages with full audio support",
 				header_image:
 					"https://shared.fastly.steamstatic.com/steam/apps/400/header.jpg",
+				background_raw:
+					"https://shared.fastly.steamstatic.com/steam/apps/400/background.jpg",
+				capsule_imagev5:
+					"https://shared.fastly.steamstatic.com/steam/apps/400/capsule.jpg",
 				screenshots: [
 					{ path_full: "https://shared.fastly.steamstatic.com/a.jpg" },
 					{ path_full: "https://evil.example/b.jpg" },
 				],
-				movies: [],
+				movies: [
+					{
+						name: "Portal Trailer",
+						thumbnail:
+							"https://shared.fastly.steamstatic.com/steam/apps/400/movie.jpg",
+						webm: { max: "https://video.akamai.steamstatic.com/t.webm" },
+						mp4: { max: "https://video.akamai.steamstatic.com/t.mp4" },
+						hls_h264:
+							"https://video.akamai.steamstatic.com/trailer/hls_264_master.m3u8",
+						dash_h264:
+							"https://video.akamai.steamstatic.com/trailer/dash_h264.mpd",
+					},
+				],
+				required_age: 12,
+				controller_support: "full",
+				achievements: { total: 15 },
+				dlc: [323170, 2012840],
+				pc_requirements: {
+					minimum: "<p><strong>Minimum:</strong> 1 GB RAM</p>",
+					recommended: "<p><strong>Recommended:</strong> 2 GB RAM</p>",
+				},
+				ratings: {
+					usk: { rating: "12" },
+					pegi: { rating: "12" },
+				},
+				content_descriptors: { ids: [], notes: "Fantasy violence" },
+				support_info: {
+					url: "https://support.example",
+					email: "help@example.com",
+				},
+				packages: [["Portal - $9.99"]],
+				legal_notice: "Legal notice",
+				drm_notice: "DRM notice",
+				ext_user_account_notice: "Account notice",
 			},
 		},
 	};
@@ -196,10 +236,111 @@ describe("Steam app details (v1.8.5)", () => {
 		expect(details?.screenshots).toHaveLength(1);
 		expect(details?.screenshots[0]).toContain("steamstatic.com");
 		expect(calls[0]?.pathname).toBe("/api/appdetails");
+		expect(calls[0]?.searchParams.get("cc")).toBe("US");
+
+		// v1.8.6 — the remaining public Store data.
+		expect(details?.detailsVersion).toBe(4);
+		expect(details?.aboutTheGame).toBe("About Portal.");
+		expect(details?.backgroundImage).toContain("background.jpg");
+		expect(details?.capsuleImage).toContain("capsule.jpg");
+		expect(details?.requiredAge).toBe(12);
+		expect(details?.controllerSupport).toBe("full");
+		expect(details?.achievements).toBe(15);
+		expect(details?.dlcIds).toEqual(["323170", "2012840"]);
+		expect(details?.languageSupport).toEqual([
+			{ name: "English", fullAudio: true },
+			{ name: "French", fullAudio: false },
+		]);
+		expect(details?.requirements?.windows).toBe(
+			"Minimum: 1 GB RAM\n\nRecommended: 2 GB RAM",
+		);
+		expect(details?.ratings).toEqual([
+			{ board: "USK", rating: "12" },
+			{ board: "PEGI", rating: "12" },
+		]);
+		expect(details?.contentDescriptorNotes).toBe("Fantasy violence");
+		expect(details?.support).toEqual({
+			url: "https://support.example/",
+			email: "help@example.com",
+		});
+		expect(details?.editions).toEqual(["Portal - $9.99"]);
+		expect(details?.movies[0]?.webm).toContain("t.webm");
+		expect(details?.movies[0]?.hls).toContain("hls_264_master.m3u8");
+		expect(details?.movies[0]?.dash).toContain("dash_h264.mpd");
+		expect(details?.price?.initialFormatted).toBe("$9.99");
+		expect(details?.legalNotice).toBe("Legal notice");
+		expect(details?.drmNotice).toBe("DRM notice");
+		expect(details?.accountNotice).toBe("Account notice");
 
 		// Cached for the same AppID.
 		await service.appDetails("400");
 		expect(calls).toHaveLength(1);
+	});
+
+	it("keeps About images, GIFs and looping videos in document order (v1.8.6)", async () => {
+		const payload = JSON.parse(JSON.stringify(DETAILS)) as {
+			"400": { data: { about_the_game: string } };
+		};
+		payload["400"].data.about_the_game = `
+			<p>Before.</p>
+			<img class="bb_img" src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/a.webp?t=1" width=616 />
+			<p>Middle.</p>
+			<img src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/anim.gif" />
+			<p>Before video.</p>
+			<video class="bb_img" autoplay muted loop playsinline poster="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.poster.avif">
+				<source src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.webm?t=1" type="video/webm; codecs=vp9">
+				<source src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/v.mp4?t=1" type="video/mp4">
+			</video>
+			<p>After.</p>
+			<img src="https://evil.example/x.gif" />
+		`;
+		const { fetchImpl } = fetchStub(
+			() => new Response(JSON.stringify(payload), { status: 200 }),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		const details = await service.appDetails("400");
+		const blocks = details?.descriptionBlocks ?? [];
+
+		expect(blocks.map((block) => block.type)).toEqual([
+			"text",
+			"image",
+			"text",
+			"image",
+			"text",
+			"video",
+			"text",
+		]);
+		expect(blocks[0]).toMatchObject({ type: "text", text: "Before." });
+		const images = blocks.filter(
+			(block): block is { type: "image"; url: string } =>
+				block.type === "image",
+		);
+		expect(images.map((image) => image.url)).toEqual([
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/a.webp?t=1",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/400/extras/anim.gif",
+		]);
+		const video = blocks.find(
+			(
+				block,
+			): block is {
+				type: "video";
+				mp4: string | null;
+				webm: string | null;
+				poster: string | null;
+			} => block.type === "video",
+		);
+		expect(video?.mp4).toContain("v.mp4");
+		expect(video?.webm).toContain("v.webm");
+		expect(video?.poster).toContain("v.poster.avif");
+		// The disallowed host is dropped, not shown or saved.
+		expect(
+			blocks.some(
+				(block) => block.type === "image" && block.url.includes("evil.example"),
+			),
+		).toBe(false);
+		expect(blocks.at(-1)).toMatchObject({ type: "text", text: "After." });
 	});
 
 	it("splits comma-joined developer and publisher labels", async () => {
@@ -231,6 +372,82 @@ describe("Steam app details (v1.8.5)", () => {
 		});
 		expect(await service.appDetails("400")).toBeNull();
 		expect(await service.appDetails("not-an-app")).toBeNull();
+	});
+});
+
+describe("Steam regional price (v1.8.6)", () => {
+	it("requests the selected region, normalizes and caches the price", async () => {
+		const payload = {
+			"400": {
+				success: true,
+				data: {
+					is_free: false,
+					price_overview: {
+						currency: "EUR",
+						initial: 999,
+						final: 499,
+						discount_percent: 50,
+						initial_formatted: "9,99€",
+						final_formatted: "4,99€",
+					},
+				},
+			},
+		};
+		const { fetchImpl, calls } = fetchStub(
+			() => new Response(JSON.stringify(payload), { status: 200 }),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		const price = await service.appPrice("400", "de");
+		expect(price).toMatchObject({
+			appId: "400",
+			region: "DE",
+			currency: "EUR",
+			initial: 999,
+			final: 499,
+			discountPercent: 50,
+			initialFormatted: "9,99€",
+			formatted: "4,99€",
+			isFree: false,
+			available: true,
+		});
+		expect(calls[0]?.searchParams.get("cc")).toBe("DE");
+
+		// The same app+region is served from the price cache.
+		await service.appPrice("400", "DE");
+		expect(calls).toHaveLength(1);
+	});
+
+	it("marks a region where Steam sells no price as unavailable", async () => {
+		const { fetchImpl } = fetchStub(
+			() =>
+				new Response(JSON.stringify({ "400": { success: false } }), {
+					status: 200,
+				}),
+		);
+		const service = new SteamStoreService(fetchImpl, Date.now, {
+			minSpacingMs: 0,
+		});
+		const price = await service.appPrice("400", "IR");
+		expect(price?.region).toBe("IR");
+		expect(price?.available).toBe(false);
+		expect(price?.formatted).toBeNull();
+	});
+
+	it("rejects a non-country region code without a request", async () => {
+		let calls = 0;
+		const service = new SteamStoreService(
+			async () => {
+				calls += 1;
+				return new Response("{}", { status: 200 });
+			},
+			Date.now,
+			{ minSpacingMs: 0 },
+		);
+		expect(await service.appPrice("400", "USA")).toBeNull();
+		expect(await service.appPrice("400", "d3")).toBeNull();
+		expect(calls).toBe(0);
 	});
 });
 

@@ -284,6 +284,35 @@ export const en = {
 		showHeaderLabelsHint:
 			"Text next to the History, theme, and notification icons in the top bar. Turn off for a compact header.",
 		navigationTitle: "Navigation",
+		navIconsTitle: "Icons",
+		navIconsHint:
+			"Choose which icons appear in the sidebar and in the page content. Settings and Profile are configured separately; sidebar icons start hidden, content icons start visible.",
+		sidebarIconsTitle: "Sidebar icons",
+		contentIconsTitle: "Content icons",
+		navLayoutTitle: "Section menu",
+		navLayoutHint:
+			"Choose how each page's section menu appears: a sidebar, action-button chips, or automatic (sidebar on wide windows, buttons on narrow). Settings and Profile are configured separately.",
+		navLayoutAuto: "Auto",
+		navLayoutSidebar: "Sidebar",
+		navLayoutButtons: "Action buttons",
+		chipsTip:
+			"Tip: hover a section for 1.5 seconds to reveal its sub-sections.",
+		chipsTipReset: "Show section-menu tip again",
+		searchBehaviorTitle: "Section search",
+		searchBehaviorHint:
+			"Choose how searching in Settings and Profile behaves. Follow results keeps the search pinned and cycles through matches on Enter; Jump to first match scrolls once and leaves the search where it is.",
+		searchBehaviorFollow: "Follow results",
+		searchBehaviorJump: "Jump to first match",
+		searchMatchCounter: "{{current}} of {{total}}",
+		navIconsSettingsPage: "Settings page",
+		navIconsProfilePage: "Profile page",
+		navIconsNone: "None",
+		navIconsMain: "Main titles",
+		navIconsSub: "Sub-titles",
+		navIconsBoth: "Both",
+		navExpand: "Expand {{label}}",
+		navCollapse: "Collapse {{label}}",
+
 		navSidebar: "Sidebar",
 		navInpage: "On the page",
 		navigationHint:
@@ -470,6 +499,26 @@ export const en = {
 		fontFamily: "Font",
 		fontDefault: "Default (Geist)",
 		fontSize: "Text size",
+		fontSizeHint:
+			"Global size applies to every viewport. Advanced mode lets you set a viewport on its own; changing one takes it out of the global value.",
+		fontSizeCompact: "Compact (< 640px)",
+		fontSizeTablet: "Tablet (640–1023px)",
+		fontSizeDesktop: "Desktop (1024–1919px)",
+		fontSizeLarge: "Large (1920px and up)",
+		fontFamilyTip:
+			"The global font applies to every UI language. In Advanced mode you can give a language its own font; that language then stops following the global choice.",
+		fontAdvanced: "Advanced per-language fonts",
+		fontAdvancedHint: "Show a font override for each bundled UI language.",
+		fontLanguageOverrides: "Language fonts",
+		fontUseGlobal: "Use global",
+		fontSizeGlobal: "Global text size",
+		fontPx: "{{px}} px",
+		fontPxInput: "Body text size in pixels",
+		fontSizeAdvanced: "Advanced per-viewport sizes",
+		fontSizeAdvancedHint: "Show a separate text size for each viewport band.",
+		fontFollowingGlobal: "Following global",
+		fontCustom: "Custom",
+		fontResetGlobal: "Reset global",
 		fontSearch: "Search fonts…",
 		fontImport: "Import custom font",
 		fontReset: "Reset",
@@ -544,6 +593,31 @@ export const en = {
 		ollamaDocs: "Ollama docs: ",
 		ollamaHostTip:
 			"Ollama acts as a HOST provider — its models can be offered differently at different times, so check its docs for the current list.",
+		// v1.8.6 — OpenCode Zen / Go.
+		opencodeDocs: "OpenCode models: ",
+		opencodePlan: "Plan",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"Pay-as-you-go access to Console models. Buy credits in the OpenCode Console.",
+		opencodeGoHint:
+			"Subscription with monthly limits. Usage counts against your Go allowance.",
+		opencodeFreeHint:
+			"Free Zen models only work inside OpenCode; paid models and Go work here.",
+		test: "Test",
+		testing: "Testing…",
+		testOk: "Reachable",
+		testFail: "Unreachable — check key/network",
+		reasoningEffort: "Reasoning effort",
+		reasoningEffortHint:
+			"Default sends no effort. Only reasoning models use this.",
+		effortDefault: "Default",
+		effortMinimal: "Minimal",
+		effortLow: "Low",
+		effortMedium: "Medium",
+		effortHigh: "High",
+		effortXHigh: "Extra high",
+		effortMax: "Max",
 	},
 	onboarding: {
 		welcome: "Welcome to Vorynth",
@@ -1799,6 +1873,19 @@ export const en = {
 		breakdownLine: "{{requests}} req · {{tokens}} tok",
 		sinceHint:
 			"Counts since {{date}}. Token counts are estimated (4 chars ≈ 1 token) when a provider doesn't expose metadata.",
+		// v1.8.6 — OpenCode Go allowance meters.
+		opencodeGoTitle: "OpenCode Go allowance",
+		opencodeRolling: "5-hour window",
+		opencodeWeekly: "Weekly",
+		opencodeMonthly: "Monthly",
+		opencodeResets: "Resets {{date}}",
+		opencodeOk: "OK",
+		opencodeRateLimited: "Limit reached",
+		opencodePercent: "{{used}}% used · {{remaining}}% left",
+		opencodeUsageUnavailable:
+			"Usage unavailable — check the provider connection.",
+		opencodeZenNote:
+			"Zen is pay-as-you-go. Check your credit balance in the OpenCode Console.",
 	},
 	retention: {
 		title: "Auto-delete old stories",
@@ -2001,6 +2088,7 @@ export const en = {
 		localArtworkNote:
 			"Artwork is not downloaded on import. Use Fetch artwork on a followed game when you want it (online).",
 		artworkAlt: "Artwork for {{game}}",
+		artworkPreview: "Game artwork",
 		cachedBadge: "Saved",
 		unknownPublisher: "Publisher not listed",
 		noteCount: "{{count}} notes",
@@ -2141,6 +2229,13 @@ export const en = {
 		imageRemaining: "{{remaining}} left",
 		imageLoadFailed: "This image didn't load.",
 		imageReload: "Reload",
+		imageZoomHint:
+			"Scroll or pinch to zoom · drag to move · double-click to toggle",
+		imageViewerLabel:
+			"Image preview. Scroll or pinch to zoom, drag to move, press + or − to zoom and 0 to reset.",
+		imageZoomIn: "Zoom in",
+		imageZoomOut: "Zoom out",
+		imageZoomReset: "Fit image",
 		imageCreditLine:
 			"{{game}} · {{note}} — source: Steam (Valve) · saved with Vorynth",
 		imageSaved: "Saved on this device",
@@ -2267,6 +2362,7 @@ export const en = {
 		aiHistoryHint:
 			"Stored cited analyses for this device. Reopen one to see its sources and comparison baseline.",
 		aiFilterGame: "Filter by game",
+		aiFilterGamePlaceholder: "Game name, AppID, or Steam URL",
 		aiFilterProvider: "Provider",
 		aiFilterType: "Type",
 		aiHistoryError: "Gaming history could not be loaded.",
@@ -2314,14 +2410,17 @@ export const en = {
 		favoritesOnly: "Favorites only",
 		favoritesEmpty: "No favorites yet. Use the star on a game to pin it here.",
 
-		favoriteFilterOn: "Show only {{game}}",
-		favoriteFilterOff: "Stop showing only {{game}}",
+		favoriteFilterOn: "Add {{game}} to the selected favorites",
+		favoriteFilterOff: "Remove {{game}} from the selected favorites",
 		favoriteFilterActive:
-			"Showing only {{game}}. Click the favorite again or Clear filters to show all games.",
+			"Showing the selected favorites ({{count}}). Click one again to remove it, or Clear filters to show all games.",
 		favoriteFilterHint:
-			"Click a favorite to show only that game; click it again to show all.",
+			"Click favorites to select several at once. The selection is remembered until you clear it.",
 		favoriteFilterNoMatch:
-			"The selected favorite is hidden by the current search or filters.",
+			"The selected favorites are hidden by the current search or filters.",
+		favoritesMultiTipTitle: "Select several favorites",
+		favoritesMultiTipBody:
+			"Click any favorite chip to add it to the view; click it again to remove it. Several can stay selected at once, and the selection survives navigation and restarts until you clear the filters or choose Show all games.",
 		favoritesNoMatch: "No favorites match the current search or filters.",
 		favoritesShowAll: "Show all games",
 		favoriteAdd: "Add {{game}} to favorites",
@@ -2395,8 +2494,104 @@ export const en = {
 		detailsScreenshotAlt: "Screenshot from {{game}}",
 		detailsScreenshotOpen: "Preview screenshot from {{game}}",
 		detailsAbout: "About this game",
+		detailsAboutVideo: "Video",
 		detailsFetched: "Fetched {{when}}",
 		detailsSource: "Source: Steam Store (Valve)",
+		// v1.8.6 — richer public Store data + regional prices.
+		detailsFacts: "Store facts",
+		detailsPriceRegionTitle: "Prices by region",
+		detailsPriceRegionHint:
+			"Steam's public store price in each region. Prices and availability change.",
+		detailsPriceAddRegion: "Add another region…",
+		detailsPriceSearchRegion: "Search regions…",
+		detailsPriceNoRegion: "No matching region",
+		detailsPriceUnavailable: "Not sold in this region",
+		detailsPriceFailed: "Price unavailable",
+		detailsPriceLocal: "Your region",
+		detailsReviews: "Reviews & ratings",
+		detailsAchievements: "Achievements",
+		detailsController: "Controller support",
+		detailsControllerFull: "Full",
+		detailsControllerPartial: "Partial",
+		detailsAgeRating: "Age rating",
+		detailsDlcCount: "{{count}} DLC",
+		detailsRequirements: "System requirements",
+		detailsVideos: "Videos",
+		detailsPlayVideo: "Play video",
+		videoPlay: "Play",
+		videoPause: "Pause",
+		videoMute: "Mute",
+		videoUnmute: "Unmute",
+		videoVolume: "Volume",
+		videoSeek: "Seek",
+		videoFullscreen: "Fullscreen",
+		videoExitFullscreen: "Exit fullscreen",
+		detailsHelpAbout: "About {{field}}",
+		detailsFactsHelp:
+			"Steam's official metadata for this game: type, release, studios, genres, features, platforms, controller support, achievements and age rating.",
+		detailsTypeHelp:
+			"What Steam sells on this store page — a game, DLC, demo or similar.",
+		detailsReleasedHelp:
+			"Steam's release date for this store page, and whether it is still coming soon.",
+		detailsDevelopersHelp: "The studios that developed the game.",
+		detailsPublishersHelp: "The companies that publish the game.",
+		detailsGenresHelp:
+			"Steam's genre labels — used for browsing, filtering and recommendations.",
+		detailsCategoriesHelp:
+			"Steam's feature tags, such as single-player, co-op, achievements or cloud saves.",
+		detailsPlatformsHelp:
+			"The operating systems this version runs on, according to Steam.",
+		detailsControllerHelp:
+			"Whether Steam reports full or partial controller support.",
+		detailsAchievementsHelp: "The number of Steam achievements the game has.",
+		detailsAgeRatingHelp:
+			"Steam's required age for this page. The boards below give national age ratings.",
+		detailsDlcCountHelp:
+			"Extra downloadable content Steam lists for this game, free or paid.",
+		detailsReviewsHelp:
+			"Critic scores, player recommendations and official age ratings. They measure different things, so they are shown separately.",
+		detailsMetacriticHelp: "Metacritic's aggregate critic score, out of 100.",
+		detailsRecommendationsHelp:
+			"How many Steam users recommended the game — a count, not a percentage.",
+		detailsRatingsLabel: "Age ratings",
+		detailsRatingsHelp:
+			"Official age ratings from national boards. USK is Germany, DEJUS is Brazil, and Steam Germany is Steam's own German rating.",
+		detailsContentNotes: "Content notes",
+		detailsContentNotesHelp:
+			"Content warnings attached to the age ratings, e.g. violence or strong language.",
+		detailsLanguagesHelp:
+			"Languages Steam lists for the game's interface and subtitles; a speaker icon marks full audio.",
+		detailsRequirementsHelp:
+			"The minimum and recommended hardware Steam lists for each platform.",
+		detailsScreenshotsHelp:
+			"Official screenshots from Steam's store page. Click one to preview it and download a copy.",
+		detailsVideosHelp:
+			"Official trailers from Steam. They play in Vorynth's player, with fullscreen.",
+		detailsEditionsHelp:
+			"The purchase options Steam lists — the base game and any editions sold on the store page.",
+		detailsAboutHelp:
+			"The publisher's own description of the game, as published on Steam.",
+		detailsSupportHelp:
+			"Where to get help with the game, plus Steam's legal, DRM and account notices.",
+		detailsPriceRegionsHelp:
+			"Steam's public price in each region. Prices are region-specific and may differ from your account's checkout.",
+		detailsEditions: "Purchase options",
+		detailsSupport: "Support",
+		detailsNotices: "Notices",
+		detailsLegalNotice: "Legal notice",
+		detailsDrmNotice: "DRM notice",
+		detailsAccountNotice: "Account notice",
+		detailsFullAudio: "Full audio",
+		detailsVideoStreamOnly:
+			"Steam serves this trailer as an adaptive stream; open the store page to save it.",
+		detailsVideoUnavailable: "This trailer could not be played here.",
+		settingsPriceRegion: "Price region",
+		settingsPriceRegionHint:
+			"Used in Game Details to show Steam's public price for your region and mark it. Steam prices vary by country.",
+		settingsPriceRegionSearch: "Search regions…",
+		detailsPriceTooltip:
+			"US is Steam's base price. The table marks your region ({{region}}); change it in Settings → Gaming.",
+		detailsPriceTooltipLabel: "About the price and region",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

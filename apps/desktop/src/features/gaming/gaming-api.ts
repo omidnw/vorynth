@@ -16,6 +16,7 @@ import type {
 	GamingIntelligenceStatus,
 	GamingNotesResponse,
 	GamingRefreshResult,
+	GamingRegionalPrice,
 	GamingSavedImage,
 	GamingSaveImageInput,
 	GamingSearchResponse,
@@ -185,6 +186,16 @@ export function fetchGamingGameDetails(
 ): Promise<GamingGameDetails | null> {
 	return apiFetch<GamingGameDetails | null>(
 		`/gaming/games/${encodeURIComponent(appId)}/details`,
+	);
+}
+
+/** v1.8.6 — one Steam region's public price for a followed game. */
+export function fetchGamingGamePrice(
+	appId: string,
+	region: string,
+): Promise<GamingRegionalPrice | null> {
+	return apiFetch<GamingRegionalPrice | null>(
+		`/gaming/games/${encodeURIComponent(appId)}/price?region=${encodeURIComponent(region)}`,
 	);
 }
 

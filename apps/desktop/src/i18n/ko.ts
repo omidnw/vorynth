@@ -229,6 +229,34 @@ export const ko: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"상단 바의 기록, 테마, 알림 아이콘 옆에 텍스트를 표시합니다. 간결한 헤더로 만들려면 끄세요.",
 		navigationTitle: "탐색",
+		navIconsTitle: "아이콘",
+		navIconsHint:
+			"사이드바와 페이지 콘텐츠에 표시할 아이콘을 선택하세요. 설정과 프로필은 각각 구성되며, 사이드바 아이콘은 기본적으로 숨겨지고 콘텐츠 아이콘은 표시됩니다.",
+		sidebarIconsTitle: "사이드바 아이콘",
+		contentIconsTitle: "콘텐츠 아이콘",
+		navLayoutTitle: "섹션 메뉴",
+		navLayoutHint:
+			"각 페이지의 섹션 메뉴 표시 방식을 선택하세요: 사이드바, 액션 버튼, 또는 자동(넓은 창에서는 사이드바, 좁은 창에서는 버튼). 설정과 프로필은 각각 구성됩니다.",
+		navLayoutAuto: "자동",
+		navLayoutSidebar: "사이드바",
+		navLayoutButtons: "액션 버튼",
+		chipsTip: "팁: 섹션 위에 1.5초 동안 커서를 두면 하위 섹션이 표시됩니다.",
+		chipsTipReset: "섹션 메뉴 팁 다시 표시",
+		searchBehaviorTitle: "섹션 검색",
+		searchBehaviorHint:
+			"설정과 프로필의 검색 동작을 선택하세요. '결과 따라가기'는 검색창을 고정하고 Enter마다 결과를 순환합니다. '첫 결과로 이동'은 한 번만 스크롤하고 검색창을 제자리에 둡니다.",
+		searchBehaviorFollow: "결과 따라가기",
+		searchBehaviorJump: "첫 결과로 이동",
+		searchMatchCounter: "{{current}} / {{total}}",
+		navIconsSettingsPage: "설정 페이지",
+		navIconsProfilePage: "프로필 페이지",
+		navIconsNone: "없음",
+		navIconsMain: "기본 제목",
+		navIconsSub: "하위 제목",
+		navIconsBoth: "둘 다",
+		navExpand: "{{label}} 펼치기",
+		navCollapse: "{{label}} 접기",
+
 		navSidebar: "사이드바",
 		navInpage: "페이지 안",
 		navigationHint:
@@ -395,6 +423,26 @@ export const ko: TranslationCatalog = {
 		fontFamily: "글꼴",
 		fontDefault: "기본값 (Geist)",
 		fontSize: "텍스트 크기",
+		fontSizeHint:
+			"전역 크기는 모든 뷰포트에 적용됩니다. 고급 모드에서 뷰포트별로 따로 설정할 수 있으며, 변경하면 전역 값을 벗어납니다.",
+		fontSizeCompact: "컴팩트(640px 미만)",
+		fontSizeTablet: "태블릿(640–1023px)",
+		fontSizeDesktop: "데스크톱(1024–1919px)",
+		fontSizeLarge: "대형(1920px 이상)",
+		fontFamilyTip:
+			"전역 글꼴은 모든 UI 언어에 적용됩니다. 고급 모드에서 언어별 글꼴을 지정하면 해당 언어는 전역 선택을 따르지 않습니다.",
+		fontAdvanced: "언어별 고급 글꼴",
+		fontAdvancedHint: "각 UI 언어에 별도 글꼴을 표시합니다.",
+		fontLanguageOverrides: "언어 글꼴",
+		fontUseGlobal: "전역 글꼴 사용",
+		fontSizeGlobal: "전역 텍스트 크기",
+		fontPx: "{{px}} px",
+		fontPxInput: "기본 텍스트 크기(픽셀)",
+		fontSizeAdvanced: "뷰포트별 고급 크기",
+		fontSizeAdvancedHint: "각 뷰포트 범위에 별도 텍스트 크기를 표시합니다.",
+		fontFollowingGlobal: "전역 따르는 중",
+		fontCustom: "사용자 지정",
+		fontResetGlobal: "전역 초기화",
 		fontSearch: "글꼴 검색…",
 		fontImport: "사용자 지정 글꼴 가져오기",
 		fontReset: "초기화",
@@ -499,6 +547,30 @@ export const ko: TranslationCatalog = {
 		ollamaDocs: "Ollama 문서: ",
 		ollamaHostTip:
 			"Ollama는 HOST 제공자로 동작합니다 — 모델이 시기에 따라 다르게 제공될 수 있으므로 최신 목록은 문서를 확인하세요.",
+		opencodeDocs: "OpenCode 모델: ",
+		opencodePlan: "요금제",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"Console 모델을 사용한 만큼 지불하는 방식입니다. OpenCode Console에서 크레딧을 구매하세요.",
+		opencodeGoHint:
+			"월 한도가 있는 구독입니다. 사용량이 Go 허용량에서 차감됩니다.",
+		opencodeFreeHint:
+			"무료 Zen 모델은 OpenCode 내부에서만 작동합니다. 유료 모델과 Go는 여기서도 작동합니다.",
+		test: "테스트",
+		testing: "테스트 중…",
+		testOk: "연결됨",
+		testFail: "연결 안 됨 — 키/네트워크를 확인하세요",
+		reasoningEffort: "추론 강도",
+		reasoningEffortHint:
+			"기본값은 강도를 보내지 않습니다. 추론 모델에만 적용됩니다.",
+		effortDefault: "기본",
+		effortMinimal: "최소",
+		effortLow: "낮음",
+		effortMedium: "보통",
+		effortHigh: "높음",
+		effortXHigh: "매우 높음",
+		effortMax: "최대",
 	},
 	onboarding: {
 		welcome: "Vorynth에 오신 것을 환영합니다",
@@ -1689,6 +1761,18 @@ export const ko: TranslationCatalog = {
 		breakdownLine: "요청 {{requests}}회 · 토큰 {{tokens}}개",
 		sinceHint:
 			"{{date}} 이후부터 집계됩니다. 공급자가 메타데이터를 노출하지 않으면 토큰 수는 추정치입니다 (4자 ≈ 1토큰).",
+		opencodeGoTitle: "OpenCode Go 허용량",
+		opencodeRolling: "5시간 창",
+		opencodeWeekly: "주간",
+		opencodeMonthly: "월간",
+		opencodeResets: "{{date}}에 재설정",
+		opencodeOk: "정상",
+		opencodeRateLimited: "한도 도달",
+		opencodePercent: "{{used}}% 사용 · {{remaining}}% 남음",
+		opencodeUsageUnavailable:
+			"사용량을 가져올 수 없습니다 — 공급자 연결을 확인하세요.",
+		opencodeZenNote:
+			"Zen은 사용한 만큼 지불하는 방식입니다. OpenCode Console에서 크레딧 잔액을 확인하세요.",
 	},
 	retention: {
 		title: "오래된 기사 자동 삭제",
@@ -1882,6 +1966,7 @@ export const ko: TranslationCatalog = {
 		localArtworkNote:
 			"가져오기 시 아트워크를 내려받지 않습니다. 원할 때 팔로우한 게임에서 ‘아트워크 가져오기’를 사용하세요(온라인).",
 		artworkAlt: "{{game}} 아트워크",
+		artworkPreview: "게임 아트워크",
 		cachedBadge: "저장됨",
 		unknownPublisher: "퍼블리셔 미표시",
 		noteCount: "노트 {{count}}개",
@@ -2022,6 +2107,13 @@ export const ko: TranslationCatalog = {
 		imageRemaining: "{{remaining}} 남음",
 		imageLoadFailed: "이미지를 불러오지 못했습니다.",
 		imageReload: "다시 불러오기",
+		imageZoomHint:
+			"스크롤 또는 핀치로 확대 · 드래그로 이동 · 더블 클릭으로 전환",
+		imageViewerLabel:
+			"이미지 미리보기. 스크롤 또는 핀치로 확대하고, 드래그로 이동하며, + 또는 −로 확대/축소하고 0으로 초기화합니다.",
+		imageZoomIn: "확대",
+		imageZoomOut: "축소",
+		imageZoomReset: "이미지에 맞추기",
 		imageCreditLine:
 			"{{game}} · {{note}} — 출처: Steam (Valve) · Vorynth로 저장됨",
 		imageSaved: "이 기기에 저장됨",
@@ -2147,6 +2239,7 @@ export const ko: TranslationCatalog = {
 		aiHistoryHint:
 			"이 기기에 저장된 인용 분석입니다. 하나를 다시 열어 출처와 비교 기준을 확인하세요.",
 		aiFilterGame: "게임으로 필터",
+		aiFilterGamePlaceholder: "게임 이름, AppID 또는 Steam URL",
 		aiFilterProvider: "제공자",
 		aiFilterType: "유형",
 		aiHistoryError: "게임 기록을 불러오지 못했습니다.",
@@ -2190,14 +2283,17 @@ export const ko: TranslationCatalog = {
 		favoritesOnly: "즐겨찾기만",
 		favoritesEmpty:
 			"아직 즐겨찾기가 없습니다. 게임의 별표를 눌러 여기에 고정하세요.",
-		favoriteFilterOn: "{{game}}만 표시",
-		favoriteFilterOff: "{{game}}만 표시 해제",
+		favoriteFilterOn: "선택한 즐겨찾기에 {{game}} 추가",
+		favoriteFilterOff: "선택한 즐겨찾기에서 {{game}} 제거",
 		favoriteFilterActive:
-			"{{game}}만 표시 중입니다. 즐겨찾기를 다시 누르거나 필터를 지우면 모든 게임이 표시됩니다.",
+			"선택한 즐겨찾기({{count}}개)를 표시합니다. 다시 클릭하면 제거되며, 필터 지우기로 모든 게임을 표시할 수 있습니다.",
 		favoriteFilterHint:
-			"즐겨찾기를 누르면 해당 게임만 표시됩니다. 다시 누르면 전체가 표시됩니다.",
+			"즐겨찾기를 클릭해 여러 개를 동시에 선택하세요. 선택은 지울 때까지 기억됩니다.",
 		favoriteFilterNoMatch:
-			"선택한 즐겨찾기가 현재 검색이나 필터에 의해 숨겨져 있습니다.",
+			"선택한 즐겨찾기가 현재 검색이나 필터에 의해 숨겨졌습니다.",
+		favoritesMultiTipTitle: "즐겨찾기 여러 개 선택",
+		favoritesMultiTipBody:
+			"즐겨찾기 칩을 클릭해 보기에 추가하고, 다시 클릭해 제거하세요. 여러 개를 동시에 선택한 채로 둘 수 있으며, 필터를 지우거나 모든 게임 보기를 선택할 때까지 이동과 재시작 후에도 유지됩니다.",
 		favoritesNoMatch: "현재 검색이나 필터와 일치하는 즐겨찾기가 없습니다.",
 		favoritesShowAll: "모든 게임 표시",
 		favoriteAdd: "{{game}}을(를) 즐겨찾기에 추가",
@@ -2270,8 +2366,98 @@ export const ko: TranslationCatalog = {
 
 		detailsScreenshotOpen: "{{game}} 스크린샷 미리보기",
 		detailsAbout: "게임 소개",
+		detailsAboutVideo: "동영상",
 		detailsFetched: "{{when}} 가져옴",
 		detailsSource: "출처: Steam 상점 (Valve)",
+		detailsFacts: "스토어 정보",
+		detailsPriceRegionTitle: "지역별 가격",
+		detailsPriceRegionHint:
+			"지역별 Steam 공개 가격입니다. 가격과 판매 여부는 변경될 수 있습니다.",
+		detailsPriceAddRegion: "다른 지역 추가…",
+		detailsPriceSearchRegion: "지역 검색…",
+		detailsPriceNoRegion: "일치하는 지역 없음",
+		detailsPriceUnavailable: "이 지역에서는 판매하지 않음",
+		detailsPriceFailed: "가격을 불러올 수 없음",
+		detailsPriceLocal: "내 지역",
+		detailsReviews: "평가 및 리뷰",
+		detailsAchievements: "업적",
+		detailsController: "컨트롤러 지원",
+		detailsControllerFull: "전체",
+		detailsControllerPartial: "부분",
+		detailsAgeRating: "연령 등급",
+		detailsDlcCount: "DLC {{count}}개",
+		detailsRequirements: "시스템 요구 사항",
+		detailsVideos: "동영상",
+		detailsPlayVideo: "동영상 재생",
+		videoPlay: "재생",
+		videoPause: "일시정지",
+		videoMute: "음소거",
+		videoUnmute: "음소거 해제",
+		videoVolume: "볼륨",
+		videoSeek: "탐색",
+		videoFullscreen: "전체 화면",
+		videoExitFullscreen: "전체 화면 종료",
+		detailsHelpAbout: "{{field}} 정보",
+		detailsFactsHelp:
+			"Steam이 제공하는 이 게임의 공식 정보: 유형, 출시일, 스튜디오, 장르, 기능, 플랫폼, 컨트롤러 지원, 업적, 연령 등급.",
+		detailsTypeHelp:
+			"이 상점 페이지에서 Steam이 판매하는 항목 — 게임, DLC, 데모 등.",
+		detailsReleasedHelp: "이 페이지의 Steam 출시일과 출시 예정 여부.",
+		detailsDevelopersHelp: "게임을 개발한 스튜디오.",
+		detailsPublishersHelp: "게임을 퍼블리싱하는 회사.",
+		detailsGenresHelp: "Steam 장르 태그 — 탐색, 필터, 추천에 사용됩니다.",
+		detailsCategoriesHelp:
+			"Steam 기능 태그. 싱글 플레이어, 협동, 업적, 클라우드 저장 등.",
+		detailsPlatformsHelp: "Steam 기준으로 이 버전이 실행되는 운영 체제.",
+		detailsControllerHelp:
+			"Steam이 컨트롤러 지원을 전체 또는 부분으로 표시하는지.",
+		detailsAchievementsHelp: "게임의 Steam 업적 수.",
+		detailsAgeRatingHelp:
+			"이 페이지의 Steam 요구 연령. 아래 기관들이 국가별 연령 등급을 제공합니다.",
+		detailsDlcCountHelp:
+			"Steam이 이 게임에 대해 표시하는 추가 다운로드 콘텐츠(무료 또는 유료).",
+		detailsReviewsHelp:
+			"평론 점수, 플레이어 추천, 공식 연령 등급. 서로 다른 것을 측정하므로 따로 표시합니다.",
+		detailsMetacriticHelp: "Metacritic 평론가 종합 점수(100점 만점).",
+		detailsRecommendationsHelp:
+			"게임을 추천한 Steam 사용자 수 — 비율이 아닌 수치입니다.",
+		detailsRatingsLabel: "연령 등급",
+		detailsRatingsHelp:
+			"국가 기관의 공식 연령 등급. USK는 독일, DEJUS는 브라질, Steam Germany는 Steam의 독일 자체 등급입니다.",
+		detailsContentNotes: "콘텐츠 참고",
+		detailsContentNotesHelp:
+			"연령 등급에 따른 콘텐츠 경고(폭력, 강한 언어 등).",
+		detailsLanguagesHelp:
+			"Steam이 게임 인터페이스와 자막용으로 표시하는 언어. 스피커 아이콘은 전체 음성 지원을 뜻합니다.",
+		detailsRequirementsHelp:
+			"Steam이 각 플랫폼에 대해 표시하는 최소 및 권장 하드웨어.",
+		detailsScreenshotsHelp:
+			"Steam 상점 페이지의 공식 스크린샷. 클릭하면 미리 보고 다운로드할 수 있습니다.",
+		detailsVideosHelp:
+			"Steam의 공식 트레일러. Vorynth 플레이어에서 전체 화면으로 재생됩니다.",
+		detailsEditionsHelp:
+			"Steam이 표시하는 구매 옵션 — 기본 게임과 상점 페이지에서 판매하는 에디션.",
+		detailsAboutHelp: "Steam에 게시된 퍼블리셔의 게임 설명.",
+		detailsSupportHelp: "게임 도움말을 받을 곳과 Steam의 법적, DRM, 계정 고지.",
+		detailsPriceRegionsHelp:
+			"지역별 Steam 공개 가격. 가격은 지역마다 다르며 계정 결제 가격과 다를 수 있습니다.",
+		detailsEditions: "구매 옵션",
+		detailsSupport: "지원",
+		detailsNotices: "공지",
+		detailsLegalNotice: "법적 공지",
+		detailsDrmNotice: "DRM 공지",
+		detailsAccountNotice: "계정 공지",
+		detailsFullAudio: "전체 오디오",
+		detailsVideoStreamOnly:
+			"Steam은 이 트레일러를 적응형 스트림으로 제공합니다. 저장하려면 상점 페이지를 여세요.",
+		detailsVideoUnavailable: "이 트레일러를 여기서 재생할 수 없습니다.",
+		settingsPriceRegion: "가격 지역",
+		settingsPriceRegionHint:
+			"게임 세부 정보에서 해당 지역의 Steam 공개 가격을 표시하고 표시하는 데 사용됩니다. Steam 가격은 국가마다 다릅니다.",
+		settingsPriceRegionSearch: "지역 검색…",
+		detailsPriceTooltip:
+			"US는 Steam의 기준 가격입니다. 표에서 내 지역({{region}})을 표시합니다. 설정 → 게임에서 변경하세요.",
+		detailsPriceTooltipLabel: "가격 및 지역 정보",
 		platformWindows: "Windows",
 		platformMac: "macOS",
 		platformLinux: "Linux",

@@ -229,6 +229,35 @@ export const fa: TranslationCatalog = {
 		showHeaderLabelsHint:
 			"متن کنار آیکون‌های تاریخچه، تم و اعلان‌ها در نوار بالا. برای سربرگ فشرده خاموش کنید.",
 		navigationTitle: "ناوبری",
+		navIconsTitle: "آیکون‌ها",
+		navIconsHint:
+			"انتخاب کنید در نوار کناری و محتوای صفحه چه آیکون‌هایی نمایش داده شود. تنظیمات و پروفایل جداگانه تنظیم می‌شوند؛ آیکون‌های نوار کناری به‌طور پیش‌فرض پنهان و آیکون‌های محتوا نمایان‌اند.",
+		sidebarIconsTitle: "آیکون‌های نوار کناری",
+		contentIconsTitle: "آیکون‌های محتوا",
+		navLayoutTitle: "منوی بخش‌ها",
+		navLayoutHint:
+			"انتخاب کنید منوی بخش‌های هر صفحه چگونه نمایش داده شود: نوار کناری، دکمه‌های عملیاتی، یا خودکار (نوار کناری در پنجره‌های بزرگ و دکمه‌ها در پنجره‌های باریک). تنظیمات و پروفایل جداگانه تنظیم می‌شوند.",
+		navLayoutAuto: "خودکار",
+		navLayoutSidebar: "نوار کناری",
+		navLayoutButtons: "دکمه‌های عملیاتی",
+		chipsTip:
+			"نکته: ۱٫۵ ثانیه نشانگر را روی یک بخش نگه دارید تا زیربخش‌هایش نمایش داده شود.",
+		chipsTipReset: "نمایش دوبارهٔ نکتهٔ منوی بخش‌ها",
+		searchBehaviorTitle: "جستجوی بخش‌ها",
+		searchBehaviorHint:
+			"رفتار جستجو در تنظیمات و پروفایل یکسان است. «دنبال کردن نتایج» کادر جستجو را می‌چسباند و با هر Enter بین نتایج می‌چرخد؛ «پرش به اولین نتیجه» یک‌بار اسکرول می‌کند و کادر را سر جایش می‌گذارد.",
+		searchBehaviorFollow: "دنبال کردن نتایج",
+		searchBehaviorJump: "پرش به اولین نتیجه",
+		searchMatchCounter: "{{current}} از {{total}}",
+		navIconsSettingsPage: "صفحهٔ تنظیمات",
+		navIconsProfilePage: "صفحهٔ پروفایل",
+		navIconsNone: "هیچ",
+		navIconsMain: "عنوان‌های اصلی",
+		navIconsSub: "زیرعنوان‌ها",
+		navIconsBoth: "هر دو",
+		navExpand: "باز کردن {{label}}",
+		navCollapse: "بستن {{label}}",
+
 		navSidebar: "نوار کناری",
 		navInpage: "داخل صفحه",
 		navigationHint:
@@ -399,6 +428,26 @@ export const fa: TranslationCatalog = {
 		fontFamily: "فونت",
 		fontDefault: "پیش‌فرض (Geist)",
 		fontSize: "اندازهٔ متن",
+		fontSizeHint:
+			"اندازهٔ کلی برای همهٔ اندازه‌های پنجره اعمال می‌شود. در حالت پیشرفته می‌توانید هر اندازهٔ پنجره را جدا تنظیم کنید؛ با تغییر آن، از مقدار کلی خارج می‌شود.",
+		fontSizeCompact: "فشرده (کمتر از ۶۴۰ پیکسل)",
+		fontSizeTablet: "تبلت (۶۴۰–۱۰۲۳ پیکسل)",
+		fontSizeDesktop: "دسکتاپ (۱۰۲۴–۱۹۱۹ پیکسل)",
+		fontSizeLarge: "بزرگ (۱۹۲۰ پیکسل به بالا)",
+		fontFamilyTip:
+			"فونت کلی برای همهٔ زبان‌های رابط اعمال می‌شود. در حالت پیشرفته می‌توانید برای هر زبان فونت جداگانه بگذارید؛ آن زبان دیگر از انتخاب کلی پیروی نمی‌کند.",
+		fontAdvanced: "فونت پیشرفتهٔ هر زبان",
+		fontAdvancedHint: "نمایش فونت اختصاصی برای هر زبان رابط.",
+		fontLanguageOverrides: "فونت زبان‌ها",
+		fontUseGlobal: "استفاده از فونت کلی",
+		fontSizeGlobal: "اندازهٔ متن کلی",
+		fontPx: "{{px}} پیکسل",
+		fontPxInput: "اندازهٔ متن پایه به پیکسل",
+		fontSizeAdvanced: "اندازه‌های پیشرفتهٔ هر اندازهٔ پنجره",
+		fontSizeAdvancedHint: "نمایش اندازهٔ متن جداگانه برای هر بازهٔ پنجره.",
+		fontFollowingGlobal: "پیروی از مقدار کلی",
+		fontCustom: "اختصاصی",
+		fontResetGlobal: "بازنشانی کلی",
 		fontSearch: "جستجوی فونت‌ها…",
 		fontImport: "وارد کردن فونت سفارشی",
 		fontReset: "بازنشانی",
@@ -504,6 +553,30 @@ export const fa: TranslationCatalog = {
 		ollamaDocs: "مستندات Ollama: ",
 		ollamaHostTip:
 			"Ollama یک ارائه‌دهندهٔ HOST است — مدل‌هایش ممکن است در زمان‌های مختلف متفاوت ارائه شوند؛ فهرست فعلی را در مستنداتش ببینید.",
+		opencodeDocs: "مدل‌های OpenCode: ",
+		opencodePlan: "طرح",
+		opencodeZen: "Zen",
+		opencodeGo: "Go",
+		opencodeZenHint:
+			"دسترسی پرداخت‌به‌ازای‌مصرف به مدل‌های Console. اعتبار را در کنسول OpenCode بخرید.",
+		opencodeGoHint:
+			"اشتراک با سقف‌های ماهانه. مصرف از سهمیهٔ Go شما کم می‌شود.",
+		opencodeFreeHint:
+			"مدل‌های رایگان Zen فقط داخل OpenCode کار می‌کنند؛ مدل‌های پرداختی و Go اینجا کار می‌کنند.",
+		test: "آزمایش",
+		testing: "در حال آزمایش…",
+		testOk: "در دسترس",
+		testFail: "در دسترس نیست — کلید/شبکه را بررسی کنید",
+		reasoningEffort: "شدت استدلال",
+		reasoningEffortHint:
+			"حالت پیش‌فرض هیچ شدتی نمی‌فرستد. فقط مدل‌های استدلالی از این استفاده می‌کنند.",
+		effortDefault: "پیش‌فرض",
+		effortMinimal: "حداقل",
+		effortLow: "کم",
+		effortMedium: "متوسط",
+		effortHigh: "زیاد",
+		effortXHigh: "خیلی زیاد",
+		effortMax: "حداکثر",
 	},
 	onboarding: {
 		welcome: "به Vorynth خوش آمدید",
@@ -1712,6 +1785,18 @@ export const fa: TranslationCatalog = {
 		breakdownLine: "{{requests}} درخواست · {{tokens}} توکن",
 		sinceHint:
 			"شمارش از {{date}}. وقتی ارائه‌دهنده فراداده را ارائه ندهد، شمار توکن‌ها تخمینی است (۴ کاراکتر ≈ ۱ توکن).",
+		opencodeGoTitle: "سهمیهٔ OpenCode Go",
+		opencodeRolling: "بازهٔ ۵ ساعته",
+		opencodeWeekly: "هفتگی",
+		opencodeMonthly: "ماهانه",
+		opencodeResets: "بازنشانی در {{date}}",
+		opencodeOk: "سالم",
+		opencodeRateLimited: "به سقف رسید",
+		opencodePercent: "{{used}}٪ مصرف‌شده · {{remaining}}٪ باقی‌مانده",
+		opencodeUsageUnavailable:
+			"مصرف در دسترس نیست — اتصال ارائه‌دهنده را بررسی کنید.",
+		opencodeZenNote:
+			"Zen پرداخت‌به‌ازای‌مصرف است. موجودی اعتبار را در کنسول OpenCode ببینید.",
 	},
 	retention: {
 		title: "حذف خودکار خبرهای قدیمی",
@@ -1907,6 +1992,7 @@ export const fa: TranslationCatalog = {
 		localArtworkNote:
 			"تصویر هنگام ورود دانلود نمی‌شود. برای هر بازی دنبال‌شده که خواستید، «دریافت تصویر» را بزنید (آنلاین).",
 		artworkAlt: "تصویر {{game}}",
+		artworkPreview: "تصویر بازی",
 		cachedBadge: "ذخیره‌شده",
 		unknownPublisher: "ناشر ثبت نشده",
 		noteCount: "{{count}} یادداشت",
@@ -2050,6 +2136,13 @@ export const fa: TranslationCatalog = {
 		imageRemaining: "{{remaining}} باقی‌مانده",
 		imageLoadFailed: "این تصویر بارگذاری نشد.",
 		imageReload: "بارگذاری دوباره",
+		imageZoomHint:
+			"برای بزرگ‌نمایی اسکرول کنید یا دو انگشت را باز کنید · برای جابه‌جایی بکشید · دوبار کلیک برای تغییر بزرگ‌نمایی",
+		imageViewerLabel:
+			"پیش‌نمایش تصویر. برای بزرگ‌نمایی اسکرول کنید یا دو انگشت را باز کنید، برای جابه‌جایی بکشید، با + یا − بزرگ‌نمایی کنید و با ۰ بازنشانی کنید.",
+		imageZoomIn: "بزرگ‌نمایی",
+		imageZoomOut: "کوچک‌نمایی",
+		imageZoomReset: "تناسب با تصویر",
 		imageCreditLine:
 			"{{game}} · {{note}} — منبع: Steam (Valve) · ذخیره‌شده با Vorynth",
 		imageSaved: "روی این دستگاه ذخیره شد",
@@ -2177,6 +2270,7 @@ export const fa: TranslationCatalog = {
 		aiHistoryHint:
 			"تحلیل‌های ارجاع‌شدهٔ ذخیره‌شده روی این دستگاه. یکی را باز کنید تا منابع و مبنای مقایسه را ببینید.",
 		aiFilterGame: "فیلتر بر اساس بازی",
+		aiFilterGamePlaceholder: "نام بازی، AppID یا نشانی Steam",
 		aiFilterProvider: "ارائه‌دهنده",
 		aiFilterType: "نوع",
 		aiHistoryError: "تاریخچهٔ بازی بارگذاری نشد.",
@@ -2220,14 +2314,17 @@ export const fa: TranslationCatalog = {
 		favoritesOnly: "فقط علاقه‌مندی‌ها",
 		favoritesEmpty:
 			"هنوز علاقه‌مندی ندارید. با ستارهٔ روی بازی آن را اینجا سنجاق کنید.",
-		favoriteFilterOn: "فقط {{game}} نشان داده شود",
-		favoriteFilterOff: "توقف نمایش فقط {{game}}",
+		favoriteFilterOn: "افزودن {{game}} به علاقه‌مندی‌های انتخاب‌شده",
+		favoriteFilterOff: "حذف {{game}} از علاقه‌مندی‌های انتخاب‌شده",
 		favoriteFilterActive:
-			"فقط {{game}} نمایش داده می‌شود. برای نمایش همه، دوباره روی علاقه‌مندی بزنید یا فیلترها را پاک کنید.",
+			"علاقه‌مندی‌های انتخاب‌شده نمایش داده می‌شوند ({{count}}). برای حذف، دوباره روی یکی کلیک کنید یا با پاک‌کردن فیلترها همه را نشان دهید.",
 		favoriteFilterHint:
-			"برای نمایش فقط یک بازی روی علاقه‌مندی آن بزنید؛ برای نمایش همه دوباره بزنید.",
+			"برای انتخاب چند مورد هم‌زمان روی علاقه‌مندی‌ها کلیک کنید. انتخاب تا پاک‌کردن آن به یاد می‌ماند.",
 		favoriteFilterNoMatch:
-			"علاقه‌مندی انتخاب‌شده با جست‌وجو یا فیلترهای فعلی پنهان شده است.",
+			"علاقه‌مندی‌های انتخاب‌شده با جستجو یا فیلترهای فعلی پنهان شده‌اند.",
+		favoritesMultiTipTitle: "چند علاقه‌مندی را با هم انتخاب کنید",
+		favoritesMultiTipBody:
+			"روی هر علاقه‌مندی کلیک کنید تا به نمایش اضافه شود؛ دوباره کلیک کنید تا حذف شود. چند مورد می‌توانند هم‌زمان انتخاب بمانند و انتخاب تا پاک‌کردن فیلترها یا انتخاب «نمایش همهٔ بازی‌ها» در رفت‌وآمد و اجرای دوباره حفظ می‌شود.",
 		favoritesNoMatch:
 			"هیچ علاقه‌مندی‌ای با جست‌وجو یا فیلترهای فعلی مطابقت ندارد.",
 		favoritesShowAll: "نمایش همهٔ بازی‌ها",
@@ -2300,8 +2397,102 @@ export const fa: TranslationCatalog = {
 
 		detailsScreenshotOpen: "پیش‌نمایش تصویر از {{game}}",
 		detailsAbout: "دربارهٔ این بازی",
+		detailsAboutVideo: "ویدیو",
 		detailsFetched: "دریافت‌شده در {{when}}",
 		detailsSource: "منبع: فروشگاه Steam (Valve)",
+		detailsFacts: "اطلاعات فروشگاه",
+		detailsPriceRegionTitle: "قیمت در منطقه‌ها",
+		detailsPriceRegionHint:
+			"قیمت عمومی فروشگاه Steam در هر منطقه. قیمت‌ها و موجودی تغییر می‌کنند.",
+		detailsPriceAddRegion: "افزودن منطقهٔ دیگر…",
+		detailsPriceSearchRegion: "جستجوی منطقه…",
+		detailsPriceNoRegion: "منطقه‌ای یافت نشد",
+		detailsPriceUnavailable: "در این منطقه فروخته نمی‌شود",
+		detailsPriceFailed: "قیمت در دسترس نیست",
+		detailsPriceLocal: "منطقهٔ شما",
+		detailsReviews: "نظرات و امتیازها",
+		detailsAchievements: "دستاوردها",
+		detailsController: "پشتیبانی از دسته",
+		detailsControllerFull: "کامل",
+		detailsControllerPartial: "جزئی",
+		detailsAgeRating: "ردهٔ سنی",
+		detailsDlcCount: "{{count}} DLC",
+		detailsRequirements: "حداقل سیستم موردنیاز",
+		detailsVideos: "ویدیوها",
+		detailsPlayVideo: "پخش ویدیو",
+		videoPlay: "پخش",
+		videoPause: "توقف",
+		videoMute: "بی‌صدا",
+		videoUnmute: "باصدا",
+		videoVolume: "صدا",
+		videoSeek: "جابه‌جایی",
+		videoFullscreen: "تمام‌صفحه",
+		videoExitFullscreen: "خروج از تمام‌صفحه",
+		detailsHelpAbout: "دربارهٔ {{field}}",
+		detailsFactsHelp:
+			"اطلاعات رسمی Steam برای این بازی: نوع، تاریخ انتشار، استودیوها، ژانرها، ویژگی‌ها، پلتفرم‌ها، پشتیبانی از دسته، دستاوردها و ردهٔ سنی.",
+		detailsTypeHelp:
+			"چیزی که Steam در این صفحه می‌فروشد — بازی، DLC، دمو یا مشابه آن.",
+		detailsReleasedHelp:
+			"تاریخ انتشار Steam برای این صفحه و اینکه هنوز در آینده منتشر می‌شود یا نه.",
+		detailsDevelopersHelp: "استودیوهایی که بازی را ساخته‌اند.",
+		detailsPublishersHelp: "شرکت‌هایی که بازی را منتشر می‌کنند.",
+		detailsGenresHelp: "برچسب‌های ژانر Steam — برای مرور، فیلتر و پیشنهادها.",
+		detailsCategoriesHelp:
+			"برچسب‌های ویژگی Steam، مثل تک‌نفره، همکاری، دستاوردها یا ذخیرهٔ ابری.",
+		detailsPlatformsHelp:
+			"سیستم‌عامل‌هایی که این نسخه روی آن‌ها اجرا می‌شود، به گفتهٔ Steam.",
+		detailsControllerHelp:
+			"اینکه Steam پشتیبانی کامل یا جزئی از دسته را گزارش می‌کند.",
+		detailsAchievementsHelp: "تعداد دستاوردهای Steam بازی.",
+		detailsAgeRatingHelp:
+			"سن لازم برای این صفحه از نظر Steam. نهادهای زیر ردهٔ سنی ملی می‌دهند.",
+		detailsDlcCountHelp:
+			"محتوای اضافی قابل‌دانلود که Steam برای این بازی فهرست می‌کند، رایگان یا پرداختی.",
+		detailsReviewsHelp:
+			"امتیاز منتقدان، پیشنهاد بازیکنان و رده‌های سنی رسمی. هر کدام چیز متفاوتی را می‌سنجند، پس جدا نشان داده می‌شوند.",
+		detailsMetacriticHelp: "امتیاز تجمیعی منتقدان Metacritic، از ۱۰۰.",
+		detailsRecommendationsHelp:
+			"تعداد کاربران Steam که بازی را پیشنهاد کرده‌اند — یک شمارش، نه درصد.",
+		detailsRatingsLabel: "رده‌های سنی",
+		detailsRatingsHelp:
+			"رده‌های سنی رسمی نهادهای ملی. USK آلمان، DEJUS برزیل و Steam Germany ردهٔ آلمانی خود Steam است.",
+		detailsContentNotes: "یادداشت‌های محتوا",
+		detailsContentNotesHelp:
+			"هشدارهای محتوا وابسته به رده‌های سنی، مثل خشونت یا الفاظ رکیک.",
+		detailsLanguagesHelp:
+			"زبان‌هایی که Steam برای رابط و زیرنویس بازی فهرست می‌کند؛ آیکون بلندگو یعنی صداگذاری کامل.",
+		detailsRequirementsHelp:
+			"سخت‌افزار حداقل و پیشنهادی که Steam برای هر پلتفرم فهرست می‌کند.",
+		detailsScreenshotsHelp:
+			"اسکرین‌شات‌های رسمی از صفحهٔ Steam. روی یکی کلیک کنید تا پیش‌نمایش ببینید و نسخه‌ای دانلود کنید.",
+		detailsVideosHelp:
+			"تریلرهای رسمی Steam. در پخش‌کنندهٔ Vorynth با تمام‌صفحه پخش می‌شوند.",
+		detailsEditionsHelp:
+			"گزینه‌های خرید Steam — بازی پایه و نسخه‌هایی که در صفحهٔ فروشگاه عرضه می‌شوند.",
+		detailsAboutHelp:
+			"توضیح خود ناشر دربارهٔ بازی، همان‌طور که در Steam منتشر شده.",
+		detailsSupportHelp:
+			"محل دریافت کمک برای بازی، به‌همراه اطلاعیه‌های حقوقی، DRM و حساب Steam.",
+		detailsPriceRegionsHelp:
+			"قیمت عمومی Steam در هر منطقه. قیمت‌ها منطقه‌ای‌اند و ممکن است با پرداخت حساب شما تفاوت داشته باشند.",
+		detailsEditions: "گزینه‌های خرید",
+		detailsSupport: "پشتیبانی",
+		detailsNotices: "اطلاعیه‌ها",
+		detailsLegalNotice: "اطلاعیهٔ حقوقی",
+		detailsDrmNotice: "اطلاعیهٔ DRM",
+		detailsAccountNotice: "اطلاعیهٔ حساب",
+		detailsFullAudio: "صداگذاری کامل",
+		detailsVideoStreamOnly:
+			"Steam این تریلر را به‌صورت استریم تطبیقی ارائه می‌دهد؛ برای ذخیره آن صفحهٔ فروشگاه را باز کنید.",
+		detailsVideoUnavailable: "این تریلر اینجا پخش نشد.",
+		settingsPriceRegion: "منطقهٔ قیمت",
+		settingsPriceRegionHint:
+			"در جزئیات بازی برای نمایش قیمت عمومی Steam در منطقهٔ شما و علامت‌گذاری آن استفاده می‌شود. قیمت‌های Steam در کشورها متفاوت است.",
+		settingsPriceRegionSearch: "جستجوی منطقه…",
+		detailsPriceTooltip:
+			"US قیمت پایهٔ Steam است. جدول منطقهٔ شما ({{region}}) را علامت می‌زند؛ آن را در تنظیمات ← بازی تغییر دهید.",
+		detailsPriceTooltipLabel: "دربارهٔ قیمت و منطقه",
 		platformWindows: "ویندوز",
 		platformMac: "macOS",
 		platformLinux: "لینوکس",

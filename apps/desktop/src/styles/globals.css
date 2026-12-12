@@ -209,15 +209,24 @@
 	}
 }
 
-/* v1.8.1 — large monitors: on a 1920px+ display, scale the whole UI up one
-   notch (the type scale is rem-based, so growing the root font-size grows
-   every font proportionally without breaking layout) and widen the content
-   column so a 32" screen isn't a narrow ribbon. */
+/* v1.8.1 — large monitors: widen the content column so a 32" screen isn't a
+   narrow ribbon. Text size is handled separately by the per-viewport font
+   scales in font-store.ts (--font-scale), which also scale line heights. */
 @media (min-width: 1920px) {
-	html {
-		font-size: 17px;
-	}
 	.max-w-max-content-width {
 		max-width: 1000px;
 	}
+}
+
+/* v1.8.6 — optional icons inside page content (Settings / Profile).
+   "main" = titles: section headings (h2) AND card headings (h3/h4), because
+   the section and the card are both titles; "sub" = icon-labelled rows inside
+   the cards (p.font-label with a leading icon). The data attribute is set on
+   the page's content column, never on the navigation, so sidebar icons keep
+   their own independent setting. Buttons keep their icons (they are actions). */
+[data-content-icons="none"] :is(h2, h3, h4) .material-symbols-outlined,
+[data-content-icons="none"] p.font-label .material-symbols-outlined,
+[data-content-icons="main"] p.font-label .material-symbols-outlined,
+[data-content-icons="sub"] :is(h2, h3, h4) .material-symbols-outlined {
+	display: none;
 }

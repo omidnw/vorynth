@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/Button";
@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { fetchProviderModels } from "@/features/llm/llm-api.js";
-import type { LlmModelCatalog } from "@vorynth/types";
+import type { LlmModelCatalog, LlmModelInfo } from "@vorynth/types";
 
 /**
  * Model picker (v1.8.5).
@@ -22,6 +22,7 @@ export function ModelPicker({
 	onChange,
 	hint,
 	error,
+	onSelectModel,
 }: {
 	/** Saved provider id — the model list needs it. Absent while adding. */
 	providerId?: string;
@@ -29,6 +30,12 @@ export function ModelPicker({
 	onChange: (value: string) => void;
 	hint?: string;
 	error?: string | null;
+	/**
+	 * v1.8.6 — reports the selected model's catalog metadata (or null when the
+	 * id isn't in a fetched catalog) so the form can offer exactly the
+	 * reasoning efforts the model advertises.
+	 */
+	onSelectModel?: (model: LlmModelInfo | null) => void;
 }) {
 	const { t } = useTranslation();
 	const [open, setOpen] = useState(false);
@@ -41,6 +48,9 @@ export function ModelPicker({
 		() => data?.models.find((model) => model.id === value) ?? null,
 		[data, value],
 	);
+	useEffect(() => {
+		onSelectModel?.(selected);
+	}, [selected, onSelectModel]);
 	const textCount =
 		data?.models.filter((model) => model.textGeneration).length ?? 0;
 

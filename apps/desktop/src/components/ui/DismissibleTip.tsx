@@ -16,6 +16,7 @@ import {
 export function DismissibleTip({
 	id,
 	icon = "tips_and_updates",
+	compact = false,
 	children,
 	className,
 }: {
@@ -23,6 +24,8 @@ export function DismissibleTip({
 	id: string;
 	/** Material Symbols icon name. Defaults to "tips_and_updates". */
 	icon?: string;
+	/** Tighter padding for tips embedded in bars/rows. */
+	compact?: boolean;
 	children: ReactNode;
 	className?: string;
 }) {
@@ -45,7 +48,8 @@ export function DismissibleTip({
 	return (
 		<div
 			className={cn(
-				"flex items-start gap-3 rounded border-s-2 border-s-secondary bg-surface-container-low p-4",
+				"flex items-start gap-3 rounded border-s-2 border-s-secondary bg-surface-container-low",
+				compact ? "p-2" : "p-4",
 				className,
 			)}
 		>

@@ -5,6 +5,7 @@ import { GhostCard } from "@/components/ui/GhostCard";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { GameFilters } from "@/features/gaming/GameFilters.js";
 import {
 	countActiveGameFilters,
@@ -82,17 +83,19 @@ export function FollowingNav({
 	const sort = prefs.following.sort;
 	const filters = prefs.following.filters;
 	const favoritesOnly = prefs.following.favoritesOnly;
-	const favoriteGameId = prefs.following.favoriteGameId;
+	const favoriteGameIds = prefs.following.favoriteGameIds;
+	const selectedFavoriteIds = useMemo(
+		() => new Set(favoriteGameIds),
+		[favoriteGameIds],
+	);
 	const setSort = (value: SortKey) => updateFollowing({ sort: value });
 	const setFilters = (next: GameFilterState) =>
 		updateFollowing({ filters: next });
 	const clearFilters = () =>
 		updateFollowing({
 			filters: { ...EMPTY_GAME_FILTERS },
-			favoriteGameId: null,
+			favoriteGameIds: [],
 		});
-	const favoriteGame =
-		(games ?? []).find((game) => game.appId === favoriteGameId) ?? null;
 	const toggleFavoriteFilter = (game: GamingGame) => {
 		onSelect(game.appId);
 		toggleFavoriteGame(game.appId);
@@ -102,7 +105,7 @@ export function FollowingNav({
 
 	useEffect(() => {
 		setVisibleCount(PAGE_SIZE);
-	}, [term, sort, filters, favoritesOnly]);
+	}, [term, sort, filters, favoritesOnly, favoriteGameIds]);
 
 	// The pinned strip always shows every favorite, independent of the current
 	// search/filter, so a favorite stays reachable from anywhere on the page.
@@ -112,11 +115,15 @@ export function FollowingNav({
 	);
 
 	useEffect(() => {
-		// Wait for the followed list before judging a stored favorite missing.
-		if (!favoriteGameId || !games) return;
-		if (games.some((game) => game.appId === favoriteGameId)) return;
-		updateFollowing({ favoriteGameId: null });
-	}, [favoriteGameId, games, updateFollowing]);
+		// Wait for the followed list before judging stored favorites missing;
+		// drop only the IDs that no longer exist (a favorite was unfollowed).
+		if (favoriteGameIds.length === 0 || !games) return;
+		const known = new Set(games.map((game) => game.appId));
+		const kept = favoriteGameIds.filter((id) => known.has(id));
+		if (kept.length !== favoriteGameIds.length) {
+			updateFollowing({ favoriteGameIds: kept });
+		}
+	}, [favoriteGameIds, games, updateFollowing]);
 
 	const filtered = useMemo(() => {
 		const all = games ?? [];
@@ -140,14 +147,23 @@ export function FollowingNav({
 		const pinned = favoritesOnly
 			? searched.filter((game) => game.favorite)
 			: searched;
-		const oneFavorite = favoriteGameId
-			? pinned.filter((game) => game.appId === favoriteGameId)
-			: pinned;
-		const scoped = oneFavorite.filter((game) =>
+		const selectedFavorites =
+			favoriteGameIds.length > 0
+				? pinned.filter((game) => selectedFavoriteIds.has(game.appId))
+				: pinned;
+		const scoped = selectedFavorites.filter((game) =>
 			gameMatchesFilters(game.meta, filters),
 		);
 		return sortGames(scoped, sort);
-	}, [games, query, filters, favoritesOnly, favoriteGameId, sort]);
+	}, [
+		games,
+		query,
+		filters,
+		favoritesOnly,
+		favoriteGameIds,
+		selectedFavoriteIds,
+		sort,
+	]);
 	// An active filter is a precise query, so show every match instead of
 	// hiding some behind Load More. Unfiltered browsing keeps its 10-card page.
 	const filtering = favoritesOnly || countActiveGameFilters(filters) > 0;
@@ -248,7 +264,7 @@ export function FollowingNav({
 							value={filters}
 							onChange={setFilters}
 							onClear={clearFilters}
-							extraActive={favoriteGameId ? 1 : 0}
+							extraActive={favoriteGameIds.length > 0 ? 1 : 0}
 						/>
 						<div>
 							<Button
@@ -298,41 +314,58 @@ export function FollowingNav({
 						) : (
 							<>
 								<ul role="list" className="flex flex-wrap gap-2">
-									{favorites.map((game) => (
-										<li key={game.appId} className="min-w-0">
-											<button
-												type="button"
-												onClick={() => toggleFavoriteFilter(game)}
-												aria-pressed={favoriteGameId === game.appId}
-												title={
-													favoriteGameId === game.appId
-														? t("gaming.favoriteFilterOff", {
-																game: game.title,
-															})
-														: t("gaming.favoriteFilterOn", {
-																game: game.title,
-															})
-												}
-												className={
-													favoriteGameId === game.appId
-														? "flex max-w-full items-center gap-1.5 rounded-full border border-primary bg-primary-container px-2.5 py-0.5 font-label text-label-sm text-on-primary-container"
-														: "flex max-w-full items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary"
-												}
-											>
-												<Icon
-													name="star"
-													fill
-													className="shrink-0 text-[13px] text-secondary"
-												/>
-												<span className="truncate">{game.title}</span>
-											</button>
-										</li>
-									))}
+									{favorites.map((game) => {
+										const selectedFavorite = selectedFavoriteIds.has(
+											game.appId,
+										);
+										return (
+											<li key={game.appId} className="min-w-0">
+												<Tooltip
+													label={
+														selectedFavorite
+															? t("gaming.favoriteFilterOff", {
+																	game: game.title,
+																})
+															: t("gaming.favoriteFilterOn", {
+																	game: game.title,
+																})
+													}
+													wrap
+												>
+													<button
+														type="button"
+														onClick={() => toggleFavoriteFilter(game)}
+														aria-pressed={selectedFavorite}
+														className={
+															selectedFavorite
+																? "flex max-w-full items-center gap-1.5 rounded-full border border-primary bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface ring-2 ring-primary/40"
+																: "flex max-w-full items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-2.5 py-0.5 font-label text-label-sm text-on-surface hover:border-primary"
+														}
+													>
+														<Icon
+															name={selectedFavorite ? "star" : "star_border"}
+															fill={selectedFavorite}
+															className="shrink-0 text-[13px] text-secondary"
+														/>
+														<span className="truncate">{game.title}</span>
+													</button>
+												</Tooltip>
+											</li>
+										);
+									})}
 								</ul>
+								<GamingTip
+									id={GAMING_TIP_IDS.favoriteSelection}
+									title={t("gaming.favoritesMultiTipTitle")}
+									icon="stars"
+									className="mt-3"
+								>
+									{t("gaming.favoritesMultiTipBody")}
+								</GamingTip>
 								<p className="mt-2 font-body text-body-sm text-on-tertiary-container">
-									{favoriteGame
+									{favoriteGameIds.length > 0
 										? t("gaming.favoriteFilterActive", {
-												game: favoriteGame.title,
+												count: favoriteGameIds.length,
 											})
 										: t("gaming.favoriteFilterHint")}
 								</p>
@@ -343,7 +376,7 @@ export function FollowingNav({
 					{filtered.length === 0 ? (
 						<GhostCard className="flex flex-col items-start gap-2">
 							<p className="font-label text-label-md text-on-surface">
-								{favoriteGameId
+								{favoriteGameIds.length > 0
 									? t("gaming.favoriteFilterNoMatch")
 									: favoritesOnly
 										? t("gaming.favoritesNoMatch")

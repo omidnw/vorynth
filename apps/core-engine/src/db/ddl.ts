@@ -556,6 +556,9 @@ export const ADDITIVE_DDLS = [
 	// v1.8.5 — user-owned favorite pin for followed games (the Favorites strip
 	// and its filter). Additive; never derived from a provider signal.
 	"ALTER TABLE gaming_games ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0",
+	// v1.8.6 — OpenCode reasoning effort. Nullable: NULL means the provider's own
+	// default (no effort field is sent). Only OpenCode surfaces this in the UI.
+	"ALTER TABLE llm_providers ADD COLUMN reasoning_effort TEXT",
 ];
 
 /** Seed defaults the freshly migrated database needs to operate. */

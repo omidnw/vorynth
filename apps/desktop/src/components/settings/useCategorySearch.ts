@@ -11,6 +11,13 @@ import { useEffect, useState } from "react";
  *  - derived `dimmedIds` (categories with zero visible sections) and a
  *    `noResults` flag for the empty-query-result state.
  */
+/** Section-search behavior shared by Settings and Profile. */
+export type SectionSearchMode = "follow" | "jump";
+
+export function readSectionSearchMode(value: unknown): SectionSearchMode {
+	return value === "jump" ? "jump" : "follow";
+}
+
 export interface CategorySearchInput {
 	id: string;
 	search: string;
@@ -29,6 +36,11 @@ export interface CategorySearchState {
 	activeId: string;
 	/** Set the active category and scroll its section into view. */
 	select: (id: string) => void;
+	/**
+	 * Scroll to one sub-section (an `id` or a `data-search-id` card) without
+	 * changing which category is active — used by the rail's sub-links.
+	 */
+	selectItem: (id: string) => void;
 	/**
 	 * Scroll the FIRST matching category into view. Called on Enter / the
 	 * search button — typing only dims + rings matches; it never yanks the
@@ -91,6 +103,15 @@ export function useCategorySearch(
 		const el = document.getElementById(id);
 		if (el && typeof el.scrollIntoView === "function") {
 			el.scrollIntoView({ behavior: "smooth" });
+		}
+	};
+
+	const selectItem = (id: string) => {
+		const el =
+			document.getElementById(id) ??
+			document.querySelector(`[data-search-id="${id}"]`);
+		if (el && typeof el.scrollIntoView === "function") {
+			el.scrollIntoView({ behavior: "smooth", block: "start" });
 		}
 	};
 
@@ -158,6 +179,7 @@ export function useCategorySearch(
 		setQuery,
 		activeId,
 		select,
+		selectItem,
 		focusFirstMatch,
 		dimmedIds:
 			normalized === ""

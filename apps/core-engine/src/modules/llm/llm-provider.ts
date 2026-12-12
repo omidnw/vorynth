@@ -1,12 +1,32 @@
-import type { LlmModelInfo } from "@vorynth/types";
+import type { LlmModelInfo, OpenCodeUsage } from "@vorynth/types";
 
-export type LlmProviderKind = "gemini" | "openai" | "anthropic" | "ollama";
+export type LlmProviderKind =
+	| "gemini"
+	| "openai"
+	| "anthropic"
+	| "ollama"
+	// v1.8.6 — OpenCode Zen / Go (OpenAI-compatible endpoint).
+	| "opencode";
 
 /** Settings a concrete provider needs to be constructed. */
 export interface ProviderConstructorOpts {
 	apiKey?: string;
 	model?: string;
 	baseUrl?: string;
+	/**
+	 * v1.8.6 — reasoning effort ("low", "medium", "high", …). Undefined or
+	 * "default" means send no effort field (the provider's own default).
+	 */
+	reasoningEffort?: string;
+}
+
+/** Provider-level usage snapshot (v1.8.6 — OpenCode Go allowance meters). */
+export interface ProviderUsageSnapshot {
+	/** "zen" | "go" for OpenCode; null for providers without metering. */
+	plan: "zen" | "go" | null;
+	meters: OpenCodeUsage | null;
+	/** Why meters are unavailable (kept free of URLs/secrets). */
+	error: string | null;
 }
 
 /**
@@ -51,6 +71,13 @@ export interface LlmProvider {
 	 * falls back to manual entry.
 	 */
 	listModels?(): Promise<LlmModelInfo[]>;
+
+	/**
+	 * Usage/allowance lookup (v1.8.6). Only OpenCode Go exposes metered
+	 * allowance windows; every other provider omits this and the Usage panel
+	 * shows nothing extra.
+	 */
+	usage?(): Promise<ProviderUsageSnapshot>;
 
 	/**
 	 * Generate an intelligence insight for one article's content.

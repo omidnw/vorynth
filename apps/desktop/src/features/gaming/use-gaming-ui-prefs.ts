@@ -47,8 +47,12 @@ export interface GamingFollowingPrefs {
 	sort: FollowingSort;
 	filters: GameFilterState;
 	favoritesOnly: boolean;
-	/** Pinned game the list is narrowed to (clicked favorite), if any. */
-	favoriteGameId: string | null;
+	/**
+	 * Pinned games the list is narrowed to (clicked favorites). Multi-select:
+	 * every chosen favorite stays selected until it is clicked again or the
+	 * filters are cleared, so the view survives navigation and restarts.
+	 */
+	favoriteGameIds: string[];
 }
 
 export interface GamingLibraryPrefs {
@@ -101,7 +105,7 @@ export const DEFAULT_GAMING_UI_PREFS: GamingUiPrefs = {
 		sort: "title-asc",
 		filters: EMPTY_GAME_FILTERS,
 		favoritesOnly: false,
-		favoriteGameId: null,
+		favoriteGameIds: [],
 	},
 	library: { sort: "title-asc", filters: EMPTY_GAME_FILTERS },
 	selectedGame: null,
@@ -126,6 +130,33 @@ function readFilters(value: unknown): GameFilterState {
 	return out as unknown as GameFilterState;
 }
 
+/**
+ * Read the selected favorites. v1.8.5 stored one `favoriteGameId`; v1.8.6
+ * stores a list. The legacy value is migrated on read so an existing selection
+ * survives the upgrade, and duplicates/empty values are ignored.
+ */
+function readFavoriteIds(following: Record<string, unknown> | null): string[] {
+	const out: string[] = [];
+	const stored = following?.favoriteGameIds;
+	if (Array.isArray(stored)) {
+		for (const value of stored) {
+			if (
+				typeof value === "string" &&
+				value.length > 0 &&
+				!out.includes(value)
+			) {
+				out.push(value);
+			}
+		}
+	} else if (
+		typeof following?.favoriteGameId === "string" &&
+		following.favoriteGameId.length > 0
+	) {
+		out.push(following.favoriteGameId);
+	}
+	return out.slice(0, 100);
+}
+
 function readPrefs(value: unknown): GamingUiPrefs {
 	const stored = asRecord(value);
 	if (!stored) return DEFAULT_GAMING_UI_PREFS;
@@ -141,11 +172,7 @@ function readPrefs(value: unknown): GamingUiPrefs {
 				: DEFAULT_GAMING_UI_PREFS.following.sort,
 			filters: readFilters(following?.filters),
 			favoritesOnly: following?.favoritesOnly === true,
-			favoriteGameId:
-				typeof following?.favoriteGameId === "string" &&
-				following.favoriteGameId
-					? following.favoriteGameId
-					: null,
+			favoriteGameIds: readFavoriteIds(following),
 		},
 		library: {
 			sort: LIBRARY_SORTS.includes(librarySort as LibrarySort)
@@ -257,18 +284,20 @@ export function useGamingUiPrefs() {
 		[queryClient, update],
 	);
 
-	/** Toggle the favorite-game filter from the latest cached state (safe
-	 * against a stale render when the chip is clicked twice quickly). */
+	/** Add/remove one favorite from the selection, from the latest cached state
+	 * (safe against a stale render when chips are clicked quickly). */
 	const toggleFavoriteGame = useCallback(
 		(appId: string) => {
 			const current = prefsFromSettings(
 				queryClient.getQueryData<AppSettings>(["app-settings"]),
 			);
-			const favoriteGameId =
-				current.following.favoriteGameId === appId ? null : appId;
+			const selected = current.following.favoriteGameIds;
+			const favoriteGameIds = selected.includes(appId)
+				? selected.filter((id) => id !== appId)
+				: [...selected, appId];
 			update({
 				selectedGame: appId,
-				following: { ...current.following, favoriteGameId },
+				following: { ...current.following, favoriteGameIds },
 			});
 		},
 		[queryClient, update],

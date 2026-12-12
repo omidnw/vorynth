@@ -1,12 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { UsageSummary } from "@vorynth/types";
+import type {
+	LlmProviderUsage,
+	OpenCodeUsageMeter,
+	UsageSummary,
+} from "@vorynth/types";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { DomainTag } from "@/components/ui/Badge";
 import { GhostCard } from "@/components/ui/GhostCard";
 import { fetchUsage, resetUsage } from "@/features/llm/usage-api.js";
-import { fetchStatus } from "@/features/llm/llm-api.js";
+import {
+	fetchProviderUsage,
+	fetchProviders,
+	fetchStatus,
+} from "@/features/llm/llm-api.js";
 
 /**
  * Usage panel (Settings) — token + request spend across the engine's history.
@@ -33,6 +41,31 @@ export function UsageSection() {
 		queryKey: ["llm-status"],
 		queryFn: fetchStatus,
 		refetchInterval: 5_000,
+	});
+	// v1.8.6 — OpenCode Go publishes allowance meters; show them beside the
+	// token totals. Zen is pay-as-you-go and has no metered windows.
+	const { data: providers = [] } = useQuery({
+		queryKey: ["llm-providers"],
+		queryFn: fetchProviders,
+		staleTime: 30_000,
+	});
+	// Prefer a Go provider when one exists; otherwise show the Zen note.
+	const openCodeProviders = providers.filter(
+		(p) => p.enabled && p.kind === "opencode",
+	);
+	const goProvider = openCodeProviders.find((p) =>
+		/\/inference\/go(?:\/|$)/i.test(p.baseUrl ?? ""),
+	);
+	const openCodeProvider = goProvider ?? openCodeProviders[0];
+	const {
+		data: goUsage,
+		refetch: refetchGoUsage,
+		isFetching: goUsageFetching,
+	} = useQuery<LlmProviderUsage>({
+		queryKey: ["llm-provider-usage", goProvider?.id],
+		queryFn: () => fetchProviderUsage(goProvider!.id),
+		enabled: Boolean(goProvider),
+		refetchInterval: 60_000,
 	});
 	const reset = useMutation({
 		mutationFn: resetUsage,
@@ -109,6 +142,60 @@ export function UsageSection() {
 				<Breakdown title={t("usage.byProvider")} data={u.byProvider} />
 			</div>
 
+			{openCodeProvider ? (
+				<div className="mt-6 rounded border border-outline-variant p-4">
+					<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+						<p className="flex items-center gap-2 font-label text-label-sm uppercase tracking-widest text-on-surface-variant">
+							<Icon name="workspace_premium" className="text-base" />
+							{goProvider
+								? t("usage.opencodeGoTitle")
+								: `OpenCode ${t("provider.opencodeZen")}`}
+						</p>
+						{goProvider ? (
+							<Button
+								variant="ghost"
+								size="sm"
+								icon="refresh"
+								onClick={() => void refetchGoUsage()}
+								disabled={goUsageFetching}
+							>
+								{t("provider.refreshModels")}
+							</Button>
+						) : null}
+					</div>
+					{goProvider ? (
+						goUsage?.meters ? (
+							<div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+								<UsageMeter
+									label={t("usage.opencodeRolling")}
+									meter={goUsage.meters.rolling}
+								/>
+								<UsageMeter
+									label={t("usage.opencodeWeekly")}
+									meter={goUsage.meters.weekly}
+								/>
+								<UsageMeter
+									label={t("usage.opencodeMonthly")}
+									meter={goUsage.meters.monthly}
+								/>
+							</div>
+						) : goUsage?.error ? (
+							<p className="font-body text-body-sm text-error">
+								{t("usage.opencodeUsageUnavailable")}
+							</p>
+						) : (
+							<p className="font-body text-body-sm text-on-tertiary-container">
+								{t("usage.noData")}
+							</p>
+						)
+					) : (
+						<p className="font-body text-body-sm text-on-surface-variant">
+							{t("usage.opencodeZenNote")}
+						</p>
+					)}
+				</div>
+			) : null}
+
 			<p className="mt-4 font-mono text-[11px] text-on-tertiary-container">
 				{t("usage.sinceHint", {
 					date: new Date(u.windowStart).toLocaleDateString(),
@@ -182,6 +269,58 @@ function Breakdown({
 					))}
 				</div>
 			)}
+		</div>
+	);
+}
+
+/**
+ * One OpenCode Go allowance window (v1.8.6). The API reports the *used* share,
+ * so the bar fills with usage and the line states used vs. remaining.
+ */
+function UsageMeter({
+	label,
+	meter,
+}: {
+	label: string;
+	meter: OpenCodeUsageMeter;
+}) {
+	const { t } = useTranslation();
+	const used = Math.max(0, Math.min(100, meter.percent));
+	const remaining = Math.max(0, 100 - used);
+	const limited = meter.status === "rate-limited";
+	const resets = meter.resetsAt
+		? new Date(meter.resetsAt).toLocaleString()
+		: "";
+	return (
+		<div className="border-s-2 border-s-outline-variant ps-3">
+			<p className="font-label text-label-sm uppercase tracking-widest text-on-tertiary-container">
+				{label}
+			</p>
+			<div className="mt-2 h-1.5 overflow-hidden rounded bg-surface-container-high">
+				<div
+					className={`h-full ${limited ? "bg-error" : "bg-secondary"}`}
+					style={{ width: `${used}%` }}
+				/>
+			</div>
+			<p className="mt-1 font-mono text-[11px] text-on-tertiary-container">
+				{t("usage.opencodePercent", { used, remaining })}
+			</p>
+			<p
+				className={`mt-0.5 flex items-center gap-1 font-mono text-[11px] ${
+					limited ? "text-error" : "text-on-tertiary-container"
+				}`}
+			>
+				<Icon
+					name={limited ? "error" : "check_circle"}
+					className="text-[13px]"
+				/>
+				{limited ? t("usage.opencodeRateLimited") : t("usage.opencodeOk")}
+			</p>
+			{resets ? (
+				<p className="font-mono text-[11px] text-on-tertiary-container">
+					{t("usage.opencodeResets", { date: resets })}
+				</p>
+			) : null}
 		</div>
 	);
 }

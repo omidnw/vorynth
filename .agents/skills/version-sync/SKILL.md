@@ -32,6 +32,7 @@ The version has exactly **one source of truth**: root `package.json`. Everything
    packages/types/src/index.ts               → VORYNTH_VERSION constant
    apps/core-engine/package.json
    apps/desktop/package.json
+   apps/landing/package.json
    apps/desktop/src-tauri/tauri.conf.json     → "version"
    apps/desktop/src-tauri/Cargo.toml          → version = "..."
    ```
@@ -47,8 +48,8 @@ The version has exactly **one source of truth**: root `package.json`. Everything
 
 ## Rules
 
-- Root `package.json` is edited by hand; **everything else via the script** — never edit the 5 targets directly.
-- The landing page is auto-synced via `@vorynth/types` — never hardcode a version in `apps/landing`; only the `CODENAME` string is hand-maintained.
+- Root `package.json` is edited by hand; **everything else via the script** — never edit the 6 targets directly.
+- The landing page displays the version from `@vorynth/types` (`apps/landing/src/content.ts`) and its `package.json` version is synced by the script — never hardcode either; only the `CODENAME` string is hand-maintained.
 - No version change is too small to sync — drift is how stale versions get shipped.
 
 ## Common mistakes (gotchas)

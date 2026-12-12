@@ -74,7 +74,7 @@ export function GamingHistoryPage() {
 					icon="search"
 					value={game}
 					onChange={(event) => setGame(event.target.value)}
-					placeholder={t("gaming.aiFilterGame")}
+					placeholder={t("gaming.aiFilterGamePlaceholder")}
 					aria-label={t("gaming.aiFilterGame")}
 				/>
 				<Select

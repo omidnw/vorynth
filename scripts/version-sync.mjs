@@ -18,6 +18,7 @@
  *   packages/types/src/index.ts         → VORYNTH_VERSION constant
  *   apps/core-engine/package.json       → version field
  *   apps/desktop/package.json           → version field
+ *   apps/landing/package.json           → version field
  *   apps/desktop/src-tauri/tauri.conf.json → version field
  *   apps/desktop/src-tauri/Cargo.toml   → version = "..."
  *
@@ -94,6 +95,17 @@ const TARGETS = [
 		},
 		{
 			path: "apps/desktop/package.json",
+			patch(content) {
+				return replaceOnce(
+					content,
+					/"version": "\d+\.\d+\.\d+"/,
+					`"version": "${VERSION}"`,
+					this.path,
+				);
+			},
+		},
+		{
+			path: "apps/landing/package.json",
 			patch(content) {
 				return replaceOnce(
 					content,

@@ -3,6 +3,7 @@ import type {
 	LlmModelCatalog,
 	LlmProviderConfig,
 	LlmProviderKind,
+	LlmProviderUsage,
 } from "@vorynth/types";
 
 export type ProviderKeyStatus = "ok" | "missing" | "undecryptable";
@@ -16,6 +17,8 @@ export interface ProviderRow {
 	keyStatus: ProviderKeyStatus;
 	defaultModel: string | null;
 	baseUrl: string | null;
+	/** v1.8.6 — reasoning effort; null = provider default. */
+	reasoningEffort: string | null;
 	enabled: boolean;
 }
 
@@ -30,6 +33,7 @@ export async function saveProvider(input: {
 	apiKey?: string;
 	defaultModel?: string;
 	baseUrl?: string;
+	reasoningEffort?: string | null;
 	enabled?: boolean;
 }): Promise<ProviderRow> {
 	return apiFetch<ProviderRow>("/llm/providers", {
@@ -61,11 +65,32 @@ export async function verifyProvider(): Promise<{
 	});
 }
 
+/** v1.8.6 — test one saved provider without switching the active one. */
+export async function verifyProviderById(
+	id: string,
+): Promise<{ ok: boolean; kind: LlmProviderKind }> {
+	return apiFetch<{ ok: boolean; kind: LlmProviderKind }>(
+		`/llm/providers/${encodeURIComponent(id)}/verify`,
+		{ method: "POST", body: JSON.stringify({}) },
+	);
+}
+
+/** v1.8.6 — OpenCode Go allowance meters for one saved provider. */
+export async function fetchProviderUsage(
+	id: string,
+): Promise<LlmProviderUsage> {
+	return apiFetch<LlmProviderUsage>(
+		`/llm/providers/${encodeURIComponent(id)}/usage`,
+	);
+}
+
 // ── Status ───────────────────────────────────────────────────────────────────
 
 export interface LlmStatus {
 	configured: boolean;
 	providerKind: string | null;
+	/** v1.8.6 — the provider row the engine actually resolves as active. */
+	activeProviderId: string | null;
 	/** Live rate-limiter state from the engine (VORYNTH_LLM_RPM / SPACING_MS drive it). */
 	rateLimit: { capacity: number; inFlight: number; spacingMs: number };
 	/** Why the LLM isn't usable, when not configured. */

@@ -10,10 +10,13 @@ import {
 import { ConfigService } from "@nestjs/config";
 import { eq } from "drizzle-orm";
 import { DatabaseService } from "../../db/database.service.js";
-import { llmProviders as llmProvidersTable } from "../../db/schema.js";
+import {
+	appSettings,
+	llmProviders as llmProvidersTable,
+} from "../../db/schema.js";
 import { CryptoService } from "../crypto/crypto.service.js";
 import { HistoryService } from "../history/history.service.js";
-import type { LlmModelCatalog } from "@vorynth/types";
+import type { LlmModelCatalog, LlmProviderUsage } from "@vorynth/types";
 import type {
 	AnalyzeInput,
 	GenerateInput,
@@ -23,10 +26,17 @@ import type {
 	ProviderConstructorOpts,
 } from "./llm-provider.js";
 import { AnthropicProvider } from "./providers/anthropic-provider.js";
-import { fallbackModels } from "./providers/model-tags.js";
+import {
+	fallbackModels,
+	opencodeFallbackModels,
+} from "./providers/model-tags.js";
 import { GeminiProvider } from "./providers/gemini-provider.js";
 import { OllamaProvider } from "./providers/ollama-provider.js";
 import { OpenAiProvider } from "./providers/openai-provider.js";
+import {
+	OpenCodeProvider,
+	openCodePlan,
+} from "./providers/opencode-provider.js";
 import { RateLimiter } from "./rate-limiter.js";
 import { UsageService } from "./usage.service.js";
 
@@ -177,6 +187,21 @@ export class LlmService implements OnModuleInit {
 		return this.getActive()?.kind ?? "none";
 	}
 
+	/**
+	 * The `llm_providers.id` the engine actually resolved as active (v1.8.6).
+	 * Null when no provider is usable, or when the active provider comes from
+	 * the env-var fallback (`rowId: "env"`), which has no Settings row.
+	 *
+	 * Settings previously guessed "the first enabled provider", so clicking
+	 * Set active changed the engine but left the wrong row highlighted.
+	 */
+	get activeProviderRowId(): string | null {
+		const active = this.getActive();
+		if (!active) return null;
+		const rowId = this.cached?.rowId ?? null;
+		return rowId && rowId !== "env" ? rowId : null;
+	}
+
 	// ── mode ───────────────────────────────────────────────────────────────────
 
 	/**
@@ -222,7 +247,16 @@ export class LlmService implements OnModuleInit {
 
 	/** Set which provider is active (only one at a time). */
 	setActiveProviderId(id: string | null): void {
-		this.history.setSetting("engine.activeProviderId", id);
+		if (id === null) {
+			// `app_settings.value` is NOT NULL, so clearing means deleting the
+			// row — the getter then falls back to "most recent enabled".
+			this.db.db
+				.delete(appSettings)
+				.where(eq(appSettings.key, "engine.activeProviderId"))
+				.run();
+		} else {
+			this.history.setSetting("engine.activeProviderId", id);
+		}
 		this.invalidate();
 	}
 
@@ -373,6 +407,7 @@ export class LlmService implements OnModuleInit {
 			encrypted_api_key: string | null;
 			default_model: string | null;
 			base_url: string | null;
+			reasoning_effort: string | null;
 		}>;
 
 		// 1. Try the user's explicitly selected provider first.
@@ -408,10 +443,12 @@ export class LlmService implements OnModuleInit {
 		encrypted_api_key: string | null;
 		default_model: string | null;
 		base_url: string | null;
+		reasoning_effort: string | null;
 	}): { provider: LlmProvider; rowId: string } | null {
 		const opts: ProviderConstructorOpts = {
 			model: row.default_model ?? undefined,
 			baseUrl: row.base_url ?? undefined,
+			reasoningEffort: row.reasoning_effort ?? undefined,
 		};
 		if (row.encrypted_api_key) {
 			try {
@@ -456,6 +493,16 @@ export class LlmService implements OnModuleInit {
 						baseUrl: opts.baseUrl,
 						model: opts.model,
 						apiKey: opts.apiKey,
+					});
+				case "opencode":
+					// v1.8.6 — OpenCode Zen / Go. Key required; the base URL picks
+					// the plan (pay-as-you-go vs subscription).
+					if (!opts.apiKey) return null;
+					return new OpenCodeProvider({
+						apiKey: opts.apiKey,
+						model: opts.model,
+						baseUrl: opts.baseUrl,
+						reasoningEffort: opts.reasoningEffort,
 					});
 				default:
 					return null;
@@ -592,6 +639,13 @@ export class LlmService implements OnModuleInit {
 		return new BadRequestException({ code, message });
 	}
 
+	/** Plan-aware fallback list (OpenCode has separate Zen/Go catalogs). */
+	private fallbackFor(kind: LlmProviderKind, baseUrl: string | null) {
+		return kind === "opencode"
+			? opencodeFallbackModels(openCodePlan(baseUrl ?? undefined))
+			: fallbackModels(kind);
+	}
+
 	/**
 	 * Live model list for one saved provider (v1.8.5). Uses the provider's own
 	 * documented models endpoint; on failure returns a small stable fallback so
@@ -603,28 +657,14 @@ export class LlmService implements OnModuleInit {
 		const cached = this.modelCache.get(id);
 		if (cached && Date.now() - cached.at < 5 * 60_000) return cached.catalog;
 
-		const row = this.db.rawDb
-			.prepare("SELECT * FROM llm_providers WHERE id = ? LIMIT 1")
-			.get(id) as
-			| {
-					id: string;
-					kind: LlmProviderKind;
-					label: string;
-					encrypted_api_key: string | null;
-					default_model: string | null;
-					base_url: string | null;
-			  }
-			| undefined;
-		if (!row) {
-			throw new NotFoundException(`LLM provider ${id} not found`);
-		}
+		const row = this.findProviderRow(id);
 		const built = this.tryBuild(row);
 		if (!built) {
 			return {
 				providerId: id,
 				kind: row.kind,
 				source: "fallback",
-				models: fallbackModels(row.kind),
+				models: this.fallbackFor(row.kind, row.base_url),
 				fetchedAt: Date.now(),
 				error: "unavailable",
 			};
@@ -652,7 +692,7 @@ export class LlmService implements OnModuleInit {
 				providerId: id,
 				kind: row.kind,
 				source: "fallback",
-				models: fallbackModels(row.kind),
+				models: this.fallbackFor(row.kind, row.base_url),
 				fetchedAt: Date.now(),
 				error: "unavailable",
 			};
@@ -666,6 +706,79 @@ export class LlmService implements OnModuleInit {
 		return catalog;
 	}
 
+	/**
+	 * Verify one saved provider without switching the active one (v1.8.6).
+	 * Lets Settings test a newly added OpenCode (or any) provider directly.
+	 */
+	async verifyProvider(
+		providerId: string,
+	): Promise<{ ok: boolean; kind: LlmProviderKind }> {
+		const row = this.findProviderRow(providerId);
+		const built = this.tryBuild(row);
+		if (!built) return { ok: false, kind: row.kind };
+		try {
+			// A test is a real provider call; respect the same limiter as
+			// analyses so repeated clicks can't hit the provider's RPM.
+			await this.limiter.acquire("verify");
+			return {
+				ok: await built.provider.verify(),
+				kind: built.provider.kind,
+			};
+		} catch {
+			return { ok: false, kind: built.provider.kind };
+		}
+	}
+
+	/**
+	 * Usage/allowance for one saved provider (v1.8.6). Only OpenCode reports
+	 * Go meters; every other provider returns null meters.
+	 */
+	async providerUsage(providerId: string): Promise<LlmProviderUsage> {
+		const row = this.findProviderRow(providerId);
+		const built = this.tryBuild(row);
+		const plan =
+			row.kind === "opencode" ? openCodePlan(row.base_url ?? undefined) : null;
+		if (!built || !built.provider.usage) {
+			return {
+				providerId: row.id,
+				kind: row.kind,
+				plan,
+				meters: null,
+				error: built ? null : "unavailable",
+				fetchedAt: Date.now(),
+			};
+		}
+		const snapshot = await built.provider.usage();
+		return {
+			providerId: row.id,
+			kind: row.kind,
+			plan: snapshot.plan,
+			meters: snapshot.meters,
+			error: snapshot.error,
+			fetchedAt: Date.now(),
+		};
+	}
+
+	/** Fetch one provider row or throw a structured 404. */
+	private findProviderRow(providerId: string) {
+		const id = (providerId ?? "").trim();
+		const row = this.db.rawDb
+			.prepare("SELECT * FROM llm_providers WHERE id = ? LIMIT 1")
+			.get(id) as
+			| {
+					id: string;
+					kind: LlmProviderKind;
+					label: string;
+					encrypted_api_key: string | null;
+					default_model: string | null;
+					base_url: string | null;
+					reasoning_effort: string | null;
+			  }
+			| undefined;
+		if (!row) throw new NotFoundException(`LLM provider ${id} not found`);
+		return row;
+	}
+
 	async saveProvider(input: {
 		id?: string;
 		kind: LlmProviderKind;
@@ -673,11 +786,13 @@ export class LlmService implements OnModuleInit {
 		apiKey?: string;
 		defaultModel?: string;
 		baseUrl?: string;
+		reasoningEffort?: string | null;
 		enabled?: boolean;
 	}) {
 		const encryptedApiKey = input.apiKey
 			? this.crypto.encrypt(input.apiKey)
 			: null;
+		const reasoningEffort = input.reasoningEffort?.trim() || null;
 		const id = input.id ?? `llm-${Date.now().toString(36)}`;
 		const existing = await this.db.db
 			.select()
@@ -692,6 +807,11 @@ export class LlmService implements OnModuleInit {
 					kind: input.kind,
 					defaultModel: input.defaultModel ?? null,
 					baseUrl: input.baseUrl ?? null,
+					// Omitted keeps the saved effort; explicit null/"" clears it.
+					reasoningEffort:
+						input.reasoningEffort !== undefined
+							? reasoningEffort
+							: (existing[0]?.reasoningEffort ?? null),
 					enabled: input.enabled ?? true,
 					// Only overwrite the key when a new one was supplied.
 					encryptedApiKey:
@@ -706,6 +826,7 @@ export class LlmService implements OnModuleInit {
 				encryptedApiKey,
 				defaultModel: input.defaultModel ?? null,
 				baseUrl: input.baseUrl ?? null,
+				reasoningEffort,
 				enabled: input.enabled ?? true,
 			});
 		}
